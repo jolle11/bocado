@@ -28,6 +28,7 @@ import { getSharedMeals } from "#/lib/share-fn";
 import type { Meal } from "#/lib/types";
 
 export const Route = createFileRoute("/share/$token")({
+	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
 	loader: ({ params }) => getSharedMeals({ data: { token: params.token } }),
 	component: SharePage,
 });

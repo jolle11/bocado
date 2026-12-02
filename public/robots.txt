@@ -1,12 +1,14 @@
 User-agent: *
 Allow: /
+# Private app areas (login, register and share pages use a noindex meta tag instead,
+# so crawlers must be allowed to fetch them to see it)
 Disallow: /app
-Disallow: /login
-Disallow: /register
 Disallow: /new
 Disallow: /history
 Disallow: /calendar
 Disallow: /week
 Disallow: /settings
 Disallow: /edit/
-Disallow: /share/
+Disallow: /api/
+
+Sitemap: https://bocado.up.railway.app/sitemap.xml

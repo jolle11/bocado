@@ -630,3 +630,90 @@
 		right: -10px;
 	}
 }
+
+/* Keyword-bearing eyebrow lives inside the h1 for SEO but keeps its look */
+.landing h1 .landing-eyebrow {
+	display: flex;
+	font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
+	text-transform: uppercase;
+	line-height: 1.4;
+	margin-bottom: 26px;
+}
+
+.landing-faq {
+	max-width: 860px;
+	margin: auto;
+}
+.landing-faq-list {
+	display: grid;
+	gap: 12px;
+}
+.landing-faq-list details {
+	background: #fff;
+	border: 1px solid #e5ebdd;
+	border-radius: 18px;
+	padding: 20px 24px;
+}
+.landing-faq-list summary {
+	cursor: pointer;
+	font-weight: 700;
+	font-size: 15px;
+	list-style: none;
+	display: flex;
+	justify-content: space-between;
+	gap: 16px;
+}
+.landing-faq-list summary::-webkit-details-marker {
+	display: none;
+}
+.landing-faq-list summary::after {
+	content: "+";
+	color: #5d8b55;
+	font-size: 20px;
+	line-height: 1;
+}
+.landing-faq-list details[open] summary::after {
+	content: "−";
+}
+.landing-faq-list details p {
+	color: #687b6b;
+	font-size: 14px;
+	line-height: 1.8;
+	margin: 12px 0 0;
+}
+
+.landing-footer-links {
+	display: flex;
+	gap: 18px;
+}
+.landing-footer-links a {
+	color: inherit;
+}
+
+.landing-page-hero {
+	max-width: 860px;
+	margin: auto;
+	padding: 80px 48px 40px;
+	text-align: center;
+}
+.landing-page-hero h1 {
+	font-size: clamp(44px, 5vw, 72px);
+}
+.landing-page-hero > p {
+	color: #627064;
+	font-size: 16px;
+	line-height: 1.8;
+	max-width: 620px;
+	margin: 0 auto 32px;
+}
+.landing-page-hero .landing-actions {
+	justify-content: center;
+}
+@media (max-width: 800px) {
+	.landing-page-hero {
+		padding: 50px 25px 20px;
+	}
+	.landing h1 .landing-eyebrow {
+		font-size: 10px;
+	}
+}

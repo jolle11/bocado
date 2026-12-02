@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as ParaNutricionistasRouteImport } from './routes/para-nutricionistas'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppAppRouteImport } from './routes/_app/app'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
@@ -37,6 +38,11 @@ const AppRoute = AppRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParaNutricionistasRoute = ParaNutricionistasRouteImport.update({
+  id: '/para-nutricionistas',
+  path: '/para-nutricionistas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RegisterRoute = RegisterRouteImport.update({
@@ -103,6 +109,7 @@ const AppEditMealIdRoute = AppEditMealIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/para-nutricionistas': typeof ParaNutricionistasRoute
   '/register': typeof RegisterRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
@@ -119,6 +126,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/para-nutricionistas': typeof ParaNutricionistasRoute
   '/register': typeof RegisterRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/para-nutricionistas': typeof ParaNutricionistasRoute
   '/register': typeof RegisterRoute
   '/_app/app': typeof AppAppRoute
   '/_app/calendar': typeof AppCalendarRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/para-nutricionistas'
     | '/register'
     | '/app'
     | '/calendar'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/para-nutricionistas'
     | '/register'
     | '/app'
     | '/calendar'
@@ -188,6 +199,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/login'
+    | '/para-nutricionistas'
     | '/register'
     | '/_app/app'
     | '/_app/calendar'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  ParaNutricionistasRoute: typeof ParaNutricionistasRoute
   RegisterRoute: typeof RegisterRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiUploadthingRoute: typeof ApiUploadthingRoute
@@ -234,6 +247,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/para-nutricionistas': {
+      id: '/para-nutricionistas'
+      path: '/para-nutricionistas'
+      fullPath: '/para-nutricionistas'
+      preLoaderRoute: typeof ParaNutricionistasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/register': {
@@ -349,6 +369,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  ParaNutricionistasRoute: ParaNutricionistasRoute,
   RegisterRoute: RegisterRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiUploadthingRoute: ApiUploadthingRoute,

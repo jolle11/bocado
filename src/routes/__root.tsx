@@ -1,15 +1,40 @@
-import { TanStackDevtools } from "@tanstack/react-devtools";
 import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
 	Scripts,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { applyTheme, readThemePreference } from "#/lib/preferences";
+import { OG_IMAGE, SITE_NAME } from "#/lib/seo";
 
 import appCss from "../styles.css?url";
+
+// Devtools only in development and loaded lazily, so they never reach the
+// production bundle.
+const Devtools =
+	import.meta.env.DEV && !import.meta.env.VITE_E2E
+		? lazy(async () => {
+				const [{ TanStackDevtools }, { TanStackRouterDevtoolsPanel }] =
+					await Promise.all([
+						import("@tanstack/react-devtools"),
+						import("@tanstack/react-router-devtools"),
+					]);
+				return {
+					default: () => (
+						<TanStackDevtools
+							config={{ position: "bottom-right" }}
+							plugins={[
+								{
+									name: "Tanstack Router",
+									render: <TanStackRouterDevtoolsPanel />,
+								},
+							]}
+						/>
+					),
+				};
+			})
+		: null;
 
 export const Route = createRootRouteWithContext<{
 	queryClient: QueryClient;
@@ -50,28 +75,36 @@ export const Route = createRootRouteWithContext<{
 				name: "mobile-web-app-capable",
 				content: "yes",
 			},
-			{
-				property: "og:type",
-				content: "website",
-			},
-			{
-				property: "og:title",
-				content: "Bocado",
-			},
+			{ property: "og:type", content: "website" },
+			{ property: "og:site_name", content: SITE_NAME },
+			{ property: "og:locale", content: "es_ES" },
+			{ property: "og:title", content: "Bocado" },
 			{
 				property: "og:description",
 				content: "Diario de comidas para compartir con tu nutricionista",
 			},
+			{ property: "og:image", content: OG_IMAGE },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
 			{
-				property: "og:image",
-				content: "/logo512.png",
+				property: "og:image:alt",
+				content:
+					"Bocado, tu diario de comidas para compartir con tu nutricionista",
 			},
-			{
-				name: "twitter:card",
-				content: "summary",
-			},
+			{ name: "twitter:card", content: "summary_large_image" },
+			{ name: "twitter:image", content: OG_IMAGE },
 		],
 		links: [
+			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
+			{
+				rel: "preconnect",
+				href: "https://fonts.gstatic.com",
+				crossOrigin: "anonymous",
+			},
+			{
+				rel: "stylesheet",
+				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
+			},
 			{
 				rel: "stylesheet",
 				href: appCss,
@@ -123,6 +156,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		<html lang="es">
 			<head>
 				<HeadContent />
+				<link rel="preconnect" href="https://umamis.up.railway.app" />
 				<script
 					defer
 					src="https://umamis.up.railway.app/script.js"
@@ -131,18 +165,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				{children}
-				{!import.meta.env.VITE_E2E && (
-					<TanStackDevtools
-						config={{
-							position: "bottom-right",
-						}}
-						plugins={[
-							{
-								name: "Tanstack Router",
-								render: <TanStackRouterDevtoolsPanel />,
-							},
-						]}
-					/>
+				{Devtools && (
+					<Suspense>
+						<Devtools />
+					</Suspense>
 				)}
 				<Scripts />
 			</body>

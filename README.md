@@ -2,6 +2,21 @@
 
 Diario de comidas (PWA) para llevar un registro de lo que comes y compartirlo con tu nutricionista.
 
+## Funcionalidades
+
+- Registro de comidas por tipo (desayuno, almuerzo, comida, merienda, cena,
+  snack) con fotos optimizadas, además de entradas de **agua** y **extras**.
+- Marcar comidas como no terminadas, con nota.
+- Vistas de diario, semana, calendario e historial, con estadísticas semanales
+  y objetivo diario de agua.
+- **Favoritos** (plantillas de comida) para registrar rápido.
+- **Enlaces compartidos** para el nutricionista, con caducidad y rango de
+  fechas visible, sin necesidad de cuenta.
+- Recordatorios **Web Push** configurables por comida y zona horaria.
+- PWA instalable, con caché offline de consultas y atajos de teclado.
+- Landing y página `/para-nutricionistas` con SEO (canonical, Open Graph,
+  JSON-LD, sitemap).
+
 ## Stack
 
 - **Frontend**: TanStack Start + React 19, shadcn/ui, Tailwind CSS 4, TanStack Form + Zod, TanStack Query, date-fns
@@ -34,6 +49,28 @@ cd pb && ./pocketbase superuser upsert admin@bocado.local <password>
 y pon esas credenciales en `.env` (`PB_SUPERUSER_*`, las usan las server
 functions para los enlaces compartidos).
 
+## Estructura
+
+```
+src/
+  routes/          # TanStack Router (file-based)
+    index.tsx, para-nutricionistas.tsx, login.tsx, register.tsx
+    share.$token.tsx           # vista pública del nutricionista
+    _app/                      # zona autenticada: app, week, calendar,
+                               # history, new, edit.$mealId, settings
+    api/                       # health, uploadthing, uploadthing-files
+  components/      # UI (shadcn en components/ui)
+  lib/             # queries, PocketBase, preferencias, stats, SEO, push…
+pb/                # Dockerfile, migraciones y hooks de PocketBase
+push-worker/       # servicio Node que envía recordatorios y limpia fotos
+scripts/           # plugin del service worker y generador de la imagen OG
+e2e/               # tests de Playwright
+```
+
+`GET /api/health` devuelve `{ ok: true }` sin tocar PocketBase (healthcheck de
+Railway). La imagen OG (`public/og-image.png`) se regenera con
+`python3 scripts/generate-og-image.py`.
+
 ## Tests
 
 ```bash
@@ -45,16 +82,22 @@ pnpm check       # Biome
 ## Modelo de datos (PocketBase)
 
 - `users` — colección auth estándar (+ `name`).
-- `meals` — `user`, `description`, `photo_url`, `photo_key`, `photos`, `meal_type`
-  (desayuno/almuerzo/comida/merienda/cena/snack), `eaten_at`. Reglas: cada
+- `meals` — `user`, `entry_type` (meal/water/extra), `description`,
+  `photo_url`, `photo_key`, `photos`, `meal_type`
+  (desayuno/almuerzo/comida/merienda/cena/snack), `water_ml`, `eaten_at`,
+  `unfinished`, `unfinished_note`. Reglas: cada
   usuario solo ve/edita lo suyo.
-- `share_links` — `user`, `token` (único), `active`. La ruta pública
+- `share_links` — `user`, `token` (único), `active`, `expires_at`,
+  `visible_from`, `visible_until`. La ruta pública
   `/share/:token` lee las comidas vía server function con superusuario y solo
   devuelve los campos públicos (sin ids de usuario ni keys de fotos).
 - `meal_templates` — favoritos: `user`, `name`, `entry_type`, `meal_type`,
   `description`, `water_ml`.
 - `user_preferences` — documento JSON con tema, fotos, objetivo de agua y
   recordatorios.
+- `push_subscriptions` — suscripciones Web Push por usuario.
+- `reminder_deliveries` — registro de recordatorios enviados (uno por usuario,
+  día y comida).
 
 Ninguna regla de update permite cambiar el `user` de un registro.
 

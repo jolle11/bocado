@@ -1,0 +1,52 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { endOfWeek, isAfter, startOfWeek } from "date-fns";
+import { useState } from "react";
+import { ReportControls, ReportDays } from "#/components/report-view";
+import { useAuth } from "#/lib/auth";
+import { useMealsInRange, useShareComments } from "#/lib/queries";
+import { useToday } from "#/lib/use-today";
+
+export const Route = createFileRoute("/_app/report")({
+	component: ReportPage,
+});
+
+function ReportPage() {
+	const today = useToday();
+	const { user } = useAuth();
+	const [range, setRange] = useState(() => ({
+		from: startOfWeek(today, { weekStartsOn: 1 }),
+		to: endOfWeek(today, { weekStartsOn: 1 }),
+	}));
+	const to = isAfter(range.to, today) ? today : range.to;
+	const { data: meals, isLoading } = useMealsInRange(range.from, to);
+	const { data: comments } = useShareComments();
+
+	return (
+		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-3xl">
+			<header className="pt-2">
+				<h1 className="font-semibold text-2xl lg:text-3xl print:text-xl">
+					Diario de {user?.name || "comidas"}
+				</h1>
+				<p className="text-muted-foreground text-sm print:hidden">
+					Elige el periodo y usa «Imprimir / PDF» para llevarlo a la consulta.
+				</p>
+			</header>
+			<ReportControls
+				from={range.from}
+				to={range.to}
+				max={today}
+				onChange={setRange}
+			/>
+			{isLoading ? (
+				<p className="text-muted-foreground text-sm">Cargando…</p>
+			) : (
+				<ReportDays
+					meals={meals ?? []}
+					comments={comments ?? []}
+					from={range.from}
+					to={to}
+				/>
+			)}
+		</div>
+	);
+}

@@ -28,6 +28,7 @@ import { useComposer, useHotkey, validateComposerSearch } from "#/lib/composer";
 import { pb } from "#/lib/pocketbase";
 import { usePreferencesSync } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
+import { useOfflineSync } from "#/lib/use-offline-sync";
 
 export const Route = createFileRoute("/_app")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_app")({
 });
 
 function AppLayout() {
-	const { isLoggedIn, isReady } = useAuth();
+	const { isLoggedIn, isReady, user } = useAuth();
 	const navigate = useNavigate();
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
@@ -51,6 +52,7 @@ function AppLayout() {
 	const search = Route.useSearch();
 	const composer = useComposer();
 	usePreferencesSync();
+	useOfflineSync(user?.id);
 	useHotkey("n", () => composer.openNew(), isLoggedIn);
 	const isHistoryPage = pathname === "/history";
 

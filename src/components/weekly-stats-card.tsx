@@ -2,7 +2,7 @@ import { format } from "date-fns";
 import { es } from "date-fns/locale";
 import { BarChart3 } from "lucide-react";
 import { formatWater } from "#/components/meal-form/fields";
-import { MEAL_TYPE_LABELS } from "#/lib/types";
+import { MEAL_TYPE_LABELS, MEAL_TYPES, type MealType } from "#/lib/types";
 import { MAIN_MEALS, type WeeklyStats } from "#/lib/weekly-stats";
 
 export function WeeklyStatsCard({
@@ -95,6 +95,8 @@ export function WeeklyStatsCard({
 				</div>
 			</div>
 
+			<MealTimesChart stats={stats} />
+
 			<div className="grid grid-cols-3 gap-2 border-border border-t pt-3 text-center">
 				{MAIN_MEALS.map((type) => (
 					<div key={type}>
@@ -118,5 +120,71 @@ export function WeeklyStatsCard({
 							.join(", ")}.`}
 			</p>
 		</section>
+	);
+}
+
+const MEAL_COLORS: Record<MealType, string> = {
+	desayuno: "bg-amber-500",
+	almuerzo: "bg-lime-500",
+	comida: "bg-emerald-600",
+	merienda: "bg-violet-500",
+	cena: "bg-sky-600",
+	snack: "bg-rose-500",
+};
+
+const CHART_START = 6 * 60;
+const CHART_END = 24 * 60;
+
+function position(minutes: number) {
+	const clamped = Math.min(CHART_END, Math.max(CHART_START, minutes));
+	return ((clamped - CHART_START) / (CHART_END - CHART_START)) * 100;
+}
+
+/** A qué hora comes cada día: un punto por comida en una línea de 6:00 a 24:00. */
+function MealTimesChart({ stats }: { stats: WeeklyStats }) {
+	const usedTypes = MEAL_TYPES.filter((type) =>
+		stats.days.some((day) => day.mealTimes.some((m) => m.type === type)),
+	);
+	if (usedTypes.length === 0) return null;
+
+	return (
+		<div className="border-border border-t pt-3">
+			<p className="mb-2 font-medium text-sm">Horarios</p>
+			<div className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2 gap-y-1.5">
+				{stats.days.map((day) => (
+					<div key={day.date.toISOString()} className="contents">
+						<span className="text-[10px] text-muted-foreground uppercase">
+							{format(day.date, "EEEEE", { locale: es })}
+						</span>
+						<div className="relative h-3">
+							<div className="absolute inset-x-0 top-1/2 h-px bg-border" />
+							{day.mealTimes.map((meal) => (
+								<span
+									key={`${meal.type}-${meal.minutes}`}
+									title={`${MEAL_TYPE_LABELS[meal.type]} · ${String(Math.floor(meal.minutes / 60)).padStart(2, "0")}:${String(meal.minutes % 60).padStart(2, "0")}`}
+									className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card ${MEAL_COLORS[meal.type]}`}
+									style={{ left: `${position(meal.minutes)}%` }}
+								/>
+							))}
+						</div>
+					</div>
+				))}
+				<span />
+				<div className="flex justify-between text-[10px] text-muted-foreground">
+					<span>6h</span>
+					<span>12h</span>
+					<span>18h</span>
+					<span>24h</span>
+				</div>
+			</div>
+			<ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+				{usedTypes.map((type) => (
+					<li key={type} className="flex items-center gap-1">
+						<span className={`size-2 rounded-full ${MEAL_COLORS[type]}`} />
+						{MEAL_TYPE_LABELS[type]}
+					</li>
+				))}
+			</ul>
+		</div>
 	);
 }

@@ -1,5 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
+import {
+	DataSection,
+	DeleteAccountSection,
+} from "#/components/settings/account-section";
 import { AppearanceSection } from "#/components/settings/appearance-section";
 import { PhotosSection } from "#/components/settings/photos-section";
 import { RemindersSection } from "#/components/settings/reminders-section";
@@ -48,6 +52,8 @@ function SettingsPage() {
 				<div className="flex flex-col gap-6 lg:gap-5">
 					<ShareSection />
 					<TemplatesSection />
+					<DataSection />
+					<DeleteAccountSection />
 				</div>
 
 				<section id="cuenta" className="mt-4 lg:hidden">

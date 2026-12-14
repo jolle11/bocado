@@ -8,6 +8,8 @@ export interface DayStats {
 	date: Date;
 	meals: number;
 	waterMl: number;
+	/** Hora (minutos desde medianoche) y tipo de cada comida del día. */
+	mealTimes: { type: MealType; minutes: number }[];
 	/** El día aún no ha llegado: no cuenta para medias ni comidas saltadas. */
 	future: boolean;
 }
@@ -67,6 +69,12 @@ export function getWeeklyStats({
 		return {
 			date,
 			meals: ofDay.filter((entry) => entry.type === "meal").length,
+			mealTimes: ofDay
+				.filter((entry) => entry.type === "meal")
+				.map((entry) => ({
+					type: entry.meal.meal_type,
+					minutes: entry.date.getHours() * 60 + entry.date.getMinutes(),
+				})),
 			waterMl: ofDay
 				.filter((entry) => entry.type === "water")
 				.reduce((total, entry) => total + (entry.meal.water_ml ?? 0), 0),

@@ -19,6 +19,7 @@ import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppCommentsRouteImport } from './routes/_app/comments'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppNewRouteImport } from './routes/_app/new'
+import { Route as AppReportRouteImport } from './routes/_app/report'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppWeekRouteImport } from './routes/_app/week'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -76,6 +77,11 @@ const AppNewRoute = AppNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReportRoute = AppReportRouteImport.update({
+  id: '/report',
+  path: '/report',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
+  '/report': typeof AppReportRoute
   '/settings': typeof AppSettingsRoute
   '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
+  '/report': typeof AppReportRoute
   '/settings': typeof AppSettingsRoute
   '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_app/comments': typeof AppCommentsRoute
   '/_app/history': typeof AppHistoryRoute
   '/_app/new': typeof AppNewRoute
+  '/_app/report': typeof AppReportRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/comments'
     | '/history'
     | '/new'
+    | '/report'
     | '/settings'
     | '/week'
     | '/api/health'
@@ -198,6 +208,7 @@ export interface FileRouteTypes {
     | '/comments'
     | '/history'
     | '/new'
+    | '/report'
     | '/settings'
     | '/week'
     | '/api/health'
@@ -217,6 +228,7 @@ export interface FileRouteTypes {
     | '/_app/comments'
     | '/_app/history'
     | '/_app/new'
+    | '/_app/report'
     | '/_app/settings'
     | '/_app/week'
     | '/api/health'
@@ -310,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/report': {
+      id: '/_app/report'
+      path: '/report'
+      fullPath: '/report'
+      preLoaderRoute: typeof AppReportRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
@@ -368,6 +387,7 @@ interface AppRouteChildren {
   AppCommentsRoute: typeof AppCommentsRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppNewRoute: typeof AppNewRoute
+  AppReportRoute: typeof AppReportRoute
   AppSettingsRoute: typeof AppSettingsRoute
   AppWeekRoute: typeof AppWeekRoute
   AppEditMealIdRoute: typeof AppEditMealIdRoute
@@ -379,6 +399,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCommentsRoute: AppCommentsRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppNewRoute: AppNewRoute,
+  AppReportRoute: AppReportRoute,
   AppSettingsRoute: AppSettingsRoute,
   AppWeekRoute: AppWeekRoute,
   AppEditMealIdRoute: AppEditMealIdRoute,

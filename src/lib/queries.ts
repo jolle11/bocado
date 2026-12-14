@@ -5,6 +5,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { endOfDay, startOfDay, subDays } from "date-fns";
+import { enqueueMeal, isOffline } from "./offline-queue";
 import { pb } from "./pocketbase";
 import {
 	type Meal,
@@ -110,21 +111,33 @@ export function useMeal(id: string) {
 	});
 }
 
+/** Crea la entrada en PocketBase (sin pasar por la cola offline). */
+export function createMealRecord(data: MealForm) {
+	const { finished, ...meal } = data;
+	return pb.collection("meals").create<Meal>({
+		...meal,
+		tags: normalizeTags(meal.tags),
+		place: meal.place.trim(),
+		company: meal.company.trim(),
+		unfinished: !finished,
+		unfinished_note: finished ? "" : data.unfinished_note.trim(),
+		eaten_at: pbDate(new Date(data.eaten_at)),
+		user: pb.authStore.record?.id,
+	});
+}
+
 export function useCreateMeal() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (data: MealForm) => {
-			const { finished, ...meal } = data;
-			return pb.collection("meals").create<Meal>({
-				...meal,
-				tags: normalizeTags(meal.tags),
-				place: meal.place.trim(),
-				company: meal.company.trim(),
-				unfinished: !finished,
-				unfinished_note: finished ? "" : data.unfinished_note.trim(),
-				eaten_at: pbDate(new Date(data.eaten_at)),
-				user: pb.authStore.record?.id,
-			});
+		// "always": sin conexión la guardamos en la cola local en vez de pausarla.
+		networkMode: "always",
+		mutationFn: async (data: MealForm) => {
+			const userId = pb.authStore.record?.id;
+			if (isOffline() && userId && data.photos.length === 0) {
+				enqueueMeal(userId, data);
+				return { queued: true as const };
+			}
+			return createMealRecord(data);
 		},
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["meals"] }),
 	});

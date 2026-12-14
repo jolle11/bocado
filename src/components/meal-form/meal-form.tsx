@@ -4,6 +4,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { isOffline } from "#/lib/offline-queue";
 import { pb } from "#/lib/pocketbase";
 import { useCreateMealTemplate, useTrackTemplateUse } from "#/lib/queries";
 import { toast } from "#/lib/toast";
@@ -69,6 +70,16 @@ export function MealForm({
 		validators: { onSubmit: mealFormSchema },
 		onSubmit: async ({ value }) => {
 			setError(null);
+			if (
+				isOffline() &&
+				value.entry_type === "meal" &&
+				(photos.files.length > 0 || photos.existingPhotos.length > 0)
+			) {
+				setError(
+					"Sin conexión no se pueden guardar fotos. Quítalas para guardarla ahora y se enviará al volver la conexión.",
+				);
+				return;
+			}
 			setIsSaving(true);
 			let uploadedKeys: string[] = [];
 			try {
@@ -96,7 +107,7 @@ export function MealForm({
 				});
 				uploadedKeys = [];
 
-				if (saveAsTemplate) {
+				if (saveAsTemplate && !isOffline()) {
 					await createTemplate
 						.mutateAsync({
 							name:

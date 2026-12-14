@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { endOfWeek, format, startOfWeek, subDays, subWeeks } from "date-fns";
 import { es } from "date-fns/locale";
-import { Check, MessageCircle, Plus, Repeat2 } from "lucide-react";
+import { Check, CloudOff, MessageCircle, Plus, Repeat2 } from "lucide-react";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
 import { StreaksCard } from "#/components/streaks-card";
@@ -23,6 +23,7 @@ import {
 	type Meal,
 	normalizeEntryType,
 } from "#/lib/types";
+import { usePendingCount } from "#/lib/use-offline-sync";
 import { useToday } from "#/lib/use-today";
 
 export const Route = createFileRoute("/_app/app")({ component: TodayPage });
@@ -48,6 +49,7 @@ function TodayPage() {
 				</header>
 
 				<UnreadCommentsBanner />
+				<PendingBanner userId={user?.id} />
 
 				{waterGoal.enabled && (
 					<div className="lg:hidden">
@@ -243,5 +245,19 @@ function RepeatYesterday({
 				))}
 			</div>
 		</section>
+	);
+}
+
+function PendingBanner({ userId }: { userId: string | undefined }) {
+	const pending = usePendingCount(userId);
+	if (!pending) return null;
+	return (
+		<p className="flex items-center gap-3 rounded-xl border border-dashed p-3 text-muted-foreground text-sm">
+			<CloudOff className="size-5 shrink-0" />
+			{pending === 1
+				? "1 entrada pendiente de enviar."
+				: `${pending} entradas pendientes de enviar.`}{" "}
+			Se enviarán al recuperar la conexión.
+		</p>
 	);
 }

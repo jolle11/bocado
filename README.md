@@ -7,11 +7,23 @@ Diario de comidas (PWA) para llevar un registro de lo que comes y compartirlo co
 - Registro de comidas por tipo (desayuno, almuerzo, comida, merienda, cena,
   snack) con fotos optimizadas, además de entradas de **agua** y **extras**.
 - Marcar comidas como no terminadas, con nota.
+- **Contexto opcional** por entrada: hambre antes y saciedad después (1–5),
+  ánimo, lugar, compañía y etiquetas libres.
 - Vistas de diario, semana, calendario e historial, con estadísticas semanales
-  y objetivo diario de agua.
-- **Favoritos** (plantillas de comida) para registrar rápido.
+  (incluida una gráfica de horarios), objetivo diario de agua y **rachas** de
+  registro y de agua.
+- **Búsqueda** de texto y filtro por etiqueta en el historial.
+- **Favoritos** (plantillas de comida), renombrables y ordenados por uso, y
+  **repetir** cualquier entrada (o las comidas de ayer) con un toque.
 - **Enlaces compartidos** para el nutricionista, con caducidad y rango de
-  fechas visible, sin necesidad de cuenta.
+  fechas visible, sin necesidad de cuenta. El nutricionista ve el resumen
+  semanal y puede **comentar** comidas o días; el paciente recibe los
+  comentarios en la app.
+- **Informe imprimible / PDF** de un rango de fechas, desde la app y desde el
+  enlace compartido.
+- Registro **sin conexión**: las entradas sin fotos se guardan en el
+  dispositivo y se envían al recuperar la conexión.
+- **Exportar todos los datos** (JSON) y **borrar la cuenta** desde Ajustes.
 - Recordatorios **Web Push** configurables por comida y zona horaria.
 - PWA instalable, con caché offline de consultas y atajos de teclado.
 - Landing y página `/para-nutricionistas` con SEO (canonical, Open Graph,
@@ -85,21 +97,29 @@ pnpm check       # Biome
 - `meals` — `user`, `entry_type` (meal/water/extra), `description`,
   `photo_url`, `photo_key`, `photos`, `meal_type`
   (desayuno/almuerzo/comida/merienda/cena/snack), `water_ml`, `eaten_at`,
-  `unfinished`, `unfinished_note`. Reglas: cada
+  `unfinished`, `unfinished_note`, `hunger_before`, `fullness_after` (0–5,
+  0 = sin indicar), `mood`, `place`, `company`, `tags` (JSON). Reglas: cada
   usuario solo ve/edita lo suyo.
 - `share_links` — `user`, `token` (único), `active`, `expires_at`,
   `visible_from`, `visible_until`. La ruta pública
   `/share/:token` lee las comidas vía server function con superusuario y solo
   devuelve los campos públicos (sin ids de usuario ni keys de fotos).
 - `meal_templates` — favoritos: `user`, `name`, `entry_type`, `meal_type`,
-  `description`, `water_ml`.
+  `description`, `water_ml`, `use_count`, `last_used_at`.
+- `share_comments` — comentarios del nutricionista: `user` (dueño del diario),
+  `share_link`, `meal` (opcional), `day`, `author_name`, `body`, `read`. Solo
+  se crean desde la server function del enlace (con límite de peticiones y
+  validando el rango visible); el dueño puede leerlos, marcarlos como leídos y
+  borrarlos.
 - `user_preferences` — documento JSON con tema, fotos, objetivo de agua y
   recordatorios.
 - `push_subscriptions` — suscripciones Web Push por usuario.
 - `reminder_deliveries` — registro de recordatorios enviados (uno por usuario,
   día y comida).
 
-Ninguna regla de update permite cambiar el `user` de un registro.
+Ninguna regla de update permite cambiar el `user` de un registro. Cada
+usuario puede borrar su propia cuenta; todas sus colecciones se borran en
+cascada.
 
 Las migraciones viven en `pb/pb_migrations/` y se aplican solas al arrancar.
 Los hooks de `pb/pb_hooks/` validan que las fotos de `meals` estén alojadas en

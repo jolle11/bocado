@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { MealForm } from "#/components/meal-form/meal-form";
 import { useCreateMeal, useMeal, useUpdateMeal } from "#/lib/queries";
+import { toast } from "#/lib/toast";
 import {
 	EMPTY_MEAL_CONTEXT,
 	type Meal,
@@ -68,7 +69,12 @@ export function NewMealEditor({
 			submitLabel="Guardar comida"
 			showTemplates
 			onSubmit={async (values) => {
-				await createMeal.mutateAsync(values);
+				const result = await createMeal.mutateAsync(values);
+				if ("queued" in result) {
+					toast(
+						"Sin conexión: se guardó en el dispositivo y se enviará al volver la conexión.",
+					);
+				}
 				onDone();
 			}}
 		/>

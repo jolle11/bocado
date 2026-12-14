@@ -1,7 +1,14 @@
 import { format } from "date-fns";
 import { MealForm } from "#/components/meal-form/meal-form";
 import { useCreateMeal, useMeal, useUpdateMeal } from "#/lib/queries";
-import { type MealType, normalizeEntryType } from "#/lib/types";
+import {
+	EMPTY_MEAL_CONTEXT,
+	type Meal,
+	type MealForm as MealFormValues,
+	type MealType,
+	normalizeEntryType,
+	normalizeTags,
+} from "#/lib/types";
 
 function suggestMealType(): MealType {
 	const h = new Date().getHours();
@@ -24,13 +31,23 @@ function initialEatenAt(date?: string) {
 export function NewMealEditor({
 	mealType,
 	date,
+	repeatOf,
 	onDone,
 }: {
 	mealType?: MealType;
 	date?: string;
+	/** Id de una entrada a repetir: copia su contenido (sin fotos ni hora). */
+	repeatOf?: string;
 	onDone: () => void;
 }) {
 	const createMeal = useCreateMeal();
+	const { data: source, isLoading } = useMeal(repeatOf ?? "");
+	if (repeatOf && isLoading) {
+		return <p className="text-muted-foreground">Cargando…</p>;
+	}
+	const prefill: Partial<MealFormValues> = source
+		? repeatValues(source, mealType)
+		: {};
 
 	return (
 		<MealForm
@@ -45,6 +62,8 @@ export function NewMealEditor({
 				photo_url: "",
 				photo_key: "",
 				photos: [],
+				...EMPTY_MEAL_CONTEXT,
+				...prefill,
 			}}
 			submitLabel="Guardar comida"
 			showTemplates
@@ -92,6 +111,12 @@ export function EditMealEditor({
 				photo_url: meal.photo_url,
 				photo_key: meal.photo_key,
 				photos,
+				hunger_before: meal.hunger_before ?? 0,
+				fullness_after: meal.fullness_after ?? 0,
+				mood: meal.mood ?? "",
+				place: meal.place ?? "",
+				company: meal.company ?? "",
+				tags: normalizeTags(meal.tags),
 			}}
 			submitLabel="Guardar cambios"
 			onSubmit={async (values) => {
@@ -100,4 +125,20 @@ export function EditMealEditor({
 			}}
 		/>
 	);
+}
+
+/** Valores para repetir una entrada: mismo contenido, sin fotos y con hora actual. */
+export function repeatValues(
+	meal: Meal,
+	mealType?: MealType,
+): Partial<MealFormValues> {
+	return {
+		entry_type: normalizeEntryType(meal.entry_type),
+		description: meal.description,
+		meal_type: mealType ?? meal.meal_type,
+		water_ml: meal.water_ml || 250,
+		place: meal.place ?? "",
+		company: meal.company ?? "",
+		tags: normalizeTags(meal.tags),
+	};
 }

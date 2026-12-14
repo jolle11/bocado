@@ -5,7 +5,8 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { pb } from "#/lib/pocketbase";
-import { useCreateMealTemplate } from "#/lib/queries";
+import { useCreateMealTemplate, useTrackTemplateUse } from "#/lib/queries";
+import { toast } from "#/lib/toast";
 import {
 	ENTRY_TYPE_LABELS,
 	type MealForm as MealFormValues,
@@ -13,10 +14,18 @@ import {
 	type MealTemplate,
 	mealFormSchema,
 	normalizeEntryType,
+	normalizeTags,
 	templateNameFrom,
 } from "#/lib/types";
 import { useUploadThing } from "#/lib/uploadthing";
 import { deleteUploadthingFiles } from "#/lib/uploadthing-files";
+import {
+	ContextSection,
+	MoodPicker,
+	ScalePicker,
+	TagsInput,
+	TextDetail,
+} from "./context-fields";
 import {
 	EntryTypePicker,
 	FieldError,
@@ -46,6 +55,8 @@ export function MealForm({
 	});
 	const photos = usePhotoDrafts(initialValues.photos);
 	const createTemplate = useCreateMealTemplate();
+	const trackTemplateUse = useTrackTemplateUse();
+	const [usedTemplateId, setUsedTemplateId] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [isSaving, setIsSaving] = useState(false);
 	const [entryType, setEntryType] = useState(initialValues.entry_type);
@@ -98,7 +109,13 @@ export function MealForm({
 						})
 						.catch((templateError) => {
 							console.error("Could not save template", templateError);
+							toast.error(
+								"Se guardó la entrada, pero no se pudo guardar como favorito.",
+							);
 						});
+				}
+				if (usedTemplateId) {
+					trackTemplateUse.mutate(usedTemplateId);
 				}
 
 				const keptKeys = new Set(savedPhotos.map((photo) => photo.key));
@@ -123,6 +140,7 @@ export function MealForm({
 
 	function applyTemplate(template: MealTemplate) {
 		const type = normalizeEntryType(template.entry_type);
+		setUsedTemplateId(template.id);
 		form.setFieldValue("entry_type", type);
 		setEntryType(type);
 		if (template.meal_type) form.setFieldValue("meal_type", template.meal_type);
@@ -256,6 +274,82 @@ export function MealForm({
 						</form.Field>
 					)}
 				</div>
+			)}
+
+			{entryType !== "water" && (
+				<ContextSection
+					defaultOpen={Boolean(
+						initialValues.hunger_before ||
+							initialValues.fullness_after ||
+							initialValues.mood ||
+							initialValues.place ||
+							initialValues.company ||
+							normalizeTags(initialValues.tags).length,
+					)}
+				>
+					{entryType === "meal" && (
+						<div className="grid gap-5 sm:grid-cols-2">
+							<form.Field name="hunger_before">
+								{(field) => (
+									<ScalePicker
+										label="Hambre antes"
+										value={field.state.value}
+										onChange={field.handleChange}
+									/>
+								)}
+							</form.Field>
+							<form.Field name="fullness_after">
+								{(field) => (
+									<ScalePicker
+										label="Saciedad después"
+										value={field.state.value}
+										onChange={field.handleChange}
+									/>
+								)}
+							</form.Field>
+						</div>
+					)}
+					<form.Field name="mood">
+						{(field) => (
+							<MoodPicker
+								value={field.state.value}
+								onChange={field.handleChange}
+							/>
+						)}
+					</form.Field>
+					<div className="grid gap-4 sm:grid-cols-2">
+						<form.Field name="place">
+							{(field) => (
+								<TextDetail
+									id="place"
+									label="¿Dónde?"
+									placeholder="Casa, trabajo, restaurante…"
+									value={field.state.value}
+									onChange={field.handleChange}
+								/>
+							)}
+						</form.Field>
+						<form.Field name="company">
+							{(field) => (
+								<TextDetail
+									id="company"
+									label="¿Con quién?"
+									placeholder="Solo/a, familia, compañeros…"
+									value={field.state.value}
+									onChange={field.handleChange}
+								/>
+							)}
+						</form.Field>
+					</div>
+					<form.Field name="tags">
+						{(field) => (
+							<TagsInput
+								value={field.state.value}
+								onChange={field.handleChange}
+							/>
+						)}
+					</form.Field>
+				</ContextSection>
 			)}
 
 			<form.Field name="eaten_at">

@@ -4,25 +4,37 @@ import {
 	CircleAlert,
 	Droplets,
 	Images,
+	MessageCircle,
 	Pencil,
+	Repeat2,
 	Sparkles,
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { MealContextLine } from "#/components/meal-context";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Card, CardContent } from "#/components/ui/card";
 import { useComposer } from "#/lib/composer";
 import { useImagePreference } from "#/lib/preferences";
-import { MEAL_TYPE_LABELS, type Meal, normalizeEntryType } from "#/lib/types";
+import {
+	MEAL_TYPE_LABELS,
+	type Meal,
+	normalizeEntryType,
+	type ShareComment,
+} from "#/lib/types";
 
 export function MealCard({
 	meal,
 	onDelete,
+	comments = [],
 }: {
 	meal: Meal;
 	onDelete?: (id: string) => void;
+	/** Comentarios del nutricionista sobre esta entrada. */
+	comments?: ShareComment[];
 }) {
+	const unread = comments.filter((comment) => !comment.read).length;
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const { showImages } = useImagePreference();
 	const photos = meal.photos?.length
@@ -59,7 +71,9 @@ export function MealCard({
 							<p className="text-muted-foreground text-xs">
 								{entryType === "water" ? "Agua" : "Extra"} ·{" "}
 								{format(new Date(meal.eaten_at), "HH:mm")}
+								<CommentCount total={comments.length} unread={unread} />
 							</p>
+							{entryType === "extra" && <MealContextLine meal={meal} />}
 						</div>
 						{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
 					</CardContent>
@@ -72,6 +86,8 @@ export function MealCard({
 					meal={meal}
 					open={previewOpen}
 					onOpenChange={setPreviewOpen}
+					comments={comments}
+					readOnly={!onDelete}
 				/>
 			</>
 		);
@@ -138,10 +154,12 @@ export function MealCard({
 									No terminada
 								</span>
 							)}
+							<CommentCount total={comments.length} unread={unread} />
 						</div>
 						<p className="mt-2 whitespace-pre-wrap text-sm">
 							{meal.description}
 						</p>
+						<MealContextLine meal={meal} />
 					</div>
 					{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
 				</CardContent>
@@ -154,6 +172,8 @@ export function MealCard({
 				meal={meal}
 				open={previewOpen}
 				onOpenChange={setPreviewOpen}
+				comments={comments}
+				readOnly={!onDelete}
 			/>
 		</>
 	);
@@ -195,6 +215,17 @@ function EntryActions({
 
 	return (
 		<div className="relative z-20 flex shrink-0 gap-1">
+			<button
+				type="button"
+				onClick={() => composer.openNew({ repeat: mealId })}
+				onClickCapture={(event) => event.stopPropagation()}
+				onKeyDown={(event) => event.stopPropagation()}
+				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+				aria-label="Repetir entrada"
+				title="Repetir"
+			>
+				<Repeat2 className="size-4" />
+			</button>
 			<Link
 				to="/edit/$mealId"
 				params={{ mealId }}
@@ -222,5 +253,20 @@ function EntryActions({
 				<Trash2 className="size-4" />
 			</button>
 		</div>
+	);
+}
+
+function CommentCount({ total, unread }: { total: number; unread: number }) {
+	if (total === 0) return null;
+	return (
+		<span
+			className={`ml-2 inline-flex items-center gap-1 text-xs ${
+				unread ? "font-semibold text-primary" : "text-muted-foreground"
+			}`}
+			title={`${total} comentario${total === 1 ? "" : "s"} del nutricionista`}
+		>
+			<MessageCircle className="size-3.5" />
+			{total}
+		</span>
 	);
 }

@@ -5,7 +5,7 @@ import { MEAL_TYPES, type MealType } from "#/lib/types";
 export const Route = createFileRoute("/_app/new")({
 	validateSearch: (
 		search: Record<string, unknown>,
-	): { mealType?: MealType; date?: string } => ({
+	): { mealType?: MealType; date?: string; repeat?: string } => ({
 		mealType:
 			typeof search.mealType === "string" &&
 			MEAL_TYPES.includes(search.mealType as MealType)
@@ -15,22 +15,30 @@ export const Route = createFileRoute("/_app/new")({
 			typeof search.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(search.date)
 				? search.date
 				: undefined,
+		repeat:
+			typeof search.repeat === "string" &&
+			/^[a-z0-9]{1,32}$/i.test(search.repeat)
+				? search.repeat
+				: undefined,
 	}),
 	component: NewMealPage,
 });
 
 function NewMealPage() {
 	const navigate = useNavigate();
-	const { mealType, date } = Route.useSearch();
+	const { mealType, date, repeat } = Route.useSearch();
 
 	return (
 		<div className="flex flex-col gap-6 lg:max-w-2xl">
 			<header className="pt-2">
-				<h1 className="font-semibold text-2xl">Nueva comida</h1>
+				<h1 className="font-semibold text-2xl">
+					{repeat ? "Repetir entrada" : "Nueva comida"}
+				</h1>
 			</header>
 			<NewMealEditor
 				mealType={mealType}
 				date={date}
+				repeatOf={repeat}
 				onDone={() => navigate({ to: "/app" })}
 			/>
 		</div>

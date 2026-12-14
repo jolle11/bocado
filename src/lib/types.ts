@@ -33,6 +33,51 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
 	snack: "Snack",
 };
 
+export const MOODS = [
+	"genial",
+	"bien",
+	"normal",
+	"cansado",
+	"estresado",
+	"triste",
+	"ansioso",
+] as const;
+export type Mood = (typeof MOODS)[number];
+
+export const MOOD_LABELS: Record<Mood, string> = {
+	genial: "😄 Genial",
+	bien: "🙂 Bien",
+	normal: "😐 Normal",
+	cansado: "😴 Cansado/a",
+	estresado: "😣 Estresado/a",
+	triste: "😔 Triste",
+	ansioso: "😰 Ansioso/a",
+};
+
+/** Escala 1–5 de hambre/saciedad; 0 significa "sin indicar". */
+export const HUNGER_LABELS = [
+	"",
+	"Nada",
+	"Poca",
+	"Normal",
+	"Bastante",
+	"Mucha",
+] as const;
+
+export const MAX_TAGS = 10;
+
+/** Normaliza etiquetas: minúsculas, sin "#", sin duplicados ni vacías. */
+export function normalizeTags(tags: unknown): string[] {
+	if (!Array.isArray(tags)) return [];
+	const seen = new Set<string>();
+	for (const tag of tags) {
+		if (typeof tag !== "string") continue;
+		const clean = tag.trim().replace(/^#+/, "").toLowerCase().slice(0, 30);
+		if (clean) seen.add(clean);
+	}
+	return [...seen].slice(0, MAX_TAGS);
+}
+
 export const mealFormSchema = z
 	.object({
 		entry_type: z.enum(ENTRY_TYPES),
@@ -47,6 +92,12 @@ export const mealFormSchema = z
 		photos: z
 			.array(z.object({ url: z.string().url(), key: z.string() }))
 			.max(5, "Máximo 5 fotos"),
+		hunger_before: z.number().int().min(0).max(5),
+		fullness_after: z.number().int().min(0).max(5),
+		mood: z.enum([...MOODS, ""]),
+		place: z.string().max(100, "Máximo 100 caracteres"),
+		company: z.string().max(100, "Máximo 100 caracteres"),
+		tags: z.array(z.string().max(30)).max(MAX_TAGS, "Máximo 10 etiquetas"),
 	})
 	.superRefine((value, context) => {
 		if (value.entry_type !== "water" && !value.description.trim()) {
@@ -87,6 +138,12 @@ export interface Meal {
 	water_ml?: number;
 	unfinished?: boolean;
 	unfinished_note?: string;
+	hunger_before?: number;
+	fullness_after?: number;
+	mood?: Mood | "";
+	place?: string;
+	company?: string;
+	tags?: string[] | null;
 	eaten_at: string;
 	created: string;
 	updated: string;
@@ -111,9 +168,35 @@ export interface MealTemplate {
 	meal_type: MealType | "";
 	description: string;
 	water_ml: number;
+	use_count?: number;
+	last_used_at?: string;
 	created: string;
 	updated: string;
 }
+
+export interface ShareComment {
+	id: string;
+	user: string;
+	share_link: string;
+	/** Id de la comida comentada, o vacío si es un comentario del día. */
+	meal: string;
+	/** Día comentado (yyyy-MM-dd). */
+	day: string;
+	author_name: string;
+	body: string;
+	read: boolean;
+	created: string;
+}
+
+/** Valores vacíos de los campos de contexto, para formularios nuevos. */
+export const EMPTY_MEAL_CONTEXT = {
+	hunger_before: 0,
+	fullness_after: 0,
+	mood: "" as const,
+	place: "",
+	company: "",
+	tags: [] as string[],
+};
 
 export type MealTemplateInput = Pick<
 	MealTemplate,

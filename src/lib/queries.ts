@@ -4,14 +4,16 @@ import {
 	useQuery,
 	useQueryClient,
 } from "@tanstack/react-query";
-import { endOfDay, startOfDay } from "date-fns";
+import { endOfDay, startOfDay, subDays } from "date-fns";
 import { pb } from "./pocketbase";
-import type {
-	Meal,
-	MealForm,
-	MealTemplate,
-	MealTemplateInput,
-	ShareLink,
+import {
+	type Meal,
+	type MealForm,
+	type MealTemplate,
+	type MealTemplateInput,
+	normalizeTags,
+	type ShareComment,
+	type ShareLink,
 } from "./types";
 import { deleteUploadthingFiles } from "./uploadthing-files";
 
@@ -35,13 +37,44 @@ export function useMealsOfDay(day: Date) {
 	});
 }
 
-export function useMealHistory() {
+/** Filtro de PocketBase para buscar texto y/o etiqueta en el historial. */
+export function historyFilter({
+	search = "",
+	tag = "",
+}: {
+	search?: string;
+	tag?: string;
+}) {
+	const parts: string[] = [];
+	const params: Record<string, string> = {};
+	const text = search.trim();
+	if (text) {
+		parts.push(
+			"(description ~ {:q} || unfinished_note ~ {:q} || place ~ {:q} || company ~ {:q})",
+		);
+		params.q = text;
+	}
+	if (tag) {
+		parts.push("tags ~ {:tag}");
+		params.tag = `"${tag}"`;
+	}
+	return parts.length ? pb.filter(parts.join(" && "), params) : "";
+}
+
+export function useMealHistory({
+	search = "",
+	tag = "",
+}: {
+	search?: string;
+	tag?: string;
+} = {}) {
+	const filter = historyFilter({ search, tag });
 	return useInfiniteQuery({
-		queryKey: ["meals", "history"],
+		queryKey: ["meals", "history", search.trim(), tag],
 		queryFn: ({ pageParam }) =>
 			pb
 				.collection("meals")
-				.getList<Meal>(pageParam, 30, { sort: "-eaten_at" }),
+				.getList<Meal>(pageParam, 30, { sort: "-eaten_at", filter }),
 		initialPageParam: 1,
 		getNextPageParam: (lastPage) =>
 			lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
@@ -64,6 +97,11 @@ export function useMealsInRange(fromDate: Date, toDate: Date) {
 	});
 }
 
+/** Comidas de los últimos `days` días, para rachas y etiquetas. */
+export function useRecentMeals(today: Date, days = 120) {
+	return useMealsInRange(subDays(today, days - 1), today);
+}
+
 export function useMeal(id: string) {
 	return useQuery({
 		queryKey: ["meals", "detail", id],
@@ -79,6 +117,9 @@ export function useCreateMeal() {
 			const { finished, ...meal } = data;
 			return pb.collection("meals").create<Meal>({
 				...meal,
+				tags: normalizeTags(meal.tags),
+				place: meal.place.trim(),
+				company: meal.company.trim(),
 				unfinished: !finished,
 				unfinished_note: finished ? "" : data.unfinished_note.trim(),
 				eaten_at: pbDate(new Date(data.eaten_at)),
@@ -96,6 +137,9 @@ export function useUpdateMeal() {
 			const { finished, ...meal } = data;
 			return pb.collection("meals").update<Meal>(id, {
 				...meal,
+				tags: normalizeTags(meal.tags),
+				place: meal.place.trim(),
+				company: meal.company.trim(),
 				unfinished: !finished,
 				unfinished_note: finished ? "" : data.unfinished_note.trim(),
 				eaten_at: pbDate(new Date(data.eaten_at)),
@@ -171,7 +215,7 @@ export function useMealTemplates() {
 		queryFn: () =>
 			pb
 				.collection("meal_templates")
-				.getFullList<MealTemplate>({ sort: "name" }),
+				.getFullList<MealTemplate>({ sort: "-use_count,-last_used_at,name" }),
 	});
 }
 
@@ -200,11 +244,59 @@ export function useRenameMealTemplate() {
 	});
 }
 
+/** Suma un uso al favorito para ordenarlos por los más usados. */
+export function useTrackTemplateUse() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (id: string) =>
+			pb.collection("meal_templates").update<MealTemplate>(id, {
+				"use_count+": 1,
+				last_used_at: pbDate(new Date()),
+			}),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["meal_templates"] }),
+	});
+}
+
 export function useDeleteMealTemplate() {
 	const queryClient = useQueryClient();
 	return useMutation({
 		mutationFn: (id: string) => pb.collection("meal_templates").delete(id),
 		onSuccess: () =>
 			queryClient.invalidateQueries({ queryKey: ["meal_templates"] }),
+	});
+}
+
+export function useShareComments() {
+	return useQuery({
+		queryKey: ["share_comments"],
+		queryFn: () =>
+			pb
+				.collection("share_comments")
+				.getFullList<ShareComment>({ sort: "-created", batch: 500 }),
+	});
+}
+
+export function useMarkCommentsRead() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: async (ids: string[]) => {
+			await Promise.all(
+				ids.map((id) =>
+					pb.collection("share_comments").update(id, { read: true }),
+				),
+			);
+		},
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["share_comments"] }),
+	});
+}
+
+export function useDeleteComment() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: (id: string) => pb.collection("share_comments").delete(id),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["share_comments"] }),
 	});
 }

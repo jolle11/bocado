@@ -1,8 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { CircleAlert, Droplets, Pencil, Sparkles, X } from "lucide-react";
+import {
+	CircleAlert,
+	Droplets,
+	Pencil,
+	Repeat2,
+	Sparkles,
+	X,
+} from "lucide-react";
 import { Dialog } from "radix-ui";
+import { CommentBubbles, MealContextDetails } from "#/components/meal-context";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { useComposer } from "#/lib/composer";
@@ -11,14 +19,20 @@ import {
 	MEAL_TYPE_LABELS,
 	type Meal,
 	normalizeEntryType,
+	type ShareComment,
 } from "#/lib/types";
 
 export function MealPreviewDialog({
 	meal,
 	open,
 	onOpenChange,
+	comments = [],
+	readOnly = false,
 }: {
 	meal: Meal;
+	comments?: ShareComment[];
+	/** Vista pública: sin botón de editar. */
+	readOnly?: boolean;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
@@ -119,6 +133,9 @@ export function MealPreviewDialog({
 									</p>
 								</div>
 							)}
+
+							<MealContextDetails meal={meal} />
+							<CommentBubbles comments={comments} />
 						</div>
 					</div>
 
@@ -126,20 +143,34 @@ export function MealPreviewDialog({
 						<Dialog.Close asChild>
 							<Button variant="outline">Cerrar</Button>
 						</Dialog.Close>
-						<Button asChild>
-							<Link
-								to="/edit/$mealId"
-								params={{ mealId: meal.id }}
-								onClick={(event) => {
-									event.preventDefault();
+						{!readOnly && (
+							<Button
+								variant="outline"
+								onClick={() => {
 									onOpenChange(false);
-									composer.openEdit(meal.id);
+									composer.openNew({ repeat: meal.id });
 								}}
 							>
-								<Pencil className="size-4" />
-								Editar
-							</Link>
-						</Button>
+								<Repeat2 className="size-4" />
+								Repetir
+							</Button>
+						)}
+						{!readOnly && (
+							<Button asChild>
+								<Link
+									to="/edit/$mealId"
+									params={{ mealId: meal.id }}
+									onClick={(event) => {
+										event.preventDefault();
+										onOpenChange(false);
+										composer.openEdit(meal.id);
+									}}
+								>
+									<Pencil className="size-4" />
+									Editar
+								</Link>
+							</Button>
+						)}
 					</div>
 				</Dialog.Content>
 			</Dialog.Portal>

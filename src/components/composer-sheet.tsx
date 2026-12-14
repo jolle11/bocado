@@ -12,7 +12,11 @@ export function ComposerSheet({
 	onClose: () => void;
 }) {
 	const open = search.compose === "new" || Boolean(search.edit);
-	const title = search.edit ? "Editar entrada" : "Nueva comida";
+	const title = search.edit
+		? "Editar entrada"
+		: search.composeRepeat
+			? "Repetir entrada"
+			: "Nueva comida";
 
 	return (
 		<Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -46,9 +50,10 @@ export function ComposerSheet({
 						) : (
 							open && (
 								<NewMealEditor
-									key={`${search.composeDate}-${search.composeType}`}
+									key={`${search.composeDate}-${search.composeType}-${search.composeRepeat}`}
 									date={search.composeDate}
 									mealType={search.composeType}
+									repeatOf={search.composeRepeat}
 									onDone={onClose}
 								/>
 							)

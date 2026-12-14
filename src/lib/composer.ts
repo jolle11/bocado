@@ -9,6 +9,8 @@ export interface ComposerSearch {
 	edit?: string;
 	composeDate?: string;
 	composeType?: MealType;
+	/** Id de una entrada a repetir. */
+	composeRepeat?: string;
 }
 
 export function validateComposerSearch(
@@ -27,6 +29,11 @@ export function validateComposerSearch(
 			MEAL_TYPES.includes(search.composeType as MealType)
 				? (search.composeType as MealType)
 				: undefined,
+		composeRepeat:
+			typeof search.composeRepeat === "string" &&
+			/^[a-z0-9]{1,32}$/i.test(search.composeRepeat)
+				? search.composeRepeat
+				: undefined,
 	};
 }
 
@@ -35,6 +42,7 @@ export const closedComposer: ComposerSearch = {
 	edit: undefined,
 	composeDate: undefined,
 	composeType: undefined,
+	composeRepeat: undefined,
 };
 
 function isDesktop() {
@@ -56,16 +64,25 @@ export function useComposer() {
 		} as Parameters<typeof navigate>[0]);
 
 	return {
-		openNew({ date, mealType }: { date?: string; mealType?: MealType } = {}) {
+		openNew({
+			date,
+			mealType,
+			repeat,
+		}: {
+			date?: string;
+			mealType?: MealType;
+			repeat?: string;
+		} = {}) {
 			if (isDesktop()) {
 				updateSearch({
 					...closedComposer,
 					compose: "new",
 					composeDate: date,
 					composeType: mealType,
+					composeRepeat: repeat,
 				});
 			} else {
-				navigate({ to: "/new", search: { mealType, date } });
+				navigate({ to: "/new", search: { mealType, date, repeat } });
 			}
 		},
 		openEdit(mealId: string) {

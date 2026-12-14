@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mealFormSchema, templateNameFrom } from "./types";
+import {
+	EMPTY_MEAL_CONTEXT,
+	mealFormSchema,
+	normalizeTags,
+	templateNameFrom,
+} from "./types";
 
 const baseEntry = {
 	entry_type: "meal" as const,
@@ -12,6 +17,7 @@ const baseEntry = {
 	photo_url: "",
 	photo_key: "",
 	photos: [],
+	...EMPTY_MEAL_CONTEXT,
 };
 
 describe("mealFormSchema", () => {
@@ -55,5 +61,28 @@ describe("templateNameFrom", () => {
 		);
 		expect(templateNameFrom("a".repeat(60), "x")).toHaveLength(40);
 		expect(templateNameFrom("   ", "Favorito")).toBe("Favorito");
+	});
+});
+
+describe("normalizeTags", () => {
+	it("lowercases, strips # and removes duplicates and empties", () => {
+		expect(normalizeTags(["#Casa", "casa", " ", "Post-Entreno", 3])).toEqual([
+			"casa",
+			"post-entreno",
+		]);
+	});
+
+	it("returns an empty list for non-arrays", () => {
+		expect(normalizeTags(null)).toEqual([]);
+	});
+});
+
+describe("mealFormSchema context", () => {
+	it("rejects hunger out of range", () => {
+		const result = mealFormSchema.safeParse({
+			...baseEntry,
+			hunger_before: 6,
+		});
+		expect(result.success).toBe(false);
 	});
 });

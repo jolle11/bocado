@@ -5,6 +5,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
+import { Toaster } from "#/components/toaster";
 import { applyTheme, readThemePreference } from "#/lib/preferences";
 import { OG_IMAGE, SITE_NAME } from "#/lib/seo";
 
@@ -165,6 +166,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 			</head>
 			<body>
 				{children}
+				<Toaster />
 				{Devtools && (
 					<Suspense>
 						<Devtools />

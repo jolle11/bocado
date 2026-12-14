@@ -297,13 +297,26 @@ export function MealForm({
 								(opcional)
 							</span>
 						</Label>
-						<Input
-							id="template-name"
-							maxLength={80}
-							value={templateName}
-							onChange={(event) => setTemplateName(event.target.value)}
-							placeholder="Desayuno de diario"
-						/>
+						<form.Subscribe
+							selector={(state) =>
+								state.values.entry_type === "water"
+									? "Agua"
+									: templateNameFrom(
+											state.values.description,
+											"Desayuno de diario",
+										)
+							}
+						>
+							{(defaultName) => (
+								<Input
+									id="template-name"
+									maxLength={80}
+									value={templateName}
+									onChange={(event) => setTemplateName(event.target.value)}
+									placeholder={defaultName}
+								/>
+							)}
+						</form.Subscribe>
 					</div>
 				)}
 			</div>

@@ -10,6 +10,7 @@ import {
 	ArrowUp,
 	CalendarDays,
 	Keyboard,
+	MessageCircle,
 	PanelLeftClose,
 	PanelLeftOpen,
 	Plus,
@@ -26,6 +27,7 @@ import { useAuth } from "#/lib/auth";
 import { useComposer, useHotkey, validateComposerSearch } from "#/lib/composer";
 import { pb } from "#/lib/pocketbase";
 import { usePreferencesSync } from "#/lib/preferences";
+import { useShareComments } from "#/lib/queries";
 
 export const Route = createFileRoute("/_app")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -72,12 +74,12 @@ function AppLayout() {
 	if (!isLoggedIn) return null;
 
 	return (
-		<div className="relative mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden lg:max-w-none lg:flex-row">
+		<div className="relative mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden print:block print:h-auto print:max-w-none print:overflow-visible lg:max-w-none lg:flex-row">
 			<DesktopSidebar onAdd={() => composer.openNew()} />
 			<ComposerSheet search={search} onClose={composer.close} />
 			<main
 				ref={mainRef}
-				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-4 pt-4 pb-4 lg:px-10 lg:pt-8 lg:pb-10"
+				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible print:p-0 px-4 pt-4 pb-4 lg:px-10 lg:pt-8 lg:pb-10"
 				onScroll={(event) => {
 					if (isHistoryPage) {
 						setShowScrollToTop(event.currentTarget.scrollTop >= 600);
@@ -85,7 +87,7 @@ function AppLayout() {
 				}}
 			>
 				<div className="mx-auto w-full lg:max-w-6xl">
-					<div className="mb-2 flex justify-end lg:hidden">
+					<div className="mb-2 flex justify-end print:hidden lg:hidden">
 						<DisplayControls />
 					</div>
 					<Outlet />
@@ -102,7 +104,7 @@ function AppLayout() {
 					<ArrowUp className="size-5" />
 				</Button>
 			)}
-			<nav className="z-30 shrink-0 border-border lg:hidden border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+			<nav className="z-30 shrink-0 border-border print:hidden lg:hidden border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
 				<div className="mx-auto grid max-w-lg grid-cols-4 items-center px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
 					<NavItem
 						to="/app"
@@ -187,7 +189,7 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 
 	return (
 		<aside
-			className={`hidden shrink-0 flex-col gap-6 border-border border-r bg-card/60 py-6 transition-[width] duration-200 lg:flex ${
+			className={`hidden shrink-0 flex-col print:hidden! gap-6 border-border border-r bg-card/60 py-6 transition-[width] duration-200 lg:flex ${
 				collapsed ? "w-[4.5rem] items-center px-3" : "w-64 px-4"
 			}`}
 		>
@@ -251,6 +253,13 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 					collapsed={collapsed}
 				/>
 				<SidebarItem
+					to="/comments"
+					icon={<MessageCircle className="size-4" />}
+					label="Comentarios"
+					badge={<UnreadBadge />}
+					collapsed={collapsed}
+				/>
+				<SidebarItem
 					to="/settings"
 					icon={<Settings className="size-4" />}
 					label="Ajustes"
@@ -283,12 +292,14 @@ function SidebarItem({
 	label,
 	matches,
 	collapsed,
+	badge,
 }: {
 	to: string;
 	icon: React.ReactNode;
 	label: string;
 	matches?: string[];
 	collapsed: boolean;
+	badge?: React.ReactNode;
 }) {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
@@ -308,8 +319,30 @@ function SidebarItem({
 					: "text-muted-foreground hover:bg-accent hover:text-foreground"
 			}`}
 		>
-			{icon}
+			<span className="relative">
+				{icon}
+				{collapsed && badge && (
+					<span className="absolute -top-1.5 -right-1.5">{badge}</span>
+				)}
+			</span>
 			{!collapsed && label}
+			{!collapsed && badge && <span className="ml-auto">{badge}</span>}
 		</Link>
+	);
+}
+
+export function useUnreadComments() {
+	const { data } = useShareComments();
+	return (data ?? []).filter((comment) => !comment.read).length;
+}
+
+function UnreadBadge() {
+	const unread = useUnreadComments();
+	if (!unread) return null;
+	return (
+		<span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-semibold text-[10px] text-primary-foreground">
+			{unread}
+			<span className="sr-only"> sin leer</span>
+		</span>
 	);
 }

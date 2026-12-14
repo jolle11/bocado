@@ -23,9 +23,14 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { DisplayControls } from "#/components/display-controls";
 import { MealCard } from "#/components/meal-card";
+import { CommentBubbles } from "#/components/meal-context";
+import { ReportControls, ReportDays } from "#/components/report-view";
+import { ShareCommentForm } from "#/components/share-comment-form";
 import { Button } from "#/components/ui/button";
-import { getSharedMeals } from "#/lib/share-fn";
-import type { Meal } from "#/lib/types";
+import { WeeklyStatsCard } from "#/components/weekly-stats-card";
+import { getSharedMeals, type PublicComment } from "#/lib/share-fn";
+import type { Meal, ShareComment } from "#/lib/types";
+import { getWeeklyStats } from "#/lib/weekly-stats";
 
 export const Route = createFileRoute("/share/$token")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -33,7 +38,21 @@ export const Route = createFileRoute("/share/$token")({
 	component: SharePage,
 });
 
-type View = "day" | "week" | "month";
+type View = "day" | "week" | "month" | "report";
+
+interface ShareContext {
+	token: string;
+	comments: PublicComment[];
+	addComment: (comment: PublicComment) => void;
+}
+
+function asShareComments(comments: PublicComment[]): ShareComment[] {
+	return comments.map((comment) => ({
+		...comment,
+		user: "",
+		share_link: "",
+	}));
+}
 
 function mealsOfDay(meals: Meal[], day: Date) {
 	return meals.filter((meal) => isSameDay(new Date(meal.eaten_at), day));
@@ -41,6 +60,7 @@ function mealsOfDay(meals: Meal[], day: Date) {
 
 function SharePage() {
 	const data = Route.useLoaderData();
+	const { token } = Route.useParams();
 
 	if (!data.found) {
 		return (
@@ -64,14 +84,22 @@ function SharePage() {
 		);
 	}
 
-	return <SharedDiary data={data} />;
+	return <SharedDiary data={data} token={token} />;
 }
 
 function SharedDiary({
 	data,
+	token,
 }: {
 	data: Extract<Awaited<ReturnType<typeof getSharedMeals>>, { found: true }>;
+	token: string;
 }) {
+	const [comments, setComments] = useState(data.comments);
+	const share: ShareContext = {
+		token,
+		comments,
+		addComment: (comment) => setComments((current) => [...current, comment]),
+	};
 	const from = data.visibleFrom ? startOfDay(new Date(data.visibleFrom)) : null;
 	const until = data.visibleUntil
 		? startOfDay(new Date(data.visibleUntil))
@@ -85,6 +113,10 @@ function SharedDiary({
 				: today;
 	const [view, setView] = useState<View>("day");
 	const [anchor, setAnchor] = useState(initialDay);
+	const [reportRange, setReportRange] = useState(() => ({
+		from: startOfWeek(initialDay, { weekStartsOn: 1 }),
+		to: endOfWeek(initialDay, { weekStartsOn: 1 }),
+	}));
 
 	function inVisiblePeriod(day: Date) {
 		const date = startOfDay(day);
@@ -113,8 +145,8 @@ function SharedDiary({
 			: "Todo el diario";
 
 	return (
-		<main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-6">
-			<div className="flex justify-end">
+		<main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-6 print:max-w-none">
+			<div className="flex justify-end print:hidden">
 				<DisplayControls />
 			</div>
 			<header>
@@ -122,16 +154,15 @@ function SharedDiary({
 				<h1 className="font-semibold text-2xl">
 					Diario de {data.ownerName || "paciente"}
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					Solo lectura · {visiblePeriod}
-				</p>
+				<p className="text-muted-foreground text-sm">{visiblePeriod}</p>
 			</header>
 
-			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
+			<div className="grid grid-cols-4 rounded-xl bg-muted p-1 print:hidden">
 				{[
 					{ value: "day", label: "Diario" },
 					{ value: "week", label: "Semanal" },
 					{ value: "month", label: "Mensual" },
+					{ value: "report", label: "Informe" },
 				].map((option) => (
 					<button
 						key={option.value}
@@ -150,6 +181,7 @@ function SharedDiary({
 
 			{view === "day" && (
 				<DayView
+					share={share}
 					meals={data.meals}
 					day={anchor}
 					onPrevious={() => move(subDays(anchor, 1))}
@@ -160,6 +192,7 @@ function SharedDiary({
 			)}
 			{view === "week" && (
 				<WeekView
+					share={share}
 					meals={data.meals}
 					anchor={anchor}
 					onPrevious={() => move(subWeeks(anchor, 1))}
@@ -175,6 +208,7 @@ function SharedDiary({
 			)}
 			{view === "month" && (
 				<MonthView
+					share={share}
 					meals={data.meals}
 					selectedDay={anchor}
 					onSelect={move}
@@ -188,6 +222,27 @@ function SharedDiary({
 					}
 					inVisiblePeriod={inVisiblePeriod}
 				/>
+			)}
+			{view === "report" && (
+				<>
+					<ReportControls
+						from={reportRange.from}
+						to={reportRange.to}
+						min={from}
+						max={until}
+						onChange={setReportRange}
+					/>
+					<ReportDays
+						meals={data.meals}
+						comments={comments}
+						from={
+							from && isBefore(reportRange.from, from) ? from : reportRange.from
+						}
+						to={
+							until && isAfter(reportRange.to, until) ? until : reportRange.to
+						}
+					/>
+				</>
 			)}
 		</main>
 	);
@@ -231,7 +286,15 @@ function Navigator({
 	);
 }
 
-function MealList({ meals, empty }: { meals: Meal[]; empty: string }) {
+function MealList({
+	meals,
+	empty,
+	share,
+}: {
+	meals: Meal[];
+	empty: string;
+	share: ShareContext;
+}) {
 	if (meals.length === 0) {
 		return (
 			<p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
@@ -241,9 +304,43 @@ function MealList({ meals, empty }: { meals: Meal[]; empty: string }) {
 	}
 	return (
 		<div className="flex flex-col gap-3">
-			{meals.map((meal) => (
-				<MealCard key={meal.id} meal={meal} />
-			))}
+			{meals.map((meal) => {
+				const mealComments = share.comments.filter(
+					(comment) => comment.meal === meal.id,
+				);
+				return (
+					<div key={meal.id} className="flex flex-col gap-2">
+						<MealCard meal={meal} comments={asShareComments(mealComments)} />
+						<CommentBubbles comments={mealComments} className="ml-4" />
+						<ShareCommentForm
+							token={share.token}
+							meal={meal.id}
+							day={format(new Date(meal.eaten_at), "yyyy-MM-dd")}
+							label="Comentar esta comida"
+							onAdded={share.addComment}
+						/>
+					</div>
+				);
+			})}
+		</div>
+	);
+}
+
+function DayComments({ share, day }: { share: ShareContext; day: Date }) {
+	const dayKey = format(day, "yyyy-MM-dd");
+	return (
+		<div className="flex flex-col gap-2">
+			<CommentBubbles
+				comments={share.comments.filter(
+					(comment) => comment.day === dayKey && !comment.meal,
+				)}
+			/>
+			<ShareCommentForm
+				token={share.token}
+				day={dayKey}
+				label="Comentar el día"
+				onAdded={share.addComment}
+			/>
 		</div>
 	);
 }
@@ -251,8 +348,10 @@ function MealList({ meals, empty }: { meals: Meal[]; empty: string }) {
 function DayView({
 	meals,
 	day,
+	share,
 	...navigation
 }: {
+	share: ShareContext;
 	meals: Meal[];
 	day: Date;
 	onPrevious: () => void;
@@ -267,9 +366,11 @@ function DayView({
 				{...navigation}
 			/>
 			<MealList
+				share={share}
 				meals={mealsOfDay(meals, day)}
 				empty="No hay comidas este día"
 			/>
+			<DayComments share={share} day={day} />
 		</>
 	);
 }
@@ -278,8 +379,10 @@ function WeekView({
 	meals,
 	anchor,
 	inVisiblePeriod,
+	share,
 	...navigation
 }: {
+	share: ShareContext;
 	meals: Meal[];
 	anchor: Date;
 	inVisiblePeriod: (day: Date) => boolean;
@@ -291,6 +394,14 @@ function WeekView({
 	const start = startOfWeek(anchor, { weekStartsOn: 1 });
 	const end = endOfWeek(anchor, { weekStartsOn: 1 });
 	const days = eachDayOfInterval({ start, end }).filter(inVisiblePeriod);
+	const stats = getWeeklyStats({
+		meals: meals.filter((meal) => {
+			const date = new Date(meal.eaten_at);
+			return !isBefore(date, start) && !isAfter(date, end);
+		}),
+		weekStart: start,
+		today: startOfDay(new Date()),
+	});
 
 	return (
 		<>
@@ -298,6 +409,7 @@ function WeekView({
 				title={`${format(start, "d MMM", { locale: es })} – ${format(end, "d MMM yyyy", { locale: es })}`}
 				{...navigation}
 			/>
+			<WeeklyStatsCard stats={stats} waterGoalMl={null} />
 			{days.map((day) => {
 				const dayMeals = mealsOfDay(meals, day);
 				return (
@@ -311,10 +423,11 @@ function WeekView({
 							</span>
 						</div>
 						{dayMeals.length > 0 ? (
-							<MealList meals={dayMeals} empty="" />
+							<MealList share={share} meals={dayMeals} empty="" />
 						) : (
 							<p className="py-1 text-muted-foreground text-xs">Sin comidas</p>
 						)}
+						<DayComments share={share} day={day} />
 					</section>
 				);
 			})}
@@ -329,8 +442,10 @@ function MonthView({
 	selectedDay,
 	onSelect,
 	inVisiblePeriod,
+	share,
 	...navigation
 }: {
+	share: ShareContext;
 	meals: Meal[];
 	selectedDay: Date;
 	onSelect: (day: Date) => void;
@@ -400,9 +515,11 @@ function MonthView({
 					{format(selectedDay, "EEEE, d 'de' MMMM", { locale: es })}
 				</h2>
 				<MealList
+					share={share}
 					meals={mealsOfDay(meals, selectedDay)}
 					empty="No hay comidas este día"
 				/>
+				<DayComments share={share} day={selectedDay} />
 			</section>
 		</>
 	);

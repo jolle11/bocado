@@ -267,8 +267,10 @@ export function useDeleteMealTemplate() {
 	});
 }
 
-export function useShareComments() {
+export function useShareComments(enabled = true) {
 	return useQuery({
+		enabled,
+		staleTime: 60_000,
 		queryKey: ["share_comments"],
 		queryFn: () =>
 			pb

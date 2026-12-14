@@ -17,6 +17,7 @@ import { Badge } from "#/components/ui/badge";
 import { Card, CardContent } from "#/components/ui/card";
 import { useComposer } from "#/lib/composer";
 import { useImagePreference } from "#/lib/preferences";
+import { useShareComments } from "#/lib/queries";
 import {
 	MEAL_TYPE_LABELS,
 	type Meal,
@@ -27,13 +28,19 @@ import {
 export function MealCard({
 	meal,
 	onDelete,
-	comments = [],
+	comments: givenComments,
 }: {
 	meal: Meal;
 	onDelete?: (id: string) => void;
-	/** Comentarios del nutricionista sobre esta entrada. */
+	/** Comentarios del nutricionista; si no se pasan, en la app se cargan solos. */
 	comments?: ShareComment[];
 }) {
+	const { data: allComments } = useShareComments(
+		!givenComments && Boolean(onDelete),
+	);
+	const comments =
+		givenComments ??
+		(allComments ?? []).filter((comment) => comment.meal === meal.id);
 	const unread = comments.filter((comment) => !comment.read).length;
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const { showImages } = useImagePreference();

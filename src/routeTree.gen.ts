@@ -16,6 +16,7 @@ import { Route as ParaNutricionistasRouteImport } from './routes/para-nutricioni
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as AppAppRouteImport } from './routes/_app/app'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
+import { Route as AppCommentsRouteImport } from './routes/_app/comments'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppNewRouteImport } from './routes/_app/new'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -58,6 +59,11 @@ const AppAppRoute = AppAppRouteImport.update({
 const AppCalendarRoute = AppCalendarRouteImport.update({
   id: '/calendar',
   path: '/calendar',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCommentsRoute = AppCommentsRouteImport.update({
+  id: '/comments',
+  path: '/comments',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
@@ -113,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
+  '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
   '/settings': typeof AppSettingsRoute
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
+  '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
   '/settings': typeof AppSettingsRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/_app/app': typeof AppAppRoute
   '/_app/calendar': typeof AppCalendarRoute
+  '/_app/comments': typeof AppCommentsRoute
   '/_app/history': typeof AppHistoryRoute
   '/_app/new': typeof AppNewRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/app'
     | '/calendar'
+    | '/comments'
     | '/history'
     | '/new'
     | '/settings'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/app'
     | '/calendar'
+    | '/comments'
     | '/history'
     | '/new'
     | '/settings'
@@ -203,6 +214,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/_app/app'
     | '/_app/calendar'
+    | '/_app/comments'
     | '/_app/history'
     | '/_app/new'
     | '/_app/settings'
@@ -277,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCalendarRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/comments': {
+      id: '/_app/comments'
+      path: '/comments'
+      fullPath: '/comments'
+      preLoaderRoute: typeof AppCommentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/history': {
       id: '/_app/history'
       path: '/history'
@@ -346,6 +365,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAppRoute: typeof AppAppRoute
   AppCalendarRoute: typeof AppCalendarRoute
+  AppCommentsRoute: typeof AppCommentsRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppNewRoute: typeof AppNewRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -356,6 +376,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAppRoute: AppAppRoute,
   AppCalendarRoute: AppCalendarRoute,
+  AppCommentsRoute: AppCommentsRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppNewRoute: AppNewRoute,
   AppSettingsRoute: AppSettingsRoute,

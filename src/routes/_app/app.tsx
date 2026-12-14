@@ -1,16 +1,22 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { endOfWeek, format, startOfWeek, subWeeks } from "date-fns";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { endOfWeek, format, startOfWeek, subDays, subWeeks } from "date-fns";
 import { es } from "date-fns/locale";
-import { Check, Plus } from "lucide-react";
+import { Check, MessageCircle, Plus, Repeat2 } from "lucide-react";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
+import { StreaksCard } from "#/components/streaks-card";
 import { Button } from "#/components/ui/button";
 import { WaterGoalProgress } from "#/components/water-goal-progress";
 import { useAuth } from "#/lib/auth";
 import { useComposer } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
 import { useWaterGoalPreference } from "#/lib/preferences";
-import { useDeleteMeal, useMealsInRange, useMealsOfDay } from "#/lib/queries";
+import {
+	useDeleteMeal,
+	useMealsInRange,
+	useMealsOfDay,
+	useShareComments,
+} from "#/lib/queries";
 import {
 	MEAL_TYPE_LABELS,
 	MEAL_TYPES,
@@ -41,6 +47,8 @@ function TodayPage() {
 					</h1>
 				</header>
 
+				<UnreadCommentsBanner />
+
 				{waterGoal.enabled && (
 					<div className="lg:hidden">
 						<WaterGoalProgress
@@ -64,6 +72,12 @@ function TodayPage() {
 						</Button>
 					</div>
 				)}
+
+				<RepeatYesterday today={today} todayMeals={meals ?? []} />
+
+				<div className="lg:hidden">
+					<StreaksCard today={today} />
+				</div>
 
 				<div className="grid gap-4 xl:grid-cols-2">
 					{meals?.map((meal) => (
@@ -145,6 +159,7 @@ function TodaySummary({
 				</ul>
 			</section>
 			<WaterGoalProgress waterMl={waterOf(meals)} goalMl={waterGoalMl} />
+			<StreaksCard today={today} />
 			<ExtraSummary
 				stats={getExtraStats({
 					meals: weekMeals ?? [],
@@ -158,5 +173,75 @@ function TodaySummary({
 				isLoading={isLoading || isPreviousLoading}
 			/>
 		</aside>
+	);
+}
+
+function UnreadCommentsBanner() {
+	const { data } = useShareComments();
+	const unread = (data ?? []).filter((comment) => !comment.read).length;
+	if (!unread) return null;
+	return (
+		<Link
+			to="/comments"
+			className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm hover:bg-primary/10"
+		>
+			<MessageCircle className="size-5 shrink-0 text-primary" />
+			<span className="flex-1">
+				Tu nutricionista te ha dejado{" "}
+				<strong>
+					{unread} comentario{unread === 1 ? "" : "s"} nuevo
+					{unread === 1 ? "" : "s"}
+				</strong>
+			</span>
+			<span className="text-primary text-xs">Ver</span>
+		</Link>
+	);
+}
+
+/** Atajo para repetir lo que comiste ayer y aún no has registrado hoy. */
+function RepeatYesterday({
+	today,
+	todayMeals,
+}: {
+	today: Date;
+	todayMeals: Meal[];
+}) {
+	const composer = useComposer();
+	const { data: yesterday } = useMealsOfDay(subDays(today, 1));
+	const loggedToday = new Set(
+		todayMeals
+			.filter((meal) => normalizeEntryType(meal.entry_type) === "meal")
+			.map((meal) => meal.meal_type),
+	);
+	const candidates = (yesterday ?? [])
+		.filter(
+			(meal) =>
+				normalizeEntryType(meal.entry_type) === "meal" &&
+				!loggedToday.has(meal.meal_type),
+		)
+		.reverse();
+	if (candidates.length === 0) return null;
+
+	return (
+		<section className="flex flex-col gap-2">
+			<h2 className="flex items-center gap-1.5 font-medium text-muted-foreground text-sm">
+				<Repeat2 className="size-4" /> Repetir de ayer
+			</h2>
+			<div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+				{candidates.map((meal) => (
+					<button
+						key={meal.id}
+						type="button"
+						onClick={() => composer.openNew({ repeat: meal.id })}
+						className="flex max-w-56 shrink-0 flex-col items-start rounded-xl border bg-card px-3 py-2 text-left text-sm hover:bg-accent"
+					>
+						<span className="text-muted-foreground text-xs">
+							{MEAL_TYPE_LABELS[meal.meal_type]}
+						</span>
+						<span className="w-full truncate">{meal.description}</span>
+					</button>
+				))}
+			</div>
+		</section>
 	);
 }

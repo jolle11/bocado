@@ -1,6 +1,14 @@
-import { render, screen } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render as baseRender, screen } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { MealCard } from "./meal-card";
+
+function render(ui: ReactElement) {
+	return baseRender(
+		<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>,
+	);
+}
 
 describe("MealCard", () => {
 	it("renders legacy records with an empty entry type as meals", () => {

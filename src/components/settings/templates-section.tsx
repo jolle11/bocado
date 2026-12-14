@@ -1,17 +1,43 @@
 import {
+	Check,
 	Droplets,
+	Pencil,
 	Sparkles,
 	Star,
 	Trash2,
 	UtensilsCrossed,
+	X,
 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "#/components/ui/button";
-import { useDeleteMealTemplate, useMealTemplates } from "#/lib/queries";
+import { Input } from "#/components/ui/input";
+import {
+	useDeleteMealTemplate,
+	useMealTemplates,
+	useRenameMealTemplate,
+} from "#/lib/queries";
 import { MEAL_TYPE_LABELS, normalizeEntryType } from "#/lib/types";
 
 export function TemplatesSection({ className = "" }: { className?: string }) {
 	const { data: templates, isLoading } = useMealTemplates();
 	const deleteTemplate = useDeleteMealTemplate();
+	const renameTemplate = useRenameMealTemplate();
+	const [editingId, setEditingId] = useState<string | null>(null);
+	const [draftName, setDraftName] = useState("");
+
+	const cancelEdit = () => {
+		setEditingId(null);
+		setDraftName("");
+	};
+
+	const saveEdit = (id: string, currentName: string) => {
+		const name = draftName.trim().slice(0, 80);
+		if (!name || name === currentName) {
+			cancelEdit();
+			return;
+		}
+		renameTemplate.mutate({ id, name }, { onSuccess: cancelEdit });
+	};
 
 	return (
 		<section
@@ -50,7 +76,49 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 						>
 							<Icon className="size-4 shrink-0 text-muted-foreground" />
 							<div className="min-w-0 flex-1">
-								<p className="truncate font-medium text-sm">{template.name}</p>
+								{editingId === template.id ? (
+									<form
+										className="flex items-center gap-1"
+										onSubmit={(e) => {
+											e.preventDefault();
+											saveEdit(template.id, template.name);
+										}}
+									>
+										<Input
+											autoFocus
+											value={draftName}
+											maxLength={80}
+											aria-label="Nombre del favorito"
+											className="h-8 text-sm"
+											onChange={(e) => setDraftName(e.target.value)}
+											onKeyDown={(e) => {
+												if (e.key === "Escape") cancelEdit();
+											}}
+										/>
+										<Button
+											type="submit"
+											variant="ghost"
+											size="icon"
+											aria-label="Guardar nombre"
+											disabled={renameTemplate.isPending || !draftName.trim()}
+										>
+											<Check className="size-4" />
+										</Button>
+										<Button
+											type="button"
+											variant="ghost"
+											size="icon"
+											aria-label="Cancelar"
+											onClick={cancelEdit}
+										>
+											<X className="size-4" />
+										</Button>
+									</form>
+								) : (
+									<p className="truncate font-medium text-sm">
+										{template.name}
+									</p>
+								)}
 								<p className="truncate text-muted-foreground text-xs">
 									{type === "water"
 										? `${template.water_ml} ml`
@@ -64,6 +132,19 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 												.join(" · ")}
 								</p>
 							</div>
+							{editingId !== template.id && (
+								<Button
+									variant="ghost"
+									size="icon"
+									aria-label={`Renombrar favorito ${template.name}`}
+									onClick={() => {
+										setEditingId(template.id);
+										setDraftName(template.name);
+									}}
+								>
+									<Pencil className="size-4" />
+								</Button>
+							)}
 							<Button
 								variant="ghost"
 								size="icon"

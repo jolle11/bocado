@@ -190,6 +190,16 @@ export function useCreateMealTemplate() {
 	});
 }
 
+export function useRenameMealTemplate() {
+	const queryClient = useQueryClient();
+	return useMutation({
+		mutationFn: ({ id, name }: { id: string; name: string }) =>
+			pb.collection("meal_templates").update<MealTemplate>(id, { name }),
+		onSuccess: () =>
+			queryClient.invalidateQueries({ queryKey: ["meal_templates"] }),
+	});
+}
+
 export function useDeleteMealTemplate() {
 	const queryClient = useQueryClient();
 	return useMutation({

@@ -6,6 +6,9 @@ import type { Plugin } from "vite";
 const STATIC_URLS = [
 	"/",
 	"/manifest.webmanifest",
+	...["es", "en", "fr", "de", "pt", "nl", "it", "ca", "gl", "eu"].map(
+		(language) => `/manifest-${language}.webmanifest`,
+	),
 	"/favicon.ico",
 	"/favicon-16.png",
 	"/favicon-32.png",

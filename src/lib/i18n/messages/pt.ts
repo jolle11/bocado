@@ -579,4 +579,19 @@ export const pt: Messages = {
 		ctaTitleEm: "com os teus pacientes.",
 		ctaText: "É grátis e começam em menos de um minuto.",
 	},
+	seo: {
+		ogLocale: "pt_PT",
+		siteDescription: "Diário alimentar para partilhar com o teu nutricionista",
+		ogImageAlt:
+			"Bocado, o teu diário alimentar para partilhar com o teu nutricionista",
+		homeTitle:
+			"Bocado | Diário alimentar para partilhar com o teu nutricionista",
+		homeDescription:
+			"Regista as tuas refeições com uma foto ou uma nota, consulta o teu histórico e partilha o teu diário alimentar com o teu nutricionista. Grátis.",
+		nutritionistsTitle:
+			"Diário alimentar para pacientes | Bocado para nutricionistas",
+		nutritionistsDescription:
+			"Recebe o diário alimentar dos teus pacientes, com fotos e horários, numa ligação privada. Sem registo nem instalação. Grátis para ti e para os teus pacientes.",
+		nutritionistsBreadcrumb: "Para nutricionistas",
+	},
 };

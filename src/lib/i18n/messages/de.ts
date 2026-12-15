@@ -588,4 +588,20 @@ export const de: Messages = {
 		ctaTitleEm: "mit deinen Patienten.",
 		ctaText: "Es ist kostenlos und in weniger als einer Minute startklar.",
 	},
+	seo: {
+		ogLocale: "de_DE",
+		siteDescription:
+			"Ernährungstagebuch zum Teilen mit deiner Ernährungsberatung",
+		ogImageAlt:
+			"Bocado, dein Ernährungstagebuch zum Teilen mit deiner Ernährungsberatung",
+		homeTitle:
+			"Bocado | Ernährungstagebuch zum Teilen mit deiner Ernährungsberatung",
+		homeDescription:
+			"Halte deine Mahlzeiten mit einem Foto oder einer Notiz fest, sieh dir deinen Verlauf an und teile dein Ernährungstagebuch mit deiner Ernährungsberatung. Kostenlos.",
+		nutritionistsTitle:
+			"Ernährungstagebuch für Patienten | Bocado für Ernährungsfachkräfte",
+		nutritionistsDescription:
+			"Erhalte das Ernährungstagebuch deiner Patienten mit Fotos und Uhrzeiten über einen privaten Link. Ohne Registrierung oder Installation. Kostenlos für dich und deine Patienten.",
+		nutritionistsBreadcrumb: "Für Ernährungsfachkräfte",
+	},
 };

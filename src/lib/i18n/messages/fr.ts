@@ -588,4 +588,20 @@ export const fr: Messages = {
 		ctaTitleEm: "avec vos patients.",
 		ctaText: "C’est gratuit et ils commencent en moins d’une minute.",
 	},
+	seo: {
+		ogLocale: "fr_FR",
+		siteDescription:
+			"Un journal alimentaire à partager avec votre nutritionniste",
+		ogImageAlt:
+			"Bocado, votre journal alimentaire à partager avec votre nutritionniste",
+		homeTitle:
+			"Bocado | Journal alimentaire à partager avec votre nutritionniste",
+		homeDescription:
+			"Notez vos repas avec une photo ou une note, consultez votre historique et partagez votre journal alimentaire avec votre nutritionniste. Gratuit.",
+		nutritionistsTitle:
+			"Journal alimentaire pour vos patients | Bocado pour nutritionnistes",
+		nutritionistsDescription:
+			"Recevez le journal alimentaire de vos patients, avec photos et horaires, via un lien privé. Sans inscription ni installation. Gratuit pour vous et vos patients.",
+		nutritionistsBreadcrumb: "Pour nutritionnistes",
+	},
 };

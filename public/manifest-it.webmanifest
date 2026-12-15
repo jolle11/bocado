@@ -1,0 +1,37 @@
+{
+	"name": "Bocado",
+	"short_name": "Bocado",
+	"description": "Diario alimentare da condividere con il tuo nutrizionista",
+	"lang": "it",
+	"display": "standalone",
+	"orientation": "portrait",
+	"scope": "/",
+	"start_url": "/app",
+	"background_color": "#e7f3ec",
+	"theme_color": "#e7f3ec",
+	"categories": [
+		"health",
+		"lifestyle",
+		"food"
+	],
+	"icons": [
+		{
+			"src": "/logo192.png",
+			"sizes": "192x192",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/logo512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "any"
+		},
+		{
+			"src": "/logo512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	]
+}

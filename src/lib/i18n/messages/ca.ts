@@ -581,4 +581,18 @@ export const ca: Messages = {
 		ctaTitleEm: "amb els teus pacients.",
 		ctaText: "És gratuït i comencen en menys d’un minut.",
 	},
+	seo: {
+		ogLocale: "ca_ES",
+		siteDescription: "Diari d’àpats per compartir amb el teu nutricionista",
+		ogImageAlt:
+			"Bocado, el teu diari d’àpats per compartir amb el teu nutricionista",
+		homeTitle: "Bocado | Diari d’àpats per compartir amb el teu nutricionista",
+		homeDescription:
+			"Registra els teus àpats amb una foto o una nota, consulta el teu historial i comparteix el teu diari d’alimentació amb el teu nutricionista. Gratuït.",
+		nutritionistsTitle:
+			"Diari d’alimentació per a pacients | Bocado per a nutricionistes",
+		nutritionistsDescription:
+			"Rep el diari d’àpats dels teus pacients, amb fotos i horaris, en un enllaç privat. Sense registrar-te ni instal·lar res. Gratuït per a tu i per als teus pacients.",
+		nutritionistsBreadcrumb: "Per a nutricionistes",
+	},
 };

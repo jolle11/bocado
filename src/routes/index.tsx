@@ -10,28 +10,30 @@ import {
 	Sparkles,
 	UtensilsCrossed,
 } from "lucide-react";
-import { useT } from "#/lib/i18n";
-import { es as esMessages } from "#/lib/i18n/messages/es";
+import { messagesFor, useT } from "#/lib/i18n";
+import { getInitialLanguage } from "#/lib/i18n/request";
 import { pb } from "#/lib/pocketbase";
 import {
-	absoluteUrl,
 	jsonLdScript,
+	localizedUrl,
 	OG_IMAGE,
 	pageSeo,
+	routeLanguage,
 	SITE_NAME,
 } from "#/lib/seo";
 
-const TITLE = "Bocado | Diario de comidas para compartir con tu nutricionista";
-const DESCRIPTION =
-	"Registra tus comidas con una foto o una nota, consulta tu historial y comparte tu diario de alimentación con tu nutricionista. Gratis y en español.";
-
-// Structured data is rendered on the server, where the visitor's language is
-// unknown, so it uses the Spanish source texts.
-const FAQS = esMessages.landing.faqs;
-
 export const Route = createFileRoute("/")({
-	head: () => {
-		const seo = pageSeo({ path: "/", title: TITLE, description: DESCRIPTION });
+	loader: () => ({ language: getInitialLanguage() }),
+	head: ({ loaderData }) => {
+		const language = routeLanguage(loaderData);
+		const t = messagesFor(language);
+		const description = t.seo.homeDescription;
+		const seo = pageSeo({
+			path: "/",
+			title: t.seo.homeTitle,
+			description: description,
+			language,
+		});
 		return {
 			meta: seo.meta,
 			links: seo.links,
@@ -40,18 +42,18 @@ export const Route = createFileRoute("/")({
 					"@context": "https://schema.org",
 					"@type": "WebApplication",
 					name: SITE_NAME,
-					url: absoluteUrl("/"),
-					description: DESCRIPTION,
+					url: localizedUrl("/", language),
+					description: description,
 					image: OG_IMAGE,
 					applicationCategory: "HealthApplication",
 					operatingSystem: "Web, iOS, Android",
-					inLanguage: "es",
+					inLanguage: language,
 					offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
 				}),
 				jsonLdScript({
 					"@context": "https://schema.org",
 					"@type": "FAQPage",
-					mainEntity: FAQS.map(({ q, a }) => ({
+					mainEntity: t.landing.faqs.map(({ q, a }) => ({
 						"@type": "Question",
 						name: q,
 						acceptedAnswer: { "@type": "Answer", text: a },

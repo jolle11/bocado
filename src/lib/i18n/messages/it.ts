@@ -577,4 +577,20 @@ export const it: Messages = {
 		ctaTitleEm: "con i tuoi pazienti.",
 		ctaText: "È gratis e iniziano in meno di un minuto.",
 	},
+	seo: {
+		ogLocale: "it_IT",
+		siteDescription:
+			"Diario alimentare da condividere con il tuo nutrizionista",
+		ogImageAlt:
+			"Bocado, il tuo diario alimentare da condividere con il tuo nutrizionista",
+		homeTitle:
+			"Bocado | Diario alimentare da condividere con il tuo nutrizionista",
+		homeDescription:
+			"Registra i tuoi pasti con una foto o una nota, consulta la tua cronologia e condividi il tuo diario alimentare con il tuo nutrizionista. Gratis.",
+		nutritionistsTitle:
+			"Diario alimentare per pazienti | Bocado per nutrizionisti",
+		nutritionistsDescription:
+			"Ricevi il diario alimentare dei tuoi pazienti, con foto e orari, tramite un link privato. Senza registrazione né installazione. Gratis per te e per i tuoi pazienti.",
+		nutritionistsBreadcrumb: "Per nutrizionisti",
+	},
 };

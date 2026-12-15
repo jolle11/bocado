@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { detectBrowserLanguage } from "./i18n";
+import { getLanguage } from "./i18n";
 import {
 	applyTheme,
 	normalizePreferences,
@@ -71,7 +71,7 @@ describe("preferencias de tema", () => {
 		localStorage.setItem("bocado-show-images", "false");
 
 		expect(readPreferences().diary.showImages).toBe(false);
-		expect(readPreferences().language).toBe(detectBrowserLanguage());
+		expect(readPreferences().language).toBe(getLanguage());
 	});
 
 	it("normaliza documentos parciales para poder añadir ajustes en el futuro", () => {

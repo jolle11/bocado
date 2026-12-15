@@ -9,20 +9,20 @@ import {
 	MessageCircle,
 	UserX,
 } from "lucide-react";
-import { useT } from "#/lib/i18n";
-import { absoluteUrl, jsonLdScript, pageSeo } from "#/lib/seo";
-
-const TITLE =
-	"Diario de alimentación para pacientes | Bocado para nutricionistas";
-const DESCRIPTION =
-	"Recibe el diario de comidas de tus pacientes con fotos y horarios en un enlace privado. Sin registrarte ni instalar nada. Gratis para ti y para tus pacientes.";
+import { messagesFor, useT } from "#/lib/i18n";
+import { getInitialLanguage } from "#/lib/i18n/request";
+import { jsonLdScript, localizedUrl, pageSeo, routeLanguage } from "#/lib/seo";
 
 export const Route = createFileRoute("/para-nutricionistas")({
-	head: () => {
+	loader: () => ({ language: getInitialLanguage() }),
+	head: ({ loaderData }) => {
+		const language = routeLanguage(loaderData);
+		const { seo: copy } = messagesFor(language);
 		const seo = pageSeo({
 			path: "/para-nutricionistas",
-			title: TITLE,
-			description: DESCRIPTION,
+			title: copy.nutritionistsTitle,
+			description: copy.nutritionistsDescription,
+			language,
 		});
 		return {
 			meta: seo.meta,
@@ -36,13 +36,13 @@ export const Route = createFileRoute("/para-nutricionistas")({
 							"@type": "ListItem",
 							position: 1,
 							name: "Bocado",
-							item: absoluteUrl("/"),
+							item: localizedUrl("/", language),
 						},
 						{
 							"@type": "ListItem",
 							position: 2,
-							name: "Para nutricionistas",
-							item: absoluteUrl("/para-nutricionistas"),
+							name: copy.nutritionistsBreadcrumb,
+							item: localizedUrl("/para-nutricionistas", language),
 						},
 					],
 				}),

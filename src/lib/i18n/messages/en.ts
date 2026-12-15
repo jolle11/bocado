@@ -568,4 +568,16 @@ export const en: Messages = {
 		ctaTitleEm: "with your patients.",
 		ctaText: "It's free and they get started in under a minute.",
 	},
+	seo: {
+		ogLocale: "en_GB",
+		siteDescription: "A food diary to share with your nutritionist",
+		ogImageAlt: "Bocado, your food diary to share with your nutritionist",
+		homeTitle: "Bocado | A food diary to share with your nutritionist",
+		homeDescription:
+			"Log your meals with a photo or a note, look back at your history and share your food diary with your nutritionist. Free.",
+		nutritionistsTitle: "Food diary for patients | Bocado for nutritionists",
+		nutritionistsDescription:
+			"Get your patients' food diary, with photos and times, through a private link. No sign-up, nothing to install. Free for you and your patients.",
+		nutritionistsBreadcrumb: "For nutritionists",
+	},
 };

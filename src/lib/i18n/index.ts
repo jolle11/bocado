@@ -1,6 +1,12 @@
 import type { Locale } from "date-fns";
 import { ca, de, enGB, es, eu, fr, gl, it, nl, pt } from "date-fns/locale";
-import { useSyncExternalStore } from "react";
+import {
+	createContext,
+	createElement,
+	type ReactNode,
+	useContext,
+	useSyncExternalStore,
+} from "react";
 import { ca as caMessages } from "./messages/ca";
 import { de as deMessages } from "./messages/de";
 import { en as enMessages } from "./messages/en";
@@ -63,17 +69,65 @@ export function isLanguage(value: unknown): value is Language {
 	);
 }
 
-/** Picks the first supported language from the browser, or Spanish. */
-export function detectBrowserLanguage(): Language {
-	if (typeof navigator === "undefined") return DEFAULT_LANGUAGE;
-	const candidates = navigator.languages?.length
-		? navigator.languages
-		: [navigator.language];
+/** First supported language in a list of BCP 47 tags, if any. */
+function firstSupported(
+	candidates: readonly (string | undefined)[],
+): Language | null {
 	for (const candidate of candidates) {
-		const base = candidate?.toLowerCase().split("-")[0];
+		const base = candidate?.trim().toLowerCase().split(/[-_;]/)[0];
 		if (isLanguage(base)) return base;
 	}
-	return DEFAULT_LANGUAGE;
+	return null;
+}
+
+/** Parses an Accept-Language header, honouring q-values. */
+export function parseAcceptLanguage(
+	header: string | undefined,
+): Language | null {
+	if (!header) return null;
+	const ranked = header
+		.split(",")
+		.map((part, index) => {
+			const [tag, ...params] = part.trim().split(";");
+			const q = params
+				.map((param) => param.trim())
+				.find((param) => param.startsWith("q="));
+			const weight = q ? Number(q.slice(2)) : 1;
+			return { tag, weight: Number.isFinite(weight) ? weight : 0, index };
+		})
+		.filter((entry) => entry.weight > 0)
+		.sort((a, b) => b.weight - a.weight || a.index - b.index);
+	return firstSupported(ranked.map((entry) => entry.tag));
+}
+
+export const LANGUAGE_COOKIE = "bocado-lang";
+export const LANGUAGE_QUERY_PARAM = "lang";
+
+/**
+ * Language for a request: an explicit `?lang=` wins, then the cookie the app
+ * writes whenever the language changes, then the browser's Accept-Language.
+ */
+export function resolveRequestLanguage({
+	query,
+	cookie,
+	acceptLanguage,
+}: {
+	query?: string | null;
+	cookie?: string | null;
+	acceptLanguage?: string | null;
+}): Language {
+	if (isLanguage(query)) return query;
+	if (isLanguage(cookie)) return cookie;
+	return parseAcceptLanguage(acceptLanguage ?? undefined) ?? DEFAULT_LANGUAGE;
+}
+
+/** `?lang=` of the current page, in the browser. */
+export function languageFromUrl(): Language | null {
+	if (typeof window === "undefined") return null;
+	const value = new URLSearchParams(window.location.search).get(
+		LANGUAGE_QUERY_PARAM,
+	);
+	return isLanguage(value) ? value : null;
 }
 
 // The active language lives in a tiny store so non-React code (toasts, form
@@ -81,12 +135,30 @@ export function detectBrowserLanguage(): Language {
 let current: Language = DEFAULT_LANGUAGE;
 const listeners = new Set<() => void>();
 
-export function setActiveLanguage(language: Language) {
-	if (language === current) return;
+let primed = false;
+
+function writeLanguageCookie(language: Language) {
+	// biome-ignore lint/suspicious/noDocumentCookie: a plain cookie is enough here
+	document.cookie = `${LANGUAGE_COOKIE}=${language}; path=/; max-age=31536000; samesite=lax`;
+}
+
+/**
+ * Seeds the browser store with the language the server rendered, before the
+ * first render, so hydration doesn't flash another language.
+ */
+export function primeLanguage(language: Language) {
+	if (primed || typeof window === "undefined") return;
+	primed = true;
 	current = language;
+}
+
+export function setActiveLanguage(language: Language) {
 	if (typeof document !== "undefined") {
 		document.documentElement.lang = language;
+		writeLanguageCookie(language);
 	}
+	if (language === current) return;
+	current = language;
 	for (const listener of listeners) listener();
 }
 
@@ -108,12 +180,35 @@ function subscribe(listener: () => void) {
 	return () => listeners.delete(listener);
 }
 
+// The server can't use the module-level store (it's shared between requests),
+// so the root route passes the request's language down through context.
+const RequestLanguageContext = createContext<Language>(DEFAULT_LANGUAGE);
+
+export function LanguageProvider({
+	language,
+	children,
+}: {
+	language: Language;
+	children: ReactNode;
+}) {
+	return createElement(
+		RequestLanguageContext.Provider,
+		{ value: language },
+		children,
+	);
+}
+
 export function useLanguage(): Language {
+	const requestLanguage = useContext(RequestLanguageContext);
 	return useSyncExternalStore(
 		subscribe,
 		() => current,
-		() => DEFAULT_LANGUAGE,
+		() => requestLanguage,
 	);
+}
+
+export function messagesFor(language: Language): Messages {
+	return MESSAGES[language];
 }
 
 /** Translated messages for the active language. */

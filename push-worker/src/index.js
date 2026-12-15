@@ -197,7 +197,7 @@ async function remindUser(
 		if (!delivery) continue;
 		const delivered = await sendToSubscriptions(
 			userSubscriptions,
-			notificationFor(mealType, local.day),
+			notificationFor(mealType, local.day, record.preferences?.language),
 		);
 		if (!delivered) {
 			await pb.collection("reminder_deliveries").delete(delivery.id);

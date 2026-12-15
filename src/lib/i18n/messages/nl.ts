@@ -584,4 +584,16 @@ export const nl: Messages = {
 		ctaTitleEm: "met je patiënten.",
 		ctaText: "Het is gratis en ze beginnen in minder dan een minuut.",
 	},
+	seo: {
+		ogLocale: "nl_NL",
+		siteDescription: "Eetdagboek om te delen met je diëtist",
+		ogImageAlt: "Bocado, je eetdagboek om te delen met je diëtist",
+		homeTitle: "Bocado | Eetdagboek om te delen met je diëtist",
+		homeDescription:
+			"Leg je maaltijden vast met een foto of notitie, bekijk je geschiedenis en deel je eetdagboek met je diëtist. Gratis.",
+		nutritionistsTitle: "Eetdagboek voor patiënten | Bocado voor diëtisten",
+		nutritionistsDescription:
+			"Ontvang het eetdagboek van je patiënten, met foto's en tijden, via een privélink. Zonder account of installatie. Gratis voor jou en je patiënten.",
+		nutritionistsBreadcrumb: "Voor diëtisten",
+	},
 };

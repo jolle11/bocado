@@ -1,12 +1,114 @@
 export const REMINDER_TYPES = ["desayuno", "comida", "cena"];
 
+/** Textos por idioma (preferences.language de la app). */
 const COPY = {
-	desayuno: {
-		title: "¿Ya has desayunado?",
-		body: "Añádelo a tu diario de Bocado.",
+	es: {
+		desayuno: {
+			title: "¿Ya has desayunado?",
+			body: "Añádelo a tu diario de Bocado.",
+		},
+		comida: { title: "¿Ya has comido?", body: "Registra tu comida en Bocado." },
+		cena: { title: "¿Ya has cenado?", body: "Añade tu cena al diario." },
 	},
-	comida: { title: "¿Ya has comido?", body: "Registra tu comida en Bocado." },
-	cena: { title: "¿Ya has cenado?", body: "Añade tu cena al diario." },
+	en: {
+		desayuno: {
+			title: "Had breakfast yet?",
+			body: "Add it to your Bocado diary.",
+		},
+		comida: { title: "Had lunch yet?", body: "Log your lunch in Bocado." },
+		cena: { title: "Had dinner yet?", body: "Add your dinner to the diary." },
+	},
+	fr: {
+		desayuno: {
+			title: "Vous avez pris votre petit-déjeuner ?",
+			body: "Ajoutez-le à votre journal Bocado.",
+		},
+		comida: {
+			title: "Vous avez déjeuné ?",
+			body: "Notez votre déjeuner dans Bocado.",
+		},
+		cena: {
+			title: "Vous avez dîné ?",
+			body: "Ajoutez votre dîner au journal.",
+		},
+	},
+	de: {
+		desayuno: {
+			title: "Schon gefrühstückt?",
+			body: "Trag es in dein Bocado-Tagebuch ein.",
+		},
+		comida: {
+			title: "Schon zu Mittag gegessen?",
+			body: "Erfasse dein Mittagessen in Bocado.",
+		},
+		cena: {
+			title: "Schon zu Abend gegessen?",
+			body: "Trag dein Abendessen ins Tagebuch ein.",
+		},
+	},
+	pt: {
+		desayuno: {
+			title: "Já tomaste o pequeno-almoço?",
+			body: "Adiciona-o ao teu diário do Bocado.",
+		},
+		comida: { title: "Já almoçaste?", body: "Regista o teu almoço no Bocado." },
+		cena: { title: "Já jantaste?", body: "Adiciona o teu jantar ao diário." },
+	},
+	nl: {
+		desayuno: {
+			title: "Al ontbeten?",
+			body: "Voeg het toe aan je Bocado-dagboek.",
+		},
+		comida: { title: "Al geluncht?", body: "Leg je lunch vast in Bocado." },
+		cena: {
+			title: "Al gegeten vanavond?",
+			body: "Voeg je avondeten toe aan het dagboek.",
+		},
+	},
+	it: {
+		desayuno: {
+			title: "Hai già fatto colazione?",
+			body: "Aggiungila al tuo diario di Bocado.",
+		},
+		comida: {
+			title: "Hai già pranzato?",
+			body: "Registra il tuo pranzo su Bocado.",
+		},
+		cena: { title: "Hai già cenato?", body: "Aggiungi la tua cena al diario." },
+	},
+	ca: {
+		desayuno: {
+			title: "Ja has esmorzat?",
+			body: "Afegeix-ho al teu diari de Bocado.",
+		},
+		comida: { title: "Ja has dinat?", body: "Registra el teu dinar a Bocado." },
+		cena: { title: "Ja has sopat?", body: "Afegeix el teu sopar al diari." },
+	},
+	gl: {
+		desayuno: {
+			title: "Xa almorzaches?",
+			body: "Engádeo ao teu diario de Bocado.",
+		},
+		comida: {
+			title: "Xa xantaches?",
+			body: "Rexistra o teu xantar en Bocado.",
+		},
+		cena: { title: "Xa ceaches?", body: "Engade a túa cea ao diario." },
+	},
+	eu: {
+		desayuno: {
+			title: "Gosaldu duzu jada?",
+			body: "Gehitu zure Bocado egunerokora.",
+		},
+		comida: {
+			title: "Bazkaldu duzu jada?",
+			body: "Erregistratu zure bazkaria Bocadon.",
+		},
+		cena: {
+			title: "Afaldu duzu jada?",
+			body: "Gehitu zure afaria egunerokora.",
+		},
+	},
 };
 
 export function localDateTime(date, timeZone) {
@@ -67,9 +169,10 @@ function parsePocketBaseDate(value) {
 	return new Date(/[zZ]|[+-]\d\d:\d\d$/.test(iso) ? iso : `${iso}Z`);
 }
 
-export function notificationFor(mealType, localDay) {
+export function notificationFor(mealType, localDay, language) {
+	const copy = COPY[language] ?? COPY.es;
 	return {
-		...COPY[mealType],
+		...copy[mealType],
 		url: `/new?mealType=${mealType}`,
 		tag: `meal-reminder-${mealType}-${localDay}`,
 	};

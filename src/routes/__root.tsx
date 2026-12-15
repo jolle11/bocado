@@ -6,13 +6,20 @@ import {
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "#/components/toaster";
-import { useLanguage } from "#/lib/i18n";
+import {
+	type Language,
+	LanguageProvider,
+	messagesFor,
+	primeLanguage,
+	useLanguage,
+} from "#/lib/i18n";
+import { getInitialLanguage } from "#/lib/i18n/request";
 import {
 	applySavedLanguage,
 	applyTheme,
 	readThemePreference,
 } from "#/lib/preferences";
-import { OG_IMAGE, SITE_NAME } from "#/lib/seo";
+import { OG_IMAGE, routeLanguage, SITE_NAME } from "#/lib/seo";
 
 import appCss from "../styles.css?url";
 
@@ -45,104 +52,108 @@ const Devtools =
 export const Route = createRootRouteWithContext<{
 	queryClient: QueryClient;
 }>()({
-	head: () => ({
-		meta: [
-			{
-				charSet: "utf-8",
-			},
-			{
-				name: "viewport",
-				content: "width=device-width, initial-scale=1, viewport-fit=cover",
-			},
-			{
-				title: "Bocado",
-			},
-			{
-				name: "description",
-				content: "Diario de comidas para compartir con tu nutricionista",
-			},
-			{
-				name: "theme-color",
-				content: "#e7f3ec",
-			},
-			{
-				name: "apple-mobile-web-app-capable",
-				content: "yes",
-			},
-			{
-				name: "apple-mobile-web-app-status-bar-style",
-				content: "default",
-			},
-			{
-				name: "application-name",
-				content: "Bocado",
-			},
-			{
-				name: "mobile-web-app-capable",
-				content: "yes",
-			},
-			{ property: "og:type", content: "website" },
-			{ property: "og:site_name", content: SITE_NAME },
-			{ property: "og:locale", content: "es_ES" },
-			{ property: "og:title", content: "Bocado" },
-			{
-				property: "og:description",
-				content: "Diario de comidas para compartir con tu nutricionista",
-			},
-			{ property: "og:image", content: OG_IMAGE },
-			{ property: "og:image:width", content: "1200" },
-			{ property: "og:image:height", content: "630" },
-			{
-				property: "og:image:alt",
-				content:
-					"Bocado, tu diario de comidas para compartir con tu nutricionista",
-			},
-			{ name: "twitter:card", content: "summary_large_image" },
-			{ name: "twitter:image", content: OG_IMAGE },
-		],
-		links: [
-			{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-			{
-				rel: "preconnect",
-				href: "https://fonts.gstatic.com",
-				crossOrigin: "anonymous",
-			},
-			{
-				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
-			},
-			{
-				rel: "stylesheet",
-				href: appCss,
-			},
-			{
-				rel: "manifest",
-				href: "/manifest.webmanifest",
-			},
-			{
-				rel: "apple-touch-icon",
-				sizes: "180x180",
-				href: "/apple-touch-icon.png",
-			},
-			{
-				rel: "icon",
-				type: "image/png",
-				sizes: "32x32",
-				href: "/favicon-32.png",
-			},
-			{
-				rel: "icon",
-				type: "image/png",
-				sizes: "16x16",
-				href: "/favicon-16.png",
-			},
-			{
-				rel: "icon",
-				type: "image/x-icon",
-				href: "/favicon.ico",
-			},
-		],
-	}),
+	loader: () => ({ language: getInitialLanguage() }),
+	head: ({ loaderData }) => {
+		const language = routeLanguage(loaderData);
+		const seo = messagesFor(language).seo;
+		return {
+			meta: [
+				{
+					charSet: "utf-8",
+				},
+				{
+					name: "viewport",
+					content: "width=device-width, initial-scale=1, viewport-fit=cover",
+				},
+				{
+					title: "Bocado",
+				},
+				{
+					name: "description",
+					content: seo.siteDescription,
+				},
+				{
+					name: "theme-color",
+					content: "#e7f3ec",
+				},
+				{
+					name: "apple-mobile-web-app-capable",
+					content: "yes",
+				},
+				{
+					name: "apple-mobile-web-app-status-bar-style",
+					content: "default",
+				},
+				{
+					name: "application-name",
+					content: "Bocado",
+				},
+				{
+					name: "mobile-web-app-capable",
+					content: "yes",
+				},
+				{ property: "og:type", content: "website" },
+				{ property: "og:site_name", content: SITE_NAME },
+				{ property: "og:locale", content: seo.ogLocale },
+				{ property: "og:title", content: "Bocado" },
+				{
+					property: "og:description",
+					content: seo.siteDescription,
+				},
+				{ property: "og:image", content: OG_IMAGE },
+				{ property: "og:image:width", content: "1200" },
+				{ property: "og:image:height", content: "630" },
+				{
+					property: "og:image:alt",
+					content: seo.ogImageAlt,
+				},
+				{ name: "twitter:card", content: "summary_large_image" },
+				{ name: "twitter:image", content: OG_IMAGE },
+			],
+			links: [
+				{ rel: "preconnect", href: "https://fonts.googleapis.com" },
+				{
+					rel: "preconnect",
+					href: "https://fonts.gstatic.com",
+					crossOrigin: "anonymous",
+				},
+				{
+					rel: "stylesheet",
+					href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
+				},
+				{
+					rel: "stylesheet",
+					href: appCss,
+				},
+				{
+					rel: "manifest",
+					href: `/manifest-${language}.webmanifest`,
+				},
+				{
+					rel: "apple-touch-icon",
+					sizes: "180x180",
+					href: "/apple-touch-icon.png",
+				},
+				{
+					rel: "icon",
+					type: "image/png",
+					sizes: "32x32",
+					href: "/favicon-32.png",
+				},
+				{
+					rel: "icon",
+					type: "image/png",
+					sizes: "16x16",
+					href: "/favicon-16.png",
+				},
+				{
+					rel: "icon",
+					type: "image/x-icon",
+					href: "/favicon.ico",
+				},
+			],
+		};
+	},
 	shellComponent: RootDocument,
 });
 
@@ -159,7 +170,18 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		return () => systemTheme.removeEventListener("change", syncTheme);
 	}, []);
 
-	const language = useLanguage();
+	const { language: requestLanguage } = Route.useLoaderData();
+	primeLanguage(requestLanguage);
+
+	return (
+		<LanguageProvider language={requestLanguage}>
+			<Document>{children}</Document>
+		</LanguageProvider>
+	);
+}
+
+function Document({ children }: { children: React.ReactNode }) {
+	const language: Language = useLanguage();
 
 	return (
 		<html lang={language} suppressHydrationWarning>

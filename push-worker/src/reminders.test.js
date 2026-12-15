@@ -5,6 +5,7 @@ import {
 	isReminderDue,
 	localDateTime,
 	mealWasRegistered,
+	notificationFor,
 } from "./reminders.js";
 
 test("uses the user's time zone", () => {
@@ -73,4 +74,16 @@ test("only treats unique-index violations as duplicate deliveries", () => {
 		false,
 	);
 	assert.equal(isDuplicateDeliveryError({ status: 500 }), false);
+});
+
+test("notificationFor uses the user language, falling back to Spanish", () => {
+	assert.equal(
+		notificationFor("cena", "2026-01-01", "en").title,
+		"Had dinner yet?",
+	);
+	assert.equal(
+		notificationFor("cena", "2026-01-01", "xx").title,
+		"¿Ya has cenado?",
+	);
+	assert.equal(notificationFor("cena", "2026-01-01").title, "¿Ya has cenado?");
 });

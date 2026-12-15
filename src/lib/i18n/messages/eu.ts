@@ -576,4 +576,19 @@ export const eu: Messages = {
 		ctaTitleEm: "zure pazienteekin.",
 		ctaText: "Doakoa da eta minutu bat baino gutxiagoan hasten dira.",
 	},
+	seo: {
+		ogLocale: "eu_ES",
+		siteDescription: "Zure nutrizionistarekin partekatzeko janari-egunerokoa",
+		ogImageAlt:
+			"Bocado, zure nutrizionistarekin partekatzeko janari-egunerokoa",
+		homeTitle:
+			"Bocado | Zure nutrizionistarekin partekatzeko janari-egunerokoa",
+		homeDescription:
+			"Erregistratu zure otorduak argazki edo ohar batekin, kontsultatu zure historia eta partekatu zure janari-egunerokoa nutrizionistarekin. Doan.",
+		nutritionistsTitle:
+			"Pazienteentzako janari-egunerokoa | Bocado nutrizionistentzat",
+		nutritionistsDescription:
+			"Jaso zure pazienteen janari-egunerokoa, argazki eta orduekin, esteka pribatu batean. Erregistratu edo ezer instalatu gabe. Doan zuretzat eta zure pazienteentzat.",
+		nutritionistsBreadcrumb: "Nutrizionistentzat",
+	},
 };

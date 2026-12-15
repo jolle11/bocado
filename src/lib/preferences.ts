@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import {
 	DEFAULT_LANGUAGE,
-	detectBrowserLanguage,
+	getLanguage,
 	isLanguage,
 	type Language,
+	languageFromUrl,
 	setActiveLanguage,
 } from "./i18n";
 import { pb } from "./pocketbase";
@@ -231,7 +232,8 @@ function readLegacyPreferences(): UserPreferences {
 
 	return {
 		...DEFAULT_PREFERENCES,
-		language: detectBrowserLanguage(),
+		// The server already picked one from the browser (Accept-Language).
+		language: getLanguage(),
 		appearance,
 		diary: {
 			showImages: localStorage.getItem(LEGACY_IMAGES_KEY) !== "false",
@@ -344,9 +346,12 @@ export function usePreferencesSync() {
 	}, []);
 }
 
-/** Applies the saved language (or the browser's, on first visit). */
+/**
+ * Applies the saved language (or the browser's, on first visit). A `?lang=`
+ * link (the localized landing pages) wins for the page it opens.
+ */
 export function applySavedLanguage() {
-	setActiveLanguage(readPreferences().language);
+	setActiveLanguage(languageFromUrl() ?? readPreferences().language);
 }
 
 export function setLanguage(language: Language) {

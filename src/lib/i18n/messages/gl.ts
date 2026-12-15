@@ -579,4 +579,18 @@ export const gl: Messages = {
 		ctaTitleEm: "cos teus pacientes.",
 		ctaText: "É de balde e comezan en menos dun minuto.",
 	},
+	seo: {
+		ogLocale: "gl_ES",
+		siteDescription: "Diario de comidas para compartir co teu nutricionista",
+		ogImageAlt:
+			"Bocado, o teu diario de comidas para compartir co teu nutricionista",
+		homeTitle: "Bocado | Diario de comidas para compartir co teu nutricionista",
+		homeDescription:
+			"Rexistra as túas comidas cunha foto ou unha nota, consulta o teu historial e comparte o teu diario de alimentación co teu nutricionista. De balde.",
+		nutritionistsTitle:
+			"Diario de alimentación para pacientes | Bocado para nutricionistas",
+		nutritionistsDescription:
+			"Recibe o diario de comidas dos teus pacientes, con fotos e horarios, nunha ligazón privada. Sen rexistrarte nin instalar nada. De balde para ti e para os teus pacientes.",
+		nutritionistsBreadcrumb: "Para nutricionistas",
+	},
 };

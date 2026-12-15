@@ -586,6 +586,20 @@ export const es = {
 		ctaTitleEm: "con tus pacientes.",
 		ctaText: "Es gratis y empiezan en menos de un minuto.",
 	},
+	seo: {
+		ogLocale: "es_ES",
+		siteDescription: "Diario de comidas para compartir con tu nutricionista",
+		ogImageAlt:
+			"Bocado, tu diario de comidas para compartir con tu nutricionista",
+		homeTitle: "Bocado | Diario de comidas para compartir con tu nutricionista",
+		homeDescription:
+			"Registra tus comidas con una foto o una nota, consulta tu historial y comparte tu diario de alimentación con tu nutricionista. Gratis y en español.",
+		nutritionistsTitle:
+			"Diario de alimentación para pacientes | Bocado para nutricionistas",
+		nutritionistsDescription:
+			"Recibe el diario de comidas de tus pacientes con fotos y horarios en un enlace privado. Sin registrarte ni instalar nada. Gratis para ti y para tus pacientes.",
+		nutritionistsBreadcrumb: "Para nutricionistas",
+	},
 };
 
 type Widen<T> = T extends string

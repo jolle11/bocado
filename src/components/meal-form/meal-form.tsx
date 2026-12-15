@@ -96,10 +96,9 @@ export function MealForm({
 					value.entry_type === "meal"
 						? [...photos.existingPhotos, ...uploaded]
 						: [];
+				// Water entries are labelled by the app, in the reader's language.
 				const description =
-					value.entry_type === "water"
-						? t.entryTypes.water
-						: value.description.trim();
+					value.entry_type === "water" ? "" : value.description.trim();
 				await onSubmit({
 					...value,
 					description,

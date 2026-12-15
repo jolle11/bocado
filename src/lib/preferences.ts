@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
+import {
+	DEFAULT_LANGUAGE,
+	detectBrowserLanguage,
+	isLanguage,
+	type Language,
+	setActiveLanguage,
+} from "./i18n";
 import { pb } from "./pocketbase";
 
 export const THEME_PALETTES = [
-	{ id: "default", label: "Predeterminado", swatch: "#328f97" },
-	{ id: "forest", label: "Bosque", swatch: "#478455" },
-	{ id: "sunset", label: "Atardecer", swatch: "#d36b52" },
-	{ id: "lavender", label: "Lavanda", swatch: "#7469a8" },
+	{ id: "default", swatch: "#328f97" },
+	{ id: "forest", swatch: "#478455" },
+	{ id: "sunset", swatch: "#d36b52" },
+	{ id: "lavender", swatch: "#7469a8" },
 ] as const;
 
 export type ThemePalette = (typeof THEME_PALETTES)[number]["id"];
@@ -38,8 +45,7 @@ export interface UserPreferences {
 	};
 	waterGoal: WaterGoalPreference;
 	reminders: ReminderPreferences;
-	/** Prepared for the upcoming internationalisation work. */
-	language: string;
+	language: Language;
 }
 
 export interface WaterGoalPreference {
@@ -91,7 +97,7 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 			},
 		},
 	},
-	language: "es",
+	language: DEFAULT_LANGUAGE,
 };
 
 const STORAGE_KEY = "bocado-preferences-v1";
@@ -201,10 +207,9 @@ export function normalizePreferences(value: unknown): UserPreferences {
 				cena: normalizeReminder("cena"),
 			},
 		},
-		language:
-			typeof candidate.language === "string" && candidate.language
-				? candidate.language
-				: DEFAULT_PREFERENCES.language,
+		language: isLanguage(candidate.language)
+			? candidate.language
+			: DEFAULT_PREFERENCES.language,
 	};
 }
 
@@ -226,6 +231,7 @@ function readLegacyPreferences(): UserPreferences {
 
 	return {
 		...DEFAULT_PREFERENCES,
+		language: detectBrowserLanguage(),
 		appearance,
 		diary: {
 			showImages: localStorage.getItem(LEGACY_IMAGES_KEY) !== "false",
@@ -256,6 +262,7 @@ function preferenceStorageKey() {
 function cachePreferences(preferences: UserPreferences) {
 	localStorage.setItem(preferenceStorageKey(), JSON.stringify(preferences));
 	applyTheme(preferences.appearance);
+	setActiveLanguage(preferences.language);
 	window.dispatchEvent(new Event(PREFERENCE_EVENT));
 }
 
@@ -335,6 +342,15 @@ export function usePreferencesSync() {
 			cancelled = true;
 		};
 	}, []);
+}
+
+/** Applies the saved language (or the browser's, on first visit). */
+export function applySavedLanguage() {
+	setActiveLanguage(readPreferences().language);
+}
+
+export function setLanguage(language: Language) {
+	updatePreferences((current) => ({ ...current, language }));
 }
 
 export function resolveThemeMode(mode: ThemeMode): ResolvedThemeMode {

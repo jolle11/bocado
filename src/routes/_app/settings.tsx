@@ -4,7 +4,10 @@ import {
 	DataSection,
 	DeleteAccountSection,
 } from "#/components/settings/account-section";
-import { AppearanceSection } from "#/components/settings/appearance-section";
+import {
+	AppearanceSection,
+	LanguageSection,
+} from "#/components/settings/appearance-section";
 import { PhotosSection } from "#/components/settings/photos-section";
 import { RemindersSection } from "#/components/settings/reminders-section";
 import { ShareSection } from "#/components/settings/share-section";
@@ -12,6 +15,7 @@ import { TemplatesSection } from "#/components/settings/templates-section";
 import { WaterGoalSection } from "#/components/settings/water-goal-section";
 import { Button } from "#/components/ui/button";
 import { logout, useAuth } from "#/lib/auth";
+import { useT } from "#/lib/i18n";
 
 export const Route = createFileRoute("/_app/settings")({
 	component: SettingsPage,
@@ -20,6 +24,7 @@ export const Route = createFileRoute("/_app/settings")({
 function SettingsPage() {
 	const { user } = useAuth();
 	const navigate = useNavigate();
+	const t = useT();
 
 	const handleLogout = async () => {
 		await logout();
@@ -30,7 +35,9 @@ function SettingsPage() {
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-5xl">
 			<header className="flex items-end justify-between gap-4 pt-2">
 				<div>
-					<h1 className="font-semibold text-2xl lg:text-3xl">Ajustes</h1>
+					<h1 className="font-semibold text-2xl lg:text-3xl">
+						{t.settings.title}
+					</h1>
 					<p className="text-muted-foreground text-sm">{user?.email}</p>
 				</div>
 				<Button
@@ -38,13 +45,14 @@ function SettingsPage() {
 					className="hidden text-destructive hover:text-destructive lg:inline-flex"
 					onClick={handleLogout}
 				>
-					<LogOut className="size-4" /> Cerrar sesión
+					<LogOut className="size-4" /> {t.settings.logout}
 				</Button>
 			</header>
 
 			<div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5">
 				<div className="flex flex-col gap-6 lg:gap-5">
 					<AppearanceSection />
+					<LanguageSection />
 					<PhotosSection />
 					<WaterGoalSection />
 					<RemindersSection />
@@ -62,7 +70,7 @@ function SettingsPage() {
 						className="w-full"
 						onClick={handleLogout}
 					>
-						<LogOut className="size-4" /> Cerrar sesión
+						<LogOut className="size-4" /> {t.settings.logout}
 					</Button>
 				</section>
 			</div>

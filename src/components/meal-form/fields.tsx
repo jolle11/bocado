@@ -1,11 +1,10 @@
 import { Droplets, Minus, Plus, Sparkles, UtensilsCrossed } from "lucide-react";
 import type { ReactNode } from "react";
 import { Label } from "#/components/ui/label";
+import { useT } from "#/lib/i18n";
 import {
-	ENTRY_TYPE_LABELS,
 	ENTRY_TYPES,
 	type EntryType,
-	MEAL_TYPE_LABELS,
 	MEAL_TYPES,
 	type MealType,
 } from "#/lib/types";
@@ -28,9 +27,10 @@ export function EntryTypePicker({
 	value: EntryType;
 	onChange: (type: EntryType) => void;
 }) {
+	const t = useT();
 	return (
 		<div className="grid gap-2">
-			<Label>¿Qué quieres añadir?</Label>
+			<Label>{t.form.whatToAdd}</Label>
 			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
 				{ENTRY_TYPES.map((type) => {
 					const Icon = ENTRY_TYPE_ICONS[type];
@@ -47,7 +47,7 @@ export function EntryTypePicker({
 							}`}
 						>
 							<Icon className="size-4" />
-							{ENTRY_TYPE_LABELS[type]}
+							{t.entryTypes[type]}
 						</button>
 					);
 				})}
@@ -63,9 +63,10 @@ export function MealTypePicker({
 	value: MealType;
 	onChange: (type: MealType) => void;
 }) {
+	const t = useT();
 	return (
 		<div className="grid gap-2">
-			<Label>Tipo</Label>
+			<Label>{t.form.type}</Label>
 			<div className="flex flex-wrap gap-2">
 				{MEAL_TYPES.map((type) => (
 					<button
@@ -79,7 +80,7 @@ export function MealTypePicker({
 								: "border-border text-muted-foreground"
 						}`}
 					>
-						{MEAL_TYPE_LABELS[type]}
+						{t.mealTypes[type]}
 					</button>
 				))}
 			</div>
@@ -104,13 +105,14 @@ export function WaterAmountField({
 	onChange: (ml: number) => void;
 	error?: string;
 }) {
+	const t = useT();
 	return (
 		<div className="grid gap-2">
-			<Label>¿Cuánta agua?</Label>
+			<Label>{t.form.howMuchWater}</Label>
 			<div className="rounded-2xl border bg-card p-5">
 				<div className="flex items-center justify-center gap-6">
 					<AmountButton
-						label="Restar 250 ml"
+						label={t.form.subtract250}
 						onClick={() => onChange(Math.max(250, value - 250))}
 					>
 						<Minus className="size-5" />
@@ -118,10 +120,12 @@ export function WaterAmountField({
 					<div className="min-w-28 text-center">
 						<Droplets className="mx-auto size-9 text-sky-500" />
 						<p className="mt-1 font-semibold text-3xl">{formatWater(value)}</p>
-						<p className="text-muted-foreground text-sm">de agua</p>
+						<p className="text-muted-foreground text-sm">
+							{t.water.ofWaterSuffix}
+						</p>
 					</div>
 					<AmountButton
-						label="Sumar 250 ml"
+						label={t.form.add250}
 						onClick={() => onChange(Math.min(10000, value + 250))}
 					>
 						<Plus className="size-5" />

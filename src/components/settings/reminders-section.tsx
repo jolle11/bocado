@@ -2,6 +2,7 @@ import { Bell, BellOff } from "lucide-react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { useT } from "#/lib/i18n";
 import { useReminderPreferences } from "#/lib/preferences";
 import {
 	disablePushNotifications,
@@ -13,6 +14,7 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 	const { reminders, setReminders } = useReminderPreferences();
 	const [pushPending, setPushPending] = useState(false);
 	const [pushError, setPushError] = useState("");
+	const t = useT();
 
 	async function toggleReminders() {
 		setPushPending(true);
@@ -31,9 +33,7 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 			}
 		} catch (error) {
 			setPushError(
-				error instanceof Error
-					? error.message
-					: "No se pudo cambiar la configuración",
+				error instanceof Error ? error.message : t.settings.remindersError,
 			);
 		} finally {
 			setPushPending(false);
@@ -48,9 +48,9 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 			<div className="flex items-center gap-2">
 				<Bell className="size-4 text-muted-foreground" />
 				<div>
-					<h2 className="font-medium">Recordatorios de comidas</h2>
+					<h2 className="font-medium">{t.settings.remindersTitle}</h2>
 					<p className="text-muted-foreground text-sm">
-						Recibe un aviso si aún no has registrado esa comida.
+						{t.settings.remindersHint}
 					</p>
 				</div>
 			</div>
@@ -68,24 +68,18 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 					<Bell className="size-4" />
 				)}
 				{reminders.enabled
-					? "Desactivar recordatorios"
-					: "Activar recordatorios"}
+					? t.settings.remindersDisable
+					: t.settings.remindersEnable}
 			</Button>
 			{!supportsPushNotifications() && (
 				<p className="text-muted-foreground text-xs">
-					Este navegador no admite Web Push. En iPhone, instala primero Bocado
-					en la pantalla de inicio.
+					{t.settings.remindersUnsupported}
 				</p>
 			)}
 			{pushError && <p className="text-destructive text-xs">{pushError}</p>}
 			{reminders.enabled && (
 				<div className="flex flex-col gap-3 rounded-xl border p-3">
 					{(["desayuno", "comida", "cena"] as const).map((meal) => {
-						const labels = {
-							desayuno: "Desayuno",
-							comida: "Comida",
-							cena: "Cena",
-						};
 						const preference = reminders.meals[meal];
 						return (
 							<div key={meal} className="flex items-center gap-3">
@@ -105,11 +99,11 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 										})
 									}
 								>
-									{labels[meal]}
+									{t.mealTypes[meal]}
 								</button>
 								<Input
 									type="time"
-									aria-label={`Hora del recordatorio de ${labels[meal].toLowerCase()}`}
+									aria-label={t.settings.reminderTime(t.mealTypes[meal])}
 									className="w-32"
 									value={preference.time}
 									disabled={!preference.enabled}
@@ -130,7 +124,7 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 						);
 					})}
 					<p className="text-muted-foreground text-xs">
-						Zona horaria: {reminders.timeZone}
+						{t.settings.timeZone(reminders.timeZone)}
 					</p>
 				</div>
 			)}

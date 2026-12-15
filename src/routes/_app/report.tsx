@@ -3,6 +3,7 @@ import { endOfWeek, isAfter, startOfWeek } from "date-fns";
 import { useState } from "react";
 import { ReportControls, ReportDays } from "#/components/report-view";
 import { useAuth } from "#/lib/auth";
+import { useT } from "#/lib/i18n";
 import { useMealsInRange, useShareComments } from "#/lib/queries";
 import { useToday } from "#/lib/use-today";
 
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_app/report")({
 function ReportPage() {
 	const today = useToday();
 	const { user } = useAuth();
+	const t = useT();
 	const [range, setRange] = useState(() => ({
 		from: startOfWeek(today, { weekStartsOn: 1 }),
 		to: endOfWeek(today, { weekStartsOn: 1 }),
@@ -25,10 +27,10 @@ function ReportPage() {
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-3xl">
 			<header className="pt-2">
 				<h1 className="font-semibold text-2xl lg:text-3xl print:text-xl">
-					Diario de {user?.name || "comidas"}
+					{t.report.title(user?.name ?? "")}
 				</h1>
 				<p className="text-muted-foreground text-sm print:hidden">
-					Elige el periodo y usa «Imprimir / PDF» para llevarlo a la consulta.
+					{t.report.hint}
 				</p>
 			</header>
 			<ReportControls
@@ -38,7 +40,7 @@ function ReportPage() {
 				onChange={setRange}
 			/>
 			{isLoading ? (
-				<p className="text-muted-foreground text-sm">Cargando…</p>
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			) : (
 				<ReportDays
 					meals={meals ?? []}

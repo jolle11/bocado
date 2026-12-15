@@ -4,12 +4,12 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
+import { useT } from "#/lib/i18n";
 import { isOffline } from "#/lib/offline-queue";
 import { pb } from "#/lib/pocketbase";
 import { useCreateMealTemplate, useTrackTemplateUse } from "#/lib/queries";
 import { toast } from "#/lib/toast";
 import {
-	ENTRY_TYPE_LABELS,
 	type MealForm as MealFormValues,
 	type MealPhoto,
 	type MealTemplate,
@@ -39,12 +39,13 @@ import { TemplatePicker } from "./template-picker";
 
 export function MealForm({
 	initialValues,
-	submitLabel,
+	isEdit = false,
 	onSubmit,
 	showTemplates = false,
 }: {
 	initialValues: MealFormValues;
-	submitLabel: string;
+	/** Editing an existing entry: the button says "Save changes". */
+	isEdit?: boolean;
 	onSubmit: (values: MealFormValues) => Promise<void>;
 	/** Muestra los favoritos para rellenar el formulario (solo al crear). */
 	showTemplates?: boolean;
@@ -55,6 +56,7 @@ export function MealForm({
 		}),
 	});
 	const photos = usePhotoDrafts(initialValues.photos);
+	const t = useT();
 	const createTemplate = useCreateMealTemplate();
 	const trackTemplateUse = useTrackTemplateUse();
 	const [usedTemplateId, setUsedTemplateId] = useState<string | null>(null);
@@ -75,9 +77,7 @@ export function MealForm({
 				value.entry_type === "meal" &&
 				(photos.files.length > 0 || photos.existingPhotos.length > 0)
 			) {
-				setError(
-					"Sin conexión no se pueden guardar fotos. Quítalas para guardarla ahora y se enviará al volver la conexión.",
-				);
+				setError(t.form.offlinePhotos);
 				return;
 			}
 			setIsSaving(true);
@@ -97,7 +97,9 @@ export function MealForm({
 						? [...photos.existingPhotos, ...uploaded]
 						: [];
 				const description =
-					value.entry_type === "water" ? "Agua" : value.description.trim();
+					value.entry_type === "water"
+						? t.entryTypes.water
+						: value.description.trim();
 				await onSubmit({
 					...value,
 					description,
@@ -112,7 +114,7 @@ export function MealForm({
 						.mutateAsync({
 							name:
 								templateName.trim() ||
-								templateNameFrom(description, "Favorito"),
+								templateNameFrom(description, t.form.defaultFavoriteName),
 							entry_type: value.entry_type,
 							meal_type: value.entry_type === "meal" ? value.meal_type : "",
 							description: value.entry_type === "water" ? "" : description,
@@ -120,9 +122,7 @@ export function MealForm({
 						})
 						.catch((templateError) => {
 							console.error("Could not save template", templateError);
-							toast.error(
-								"Se guardó la entrada, pero no se pudo guardar como favorito.",
-							);
+							toast.error(t.form.favoriteError);
 						});
 				}
 				if (usedTemplateId) {
@@ -140,9 +140,7 @@ export function MealForm({
 				await deleteUploadthingFiles(uploadedKeys).catch((cleanupError) => {
 					console.error("Could not clean up failed uploads", cleanupError);
 				});
-				setError(
-					"No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.",
-				);
+				setError(t.form.saveError);
 			} finally {
 				setIsSaving(false);
 			}
@@ -217,8 +215,8 @@ export function MealForm({
 						<div className="grid gap-2">
 							<Label htmlFor="description">
 								{entryType === "meal"
-									? "¿Qué has comido?"
-									: "¿Qué quieres anotar?"}
+									? t.form.whatDidYouEat
+									: t.form.whatToNote}
 							</Label>
 							<Textarea
 								id="description"
@@ -227,8 +225,8 @@ export function MealForm({
 								onChange={(event) => field.handleChange(event.target.value)}
 								placeholder={
 									entryType === "meal"
-										? "Lentejas con verduras, una manzana…"
-										: "Un café, medicación, suplementos…"
+										? t.form.mealPlaceholder
+										: t.form.extraPlaceholder
 								}
 							/>
 							<FieldError message={field.state.meta.errors[0]?.message} />
@@ -243,16 +241,16 @@ export function MealForm({
 						{(field) => (
 							<div className="flex items-center justify-between gap-4">
 								<div>
-									<Label htmlFor="finished">Comida terminada</Label>
+									<Label htmlFor="finished">{t.form.finished}</Label>
 									<p className="mt-0.5 text-muted-foreground text-xs">
-										Desactívalo si no te la has terminado.
+										{t.form.finishedHint}
 									</p>
 								</div>
 								<Switch
 									id="finished"
 									checked={field.state.value}
-									onLabel="Terminada"
-									offLabel="No terminada"
+									onLabel={t.form.finishedOn}
+									offLabel={t.common.notFinished}
 									onChange={(next) => {
 										field.handleChange(next);
 										setFinished(next);
@@ -267,9 +265,9 @@ export function MealForm({
 							{(field) => (
 								<div className="grid gap-2 border-border border-t pt-3">
 									<Label htmlFor="unfinished_note">
-										¿Por qué no la has terminado?{" "}
+										{t.form.whyUnfinished}{" "}
 										<span className="font-normal text-muted-foreground">
-											(opcional)
+											{t.common.optional}
 										</span>
 									</Label>
 									<Textarea
@@ -277,7 +275,7 @@ export function MealForm({
 										rows={2}
 										value={field.state.value}
 										onChange={(event) => field.handleChange(event.target.value)}
-										placeholder="Demasiada cantidad, no tenía hambre…"
+										placeholder={t.form.unfinishedPlaceholder}
 									/>
 									<FieldError message={field.state.meta.errors[0]?.message} />
 								</div>
@@ -303,7 +301,7 @@ export function MealForm({
 							<form.Field name="hunger_before">
 								{(field) => (
 									<ScalePicker
-										label="Hambre antes"
+										label={t.context.hungerBefore}
 										value={field.state.value}
 										onChange={field.handleChange}
 									/>
@@ -312,7 +310,7 @@ export function MealForm({
 							<form.Field name="fullness_after">
 								{(field) => (
 									<ScalePicker
-										label="Saciedad después"
+										label={t.context.fullnessAfter}
 										value={field.state.value}
 										onChange={field.handleChange}
 									/>
@@ -333,8 +331,8 @@ export function MealForm({
 							{(field) => (
 								<TextDetail
 									id="place"
-									label="¿Dónde?"
-									placeholder="Casa, trabajo, restaurante…"
+									label={t.form.where}
+									placeholder={t.form.wherePlaceholder}
 									value={field.state.value}
 									onChange={field.handleChange}
 								/>
@@ -344,8 +342,8 @@ export function MealForm({
 							{(field) => (
 								<TextDetail
 									id="company"
-									label="¿Con quién?"
-									placeholder="Solo/a, familia, compañeros…"
+									label={t.form.withWhom}
+									placeholder={t.form.withWhomPlaceholder}
 									value={field.state.value}
 									onChange={field.handleChange}
 								/>
@@ -366,7 +364,7 @@ export function MealForm({
 			<form.Field name="eaten_at">
 				{(field) => (
 					<div className="grid gap-2">
-						<Label htmlFor="eaten_at">¿Cuándo?</Label>
+						<Label htmlFor="eaten_at">{t.form.when}</Label>
 						<input
 							id="eaten_at"
 							type="datetime-local"
@@ -381,34 +379,34 @@ export function MealForm({
 			<div className="grid gap-3 rounded-xl border bg-card p-4">
 				<div className="flex items-center justify-between gap-4">
 					<div>
-						<Label htmlFor="save-template">Guardar como favorito</Label>
+						<Label htmlFor="save-template">{t.form.saveAsFavorite}</Label>
 						<p className="mt-0.5 text-muted-foreground text-xs">
-							Para repetirla con un toque la próxima vez.
+							{t.form.saveAsFavoriteHint}
 						</p>
 					</div>
 					<Switch
 						id="save-template"
 						checked={saveAsTemplate}
-						onLabel="Se guardará como favorito"
-						offLabel="No se guardará como favorito"
+						onLabel={t.form.willSaveFavorite}
+						offLabel={t.form.wontSaveFavorite}
 						onChange={setSaveAsTemplate}
 					/>
 				</div>
 				{saveAsTemplate && (
 					<div className="grid gap-2 border-border border-t pt-3">
 						<Label htmlFor="template-name">
-							Nombre{" "}
+							{t.form.name}{" "}
 							<span className="font-normal text-muted-foreground">
-								(opcional)
+								{t.common.optional}
 							</span>
 						</Label>
 						<form.Subscribe
 							selector={(state) =>
 								state.values.entry_type === "water"
-									? "Agua"
+									? t.entryTypes.water
 									: templateNameFrom(
 											state.values.description,
-											"Desayuno de diario",
+											t.form.favoriteNamePlaceholder,
 										)
 							}
 						>
@@ -430,10 +428,10 @@ export function MealForm({
 
 			<Button type="submit" size="lg" disabled={busy}>
 				{busy
-					? "Guardando…"
-					: submitLabel === "Guardar cambios"
-						? submitLabel
-						: `Guardar ${ENTRY_TYPE_LABELS[entryType].toLowerCase()}`}
+					? t.form.saving
+					: isEdit
+						? t.form.saveChanges
+						: t.form.saveEntry[entryType]}
 			</Button>
 		</form>
 	);

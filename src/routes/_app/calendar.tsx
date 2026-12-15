@@ -11,7 +11,6 @@ import {
 	startOfWeek,
 	subMonths,
 } from "date-fns";
-import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
@@ -21,13 +20,12 @@ import { Kbd } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useComposer, useHotkey } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
+import { useDateLocale, useT } from "#/lib/i18n";
 import { useDeleteMeal, useMealsInRange } from "#/lib/queries";
 
 export const Route = createFileRoute("/_app/calendar")({
 	component: CalendarPage,
 });
-
-const weekDays = ["L", "M", "X", "J", "V", "S", "D"];
 
 function CalendarPage() {
 	const [month, setMonth] = useState(startOfMonth(new Date()));
@@ -49,6 +47,8 @@ function CalendarPage() {
 	);
 	const deleteMeal = useDeleteMeal();
 	const composer = useComposer();
+	const t = useT();
+	const locale = useDateLocale();
 	useHotkey("ArrowLeft", () => setMonth((date) => subMonths(date, 1)));
 	useHotkey("ArrowRight", () => setMonth((date) => addMonths(date, 1)));
 	const extraStats = getExtraStats({
@@ -75,8 +75,8 @@ function CalendarPage() {
 								variant="ghost"
 								size="icon"
 								onClick={() => setMonth((date) => subMonths(date, 1))}
-								aria-label="Mes anterior"
-								title="Mes anterior (←)"
+								aria-label={t.diary.previousMonth}
+								title={t.diary.previousMonthTitle}
 							>
 								<ChevronLeft className="size-5" />
 							</Button>
@@ -88,26 +88,27 @@ function CalendarPage() {
 									setSelectedDay(new Date());
 								}}
 							>
-								{format(month, "MMMM yyyy", { locale: es })}
+								{format(month, t.dates.monthYear, { locale })}
 								<span className="mt-1 hidden items-center justify-center gap-1 font-normal text-muted-foreground text-xs normal-case lg:flex">
 									<Kbd>←</Kbd>
-									<Kbd>→</Kbd> para cambiar de mes
+									<Kbd>→</Kbd> {t.diary.changeMonthHint}
 								</span>
 							</button>
 							<Button
 								variant="ghost"
 								size="icon"
 								onClick={() => setMonth((date) => addMonths(date, 1))}
-								aria-label="Mes siguiente"
-								title="Mes siguiente (→)"
+								aria-label={t.diary.nextMonth}
+								title={t.diary.nextMonthTitle}
 							>
 								<ChevronRight className="size-5" />
 							</Button>
 						</div>
 						<div className="grid grid-cols-7">
-							{weekDays.map((day) => (
+							{t.common.weekdayInitials.map((day, index) => (
 								<div
-									key={day}
+									// biome-ignore lint/suspicious/noArrayIndexKey: initials can repeat (e.g. M, M).
+									key={index}
 									className="pb-2 text-center font-medium text-muted-foreground text-xs"
 								>
 									{day}
@@ -130,7 +131,7 @@ function CalendarPage() {
 													? "hover:bg-accent"
 													: "text-muted-foreground/40"
 										}`}
-										aria-label={format(day, "d 'de' MMMM", { locale: es })}
+										aria-label={format(day, t.dates.dayMonth, { locale })}
 									>
 										{format(day, "d")}
 										{count > 0 && (
@@ -148,7 +149,7 @@ function CalendarPage() {
 
 					<ExtraSummary
 						stats={extraStats}
-						period="mes"
+						period="month"
 						isLoading={isLoading || isPreviousLoading}
 					/>
 				</div>
@@ -156,7 +157,7 @@ function CalendarPage() {
 				<section className="flex flex-col gap-3">
 					<div className="flex items-center justify-between gap-2">
 						<h2 className="font-medium capitalize">
-							{format(selectedDay, "EEEE, d 'de' MMMM", { locale: es })}
+							{format(selectedDay, t.dates.dayLong, { locale })}
 						</h2>
 						<Button
 							type="button"
@@ -166,15 +167,15 @@ function CalendarPage() {
 								composer.openNew({ date: format(selectedDay, "yyyy-MM-dd") })
 							}
 						>
-							<Plus className="size-4" /> Añadir
+							<Plus className="size-4" /> {t.common.add}
 						</Button>
 					</div>
 					{isLoading && (
-						<p className="text-muted-foreground text-sm">Cargando…</p>
+						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 					)}
 					{!isLoading && selectedMeals.length === 0 && (
 						<p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
-							No hay comidas este día
+							{t.common.noMealsThisDay}
 						</p>
 					)}
 					{selectedMeals.map((meal) => (

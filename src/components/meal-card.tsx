@@ -12,18 +12,15 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { MealContextLine } from "#/components/meal-context";
+import { formatWater } from "#/components/meal-form/fields";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Card, CardContent } from "#/components/ui/card";
 import { useComposer } from "#/lib/composer";
+import { useT } from "#/lib/i18n";
 import { useImagePreference } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
-import {
-	MEAL_TYPE_LABELS,
-	type Meal,
-	normalizeEntryType,
-	type ShareComment,
-} from "#/lib/types";
+import { type Meal, normalizeEntryType, type ShareComment } from "#/lib/types";
 
 export function MealCard({
 	meal,
@@ -50,6 +47,7 @@ export function MealCard({
 			? [{ url: meal.photo_url, key: meal.photo_key }]
 			: [];
 	const entryType = normalizeEntryType(meal.entry_type);
+	const t = useT();
 
 	if (entryType !== "meal") {
 		return (
@@ -72,11 +70,11 @@ export function MealCard({
 						<div className="min-w-0 flex-1">
 							<p className="font-medium text-sm">
 								{entryType === "water"
-									? formatWater(meal.water_ml ?? 0)
+									? t.water.ofWater(formatWater(meal.water_ml ?? 0))
 									: meal.description}
 							</p>
 							<p className="text-muted-foreground text-xs">
-								{entryType === "water" ? "Agua" : "Extra"} ·{" "}
+								{t.entryTypes[entryType]} ·{" "}
 								{format(new Date(meal.eaten_at), "HH:mm")}
 								<CommentCount total={comments.length} unread={unread} />
 							</p>
@@ -85,7 +83,9 @@ export function MealCard({
 						{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
 					</CardContent>
 					<PreviewTrigger
-						label={`Ver ${entryType === "water" ? "registro de agua" : meal.description}`}
+						label={t.meal.view(
+							entryType === "water" ? t.water.record : meal.description,
+						)}
 						onClick={() => setPreviewOpen(true)}
 					/>
 				</Card>
@@ -120,7 +120,7 @@ export function MealCard({
 							>
 								<img
 									src={photo.url}
-									alt={`${meal.description}, foto ${index + 1}`}
+									alt={t.meal.photoAlt(meal.description, index + 1)}
 									className="aspect-video h-full w-full object-cover"
 									width={640}
 									height={360}
@@ -132,7 +132,7 @@ export function MealCard({
 						{meal.unfinished && (
 							<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-amber-50/95 px-2.5 py-1 font-semibold text-amber-900 text-xs shadow-sm ring-1 ring-amber-700/15 backdrop-blur">
 								<CircleAlert className="size-3.5" />
-								No terminada
+								{t.common.notFinished}
 							</span>
 						)}
 					</div>
@@ -141,7 +141,7 @@ export function MealCard({
 					<div className="min-w-0 flex-1">
 						<div className="flex items-center gap-2">
 							<Badge variant="secondary">
-								{MEAL_TYPE_LABELS[meal.meal_type] ?? meal.meal_type}
+								{t.mealTypes[meal.meal_type] ?? meal.meal_type}
 							</Badge>
 							<span className="text-muted-foreground text-sm">
 								{format(new Date(meal.eaten_at), "HH:mm")}
@@ -149,7 +149,7 @@ export function MealCard({
 							{!showImages && photos.length > 0 && (
 								<span
 									className="flex items-center gap-1 text-muted-foreground text-xs"
-									title={`${photos.length} fotos ocultas`}
+									title={t.meal.hiddenPhotos(photos.length)}
 								>
 									<Images className="size-3.5" />
 									{photos.length}
@@ -158,7 +158,7 @@ export function MealCard({
 							{meal.unfinished && (!showImages || photos.length === 0) && (
 								<span className="flex items-center gap-1 font-medium text-amber-700 text-xs dark:text-amber-400">
 									<CircleAlert className="size-3.5" />
-									No terminada
+									{t.common.notFinished}
 								</span>
 							)}
 							<CommentCount total={comments.length} unread={unread} />
@@ -171,7 +171,7 @@ export function MealCard({
 					{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
 				</CardContent>
 				<PreviewTrigger
-					label={`Ver ${meal.description}`}
+					label={t.meal.view(meal.description)}
 					onClick={() => setPreviewOpen(true)}
 				/>
 			</Card>
@@ -203,14 +203,6 @@ function PreviewTrigger({
 	);
 }
 
-function formatWater(ml: number) {
-	if (ml >= 1000) {
-		const liters = ml / 1000;
-		return `${Number.isInteger(liters) ? liters : liters.toFixed(2)} l de agua`;
-	}
-	return `${ml} ml de agua`;
-}
-
 function EntryActions({
 	mealId,
 	onDelete,
@@ -219,6 +211,7 @@ function EntryActions({
 	onDelete: (id: string) => void;
 }) {
 	const composer = useComposer();
+	const t = useT();
 
 	return (
 		<div className="relative z-20 flex shrink-0 gap-1">
@@ -228,8 +221,8 @@ function EntryActions({
 				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
 				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-				aria-label="Repetir entrada"
-				title="Repetir"
+				aria-label={t.meal.repeatEntry}
+				title={t.common.repeat}
 			>
 				<Repeat2 className="size-4" />
 			</button>
@@ -237,8 +230,8 @@ function EntryActions({
 				to="/edit/$mealId"
 				params={{ mealId }}
 				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-				aria-label="Editar entrada"
-				title="Editar"
+				aria-label={t.meal.editEntry}
+				title={t.common.edit}
 				onClick={(event) => {
 					event.stopPropagation();
 					event.preventDefault();
@@ -254,8 +247,8 @@ function EntryActions({
 				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
 				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
-				aria-label="Borrar entrada"
-				title="Borrar"
+				aria-label={t.meal.deleteEntry}
+				title={t.common.delete}
 			>
 				<Trash2 className="size-4" />
 			</button>
@@ -264,13 +257,14 @@ function EntryActions({
 }
 
 function CommentCount({ total, unread }: { total: number; unread: number }) {
+	const t = useT();
 	if (total === 0) return null;
 	return (
 		<span
 			className={`ml-2 inline-flex items-center gap-1 text-xs ${
 				unread ? "font-semibold text-primary" : "text-muted-foreground"
 			}`}
-			title={`${total} comentario${total === 1 ? "" : "s"} del nutricionista`}
+			title={t.meal.commentCount(total)}
 		>
 			<MessageCircle className="size-3.5" />
 			{total}

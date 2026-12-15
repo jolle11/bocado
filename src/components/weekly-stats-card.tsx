@@ -1,8 +1,8 @@
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { BarChart3 } from "lucide-react";
 import { formatWater } from "#/components/meal-form/fields";
-import { MEAL_TYPE_LABELS, MEAL_TYPES, type MealType } from "#/lib/types";
+import { useDateLocale, useT } from "#/lib/i18n";
+import { MEAL_TYPES, type MealType } from "#/lib/types";
 import { MAIN_MEALS, type WeeklyStats } from "#/lib/weekly-stats";
 
 export function WeeklyStatsCard({
@@ -14,6 +14,8 @@ export function WeeklyStatsCard({
 	waterGoalMl: number | null;
 	isLoading?: boolean;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	if (isLoading) {
 		return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
 	}
@@ -28,7 +30,7 @@ export function WeeklyStatsCard({
 	return (
 		<section
 			className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm"
-			aria-label="Estadísticas de la semana"
+			aria-label={t.weeklyStats.label}
 		>
 			<div className="flex items-center gap-3">
 				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -36,22 +38,23 @@ export function WeeklyStatsCard({
 				</div>
 				<div>
 					<p className="font-semibold text-lg">
-						{stats.daysLogged} de {stats.elapsedDays} días registrados
+						{t.weeklyStats.daysLogged(stats.daysLogged, stats.elapsedDays)}
 					</p>
 					<p className="text-muted-foreground text-xs">
-						{stats.meals} {stats.meals === 1 ? "comida" : "comidas"}
-						{stats.unfinished > 0 && ` · ${stats.unfinished} sin terminar`}
+						{t.weeklyStats.meals(stats.meals)}
+						{stats.unfinished > 0 &&
+							` · ${t.weeklyStats.unfinished(stats.unfinished)}`}
 					</p>
 				</div>
 			</div>
 
 			<div>
 				<div className="mb-2 flex items-baseline justify-between text-sm">
-					<span className="font-medium">Agua</span>
+					<span className="font-medium">{t.weeklyStats.water}</span>
 					<span className="text-muted-foreground text-xs">
-						Media {formatWater(stats.averageWaterMl)}/día
+						{t.weeklyStats.averagePerDay(formatWater(stats.averageWaterMl))}
 						{stats.daysMeetingWaterGoal !== null &&
-							` · objetivo ${stats.daysMeetingWaterGoal}/${stats.elapsedDays}`}
+							` · ${t.weeklyStats.goalDays(stats.daysMeetingWaterGoal, stats.elapsedDays)}`}
 					</span>
 				</div>
 				<ul className="relative flex h-24 items-end gap-1.5">
@@ -65,7 +68,7 @@ export function WeeklyStatsCard({
 					{stats.days.map((day) => (
 						<li
 							key={day.date.toISOString()}
-							aria-label={`${format(day.date, "EEEE", { locale: es })}: ${formatWater(day.waterMl)}`}
+							aria-label={`${format(day.date, "EEEE", { locale })}: ${formatWater(day.waterMl)}`}
 							className="flex h-full flex-1 flex-col justify-end"
 						>
 							<div
@@ -89,7 +92,7 @@ export function WeeklyStatsCard({
 							key={day.date.toISOString()}
 							className="flex-1 text-center text-[10px] text-muted-foreground uppercase"
 						>
-							{format(day.date, "EEEEE", { locale: es })}
+							{format(day.date, "EEEEE", { locale })}
 						</span>
 					))}
 				</div>
@@ -100,9 +103,7 @@ export function WeeklyStatsCard({
 			<div className="grid grid-cols-3 gap-2 border-border border-t pt-3 text-center">
 				{MAIN_MEALS.map((type) => (
 					<div key={type}>
-						<p className="text-muted-foreground text-xs">
-							{MEAL_TYPE_LABELS[type]}
-						</p>
+						<p className="text-muted-foreground text-xs">{t.mealTypes[type]}</p>
 						<p className="font-medium text-sm">
 							{stats.typicalTimes[type] ?? "—"}
 						</p>
@@ -111,13 +112,15 @@ export function WeeklyStatsCard({
 			</div>
 			<p className="text-muted-foreground text-xs">
 				{skipped.length === 0
-					? "No te has saltado ninguna comida principal."
-					: `Sin registrar: ${skipped
-							.map(
-								(type) =>
-									`${MEAL_TYPE_LABELS[type].toLowerCase()} (${stats.skippedMainMeals[type]})`,
-							)
-							.join(", ")}.`}
+					? t.weeklyStats.noneSkipped
+					: t.weeklyStats.skipped(
+							skipped
+								.map(
+									(type) =>
+										`${t.mealTypes[type]} (${stats.skippedMainMeals[type]})`,
+								)
+								.join(", "),
+						)}
 			</p>
 		</section>
 	);
@@ -142,6 +145,8 @@ function position(minutes: number) {
 
 /** A qué hora comes cada día: un punto por comida en una línea de 6:00 a 24:00. */
 function MealTimesChart({ stats }: { stats: WeeklyStats }) {
+	const t = useT();
+	const locale = useDateLocale();
 	const usedTypes = MEAL_TYPES.filter((type) =>
 		stats.days.some((day) => day.mealTimes.some((m) => m.type === type)),
 	);
@@ -149,19 +154,19 @@ function MealTimesChart({ stats }: { stats: WeeklyStats }) {
 
 	return (
 		<div className="border-border border-t pt-3">
-			<p className="mb-2 font-medium text-sm">Horarios</p>
+			<p className="mb-2 font-medium text-sm">{t.weeklyStats.mealTimes}</p>
 			<div className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2 gap-y-1.5">
 				{stats.days.map((day) => (
 					<div key={day.date.toISOString()} className="contents">
 						<span className="text-[10px] text-muted-foreground uppercase">
-							{format(day.date, "EEEEE", { locale: es })}
+							{format(day.date, "EEEEE", { locale })}
 						</span>
 						<div className="relative h-3">
 							<div className="absolute inset-x-0 top-1/2 h-px bg-border" />
 							{day.mealTimes.map((meal) => (
 								<span
 									key={`${meal.type}-${meal.minutes}`}
-									title={`${MEAL_TYPE_LABELS[meal.type]} · ${String(Math.floor(meal.minutes / 60)).padStart(2, "0")}:${String(meal.minutes % 60).padStart(2, "0")}`}
+									title={`${t.mealTypes[meal.type]} · ${String(Math.floor(meal.minutes / 60)).padStart(2, "0")}:${String(meal.minutes % 60).padStart(2, "0")}`}
 									className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card ${MEAL_COLORS[meal.type]}`}
 									style={{ left: `${position(meal.minutes)}%` }}
 								/>
@@ -181,7 +186,7 @@ function MealTimesChart({ stats }: { stats: WeeklyStats }) {
 				{usedTypes.map((type) => (
 					<li key={type} className="flex items-center gap-1">
 						<span className={`size-2 rounded-full ${MEAL_COLORS[type]}`} />
-						{MEAL_TYPE_LABELS[type]}
+						{t.mealTypes[type]}
 					</li>
 				))}
 			</ul>

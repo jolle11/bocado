@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Textarea } from "#/components/ui/textarea";
+import { useT } from "#/lib/i18n";
 import { addSharedComment, type PublicComment } from "#/lib/share-fn";
 
 const AUTHOR_KEY = "bocado:comment-author";
@@ -34,6 +35,7 @@ export function ShareCommentForm({
 	const [body, setBody] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [sending, setSending] = useState(false);
+	const t = useT();
 
 	if (!open) {
 		return (
@@ -63,7 +65,7 @@ export function ShareCommentForm({
 						data: { token, day, meal, author: author.trim(), body },
 					});
 					if (!result.ok) {
-						setError(result.error);
+						setError(t.share.errors[result.error]);
 						return;
 					}
 					try {
@@ -73,22 +75,22 @@ export function ShareCommentForm({
 					setBody("");
 					setOpen(false);
 				} catch {
-					setError("No se pudo enviar. Inténtalo de nuevo.");
+					setError(t.share.sendError);
 				} finally {
 					setSending(false);
 				}
 			}}
 		>
 			<Input
-				aria-label="Tu nombre"
-				placeholder="Tu nombre (opcional)"
+				aria-label={t.share.yourName}
+				placeholder={t.share.yourNamePlaceholder}
 				maxLength={80}
 				value={author}
 				onChange={(event) => setAuthor(event.target.value)}
 			/>
 			<Textarea
-				aria-label="Comentario"
-				placeholder="Escribe un comentario para tu paciente…"
+				aria-label={t.share.comment}
+				placeholder={t.share.commentPlaceholder}
 				rows={3}
 				maxLength={2000}
 				required
@@ -104,10 +106,10 @@ export function ShareCommentForm({
 					size="sm"
 					onClick={() => setOpen(false)}
 				>
-					Cancelar
+					{t.common.cancel}
 				</Button>
 				<Button type="submit" size="sm" disabled={sending || !body.trim()}>
-					{sending ? "Enviando…" : "Enviar"}
+					{sending ? t.common.sending : t.common.send}
 				</Button>
 			</div>
 		</form>

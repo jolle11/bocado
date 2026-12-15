@@ -1,13 +1,7 @@
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { Hash, MapPin, MessageCircle, Users } from "lucide-react";
-import {
-	HUNGER_LABELS,
-	type Meal,
-	MOOD_LABELS,
-	normalizeTags,
-	type ShareComment,
-} from "#/lib/types";
+import { useDateLocale, useT } from "#/lib/i18n";
+import { type Meal, normalizeTags, type ShareComment } from "#/lib/types";
 
 export function hasMealContext(meal: Meal) {
 	return Boolean(
@@ -22,11 +16,12 @@ export function hasMealContext(meal: Meal) {
 
 /** Resumen compacto del contexto de una comida (hambre, ánimo, lugar…). */
 export function MealContextLine({ meal }: { meal: Meal }) {
+	const t = useT();
 	if (!hasMealContext(meal)) return null;
 	const tags = normalizeTags(meal.tags);
 	const hunger = [
-		meal.hunger_before ? `Hambre ${meal.hunger_before}/5` : "",
-		meal.fullness_after ? `Saciedad ${meal.fullness_after}/5` : "",
+		meal.hunger_before ? t.context.hunger(meal.hunger_before) : "",
+		meal.fullness_after ? t.context.fullness(meal.fullness_after) : "",
 	]
 		.filter(Boolean)
 		.join(" → ");
@@ -34,7 +29,7 @@ export function MealContextLine({ meal }: { meal: Meal }) {
 	return (
 		<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
 			{hunger && <span>{hunger}</span>}
-			{meal.mood && <span>{MOOD_LABELS[meal.mood]}</span>}
+			{meal.mood && <span>{t.moods[meal.mood]}</span>}
 			{meal.place && (
 				<span className="flex items-center gap-1">
 					<MapPin className="size-3" />
@@ -62,21 +57,22 @@ export function MealContextLine({ meal }: { meal: Meal }) {
 
 /** Detalle completo para el diálogo de vista previa. */
 export function MealContextDetails({ meal }: { meal: Meal }) {
+	const t = useT();
 	if (!hasMealContext(meal)) return null;
 	const rows: [string, string][] = [];
 	if (meal.hunger_before)
 		rows.push([
-			"Hambre antes",
-			`${meal.hunger_before}/5 · ${HUNGER_LABELS[meal.hunger_before]}`,
+			t.context.hungerBefore,
+			`${meal.hunger_before}/5 · ${t.hungerLevels[meal.hunger_before]}`,
 		]);
 	if (meal.fullness_after)
 		rows.push([
-			"Saciedad después",
-			`${meal.fullness_after}/5 · ${HUNGER_LABELS[meal.fullness_after]}`,
+			t.context.fullnessAfter,
+			`${meal.fullness_after}/5 · ${t.hungerLevels[meal.fullness_after]}`,
 		]);
-	if (meal.mood) rows.push(["Ánimo", MOOD_LABELS[meal.mood]]);
-	if (meal.place) rows.push(["Lugar", meal.place]);
-	if (meal.company) rows.push(["Compañía", meal.company]);
+	if (meal.mood) rows.push([t.context.mood, t.moods[meal.mood]]);
+	if (meal.place) rows.push([t.context.place, meal.place]);
+	if (meal.company) rows.push([t.context.company, meal.company]);
 	const tags = normalizeTags(meal.tags);
 
 	return (
@@ -118,6 +114,8 @@ export function CommentBubbles({
 	>[];
 	className?: string;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	if (comments.length === 0) return null;
 	return (
 		<ul className={`grid gap-2 ${className}`}>
@@ -128,16 +126,16 @@ export function CommentBubbles({
 				>
 					<p className="mb-1 flex items-center gap-1.5 font-medium text-primary text-xs">
 						<MessageCircle className="size-3.5" />
-						{comment.author_name || "Nutricionista"}
+						{comment.author_name || t.common.nutritionist}
 						<span className="font-normal text-muted-foreground">
 							·{" "}
-							{format(new Date(comment.created), "d MMM, HH:mm", {
-								locale: es,
+							{format(new Date(comment.created), t.dates.dayMonthTime, {
+								locale,
 							})}
 						</span>
 						{!comment.read && (
 							<span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 font-semibold text-[10px] text-primary-foreground">
-								Nuevo
+								{t.common.new}
 							</span>
 						)}
 					</p>

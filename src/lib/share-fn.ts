@@ -155,13 +155,13 @@ export const addSharedComment = createServerFn({ method: "POST" })
 		if (!isCommentAllowed(clientIp(getRequest()))) {
 			return {
 				ok: false as const,
-				error: "Demasiados comentarios. Espera un minuto.",
+				error: "rate_limited" as const,
 			};
 		}
 		const pb = await superuserClient();
 		const found = await findActiveLink(pb, data.token);
 		if (!found.link) {
-			return { ok: false as const, error: "El enlace ya no es válido." };
+			return { ok: false as const, error: "invalid_link" as const };
 		}
 		const link = found.link;
 
@@ -172,13 +172,13 @@ export const addSharedComment = createServerFn({ method: "POST" })
 					.collection("meals")
 					.getOne<Meal>(data.meal, { fields: "id,user,eaten_at" });
 			} catch {
-				return { ok: false as const, error: "La comida no existe." };
+				return { ok: false as const, error: "meal_not_found" as const };
 			}
 			if (meal.user !== link.user || !inVisibleRange(link, meal.eaten_at)) {
-				return { ok: false as const, error: "La comida no existe." };
+				return { ok: false as const, error: "meal_not_found" as const };
 			}
 		} else if (!inVisibleRange(link, `${data.day}T12:00:00`)) {
-			return { ok: false as const, error: "Ese día no está compartido." };
+			return { ok: false as const, error: "day_not_shared" as const };
 		}
 
 		const comment = await pb.collection("share_comments").create<ShareComment>({
@@ -186,7 +186,7 @@ export const addSharedComment = createServerFn({ method: "POST" })
 			share_link: link.id,
 			meal: data.meal ?? "",
 			day: data.day,
-			author_name: data.author || "Nutricionista",
+			author_name: data.author,
 			body: data.body,
 			read: false,
 		});

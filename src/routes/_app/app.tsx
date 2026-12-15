@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { endOfWeek, format, startOfWeek, subDays, subWeeks } from "date-fns";
-import { es } from "date-fns/locale";
 import { Check, CloudOff, MessageCircle, Plus, Repeat2 } from "lucide-react";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
@@ -10,6 +9,7 @@ import { WaterGoalProgress } from "#/components/water-goal-progress";
 import { useAuth } from "#/lib/auth";
 import { useComposer } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
+import { useDateLocale, useT } from "#/lib/i18n";
 import { useWaterGoalPreference } from "#/lib/preferences";
 import {
 	useDeleteMeal,
@@ -17,12 +17,7 @@ import {
 	useMealsOfDay,
 	useShareComments,
 } from "#/lib/queries";
-import {
-	MEAL_TYPE_LABELS,
-	MEAL_TYPES,
-	type Meal,
-	normalizeEntryType,
-} from "#/lib/types";
+import { MEAL_TYPES, type Meal, normalizeEntryType } from "#/lib/types";
 import { usePendingCount } from "#/lib/use-offline-sync";
 import { useToday } from "#/lib/use-today";
 
@@ -35,16 +30,18 @@ function TodayPage() {
 	const deleteMeal = useDeleteMeal();
 	const composer = useComposer();
 	const { waterGoal } = useWaterGoalPreference();
+	const t = useT();
+	const locale = useDateLocale();
 
 	return (
 		<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
 			<div className="flex flex-col gap-6">
 				<header className="pt-2">
 					<p className="text-muted-foreground text-sm capitalize">
-						{format(today, "EEEE, d 'de' MMMM", { locale: es })}
+						{format(today, t.dates.dayLong, { locale })}
 					</p>
 					<h1 className="font-semibold text-2xl lg:text-3xl">
-						Hola{user?.name ? `, ${user.name}` : ""} 👋
+						{t.today.greeting(user?.name ?? "")} 👋
 					</h1>
 				</header>
 
@@ -61,16 +58,14 @@ function TodayPage() {
 				)}
 
 				{isLoading && (
-					<p className="text-muted-foreground text-sm">Cargando…</p>
+					<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 				)}
 
 				{!isLoading && (meals?.length ?? 0) === 0 && (
 					<div className="flex flex-col items-center gap-4 rounded-xl border border-border border-dashed py-16 text-center">
-						<p className="text-muted-foreground">
-							Aún no has registrado nada hoy
-						</p>
+						<p className="text-muted-foreground">{t.today.empty}</p>
 						<Button type="button" onClick={() => composer.openNew()}>
-							<Plus className="size-4" /> Añadir comida
+							<Plus className="size-4" /> {t.common.addMeal}
 						</Button>
 					</div>
 				)}
@@ -116,6 +111,7 @@ function TodaySummary({
 	waterGoalMl: number | null;
 }) {
 	const composer = useComposer();
+	const t = useT();
 	const weekStart = startOfWeek(today, { weekStartsOn: 1 });
 	const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
 	const previousStart = subWeeks(weekStart, 1);
@@ -134,7 +130,7 @@ function TodaySummary({
 	return (
 		<aside className="hidden flex-col gap-4 lg:sticky lg:top-0 lg:flex">
 			<section className="rounded-2xl border bg-card p-4 shadow-sm">
-				<h2 className="mb-3 font-medium text-sm">Comidas de hoy</h2>
+				<h2 className="mb-3 font-medium text-sm">{t.today.mealsOfToday}</h2>
 				<ul className="flex flex-col gap-1">
 					{MEAL_TYPES.map((type) => {
 						const done = loggedTypes.has(type);
@@ -147,7 +143,7 @@ function TodaySummary({
 									className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-accent disabled:hover:bg-transparent"
 								>
 									<span className={done ? "text-muted-foreground" : ""}>
-										{MEAL_TYPE_LABELS[type]}
+										{t.mealTypes[type]}
 									</span>
 									{done ? (
 										<Check className="size-4 text-primary" />
@@ -171,7 +167,7 @@ function TodaySummary({
 					previousStart,
 					previousEnd,
 				})}
-				period="semana"
+				period="week"
 				isLoading={isLoading || isPreviousLoading}
 			/>
 		</aside>
@@ -181,6 +177,7 @@ function TodaySummary({
 function UnreadCommentsBanner() {
 	const { data } = useShareComments();
 	const unread = (data ?? []).filter((comment) => !comment.read).length;
+	const t = useT();
 	if (!unread) return null;
 	return (
 		<Link
@@ -189,13 +186,9 @@ function UnreadCommentsBanner() {
 		>
 			<MessageCircle className="size-5 shrink-0 text-primary" />
 			<span className="flex-1">
-				Tu nutricionista te ha dejado{" "}
-				<strong>
-					{unread} comentario{unread === 1 ? "" : "s"} nuevo
-					{unread === 1 ? "" : "s"}
-				</strong>
+				{t.today.unreadComments} <strong>{t.today.newComments(unread)}</strong>
 			</span>
-			<span className="text-primary text-xs">Ver</span>
+			<span className="text-primary text-xs">{t.today.view}</span>
 		</Link>
 	);
 }
@@ -209,6 +202,7 @@ function RepeatYesterday({
 	todayMeals: Meal[];
 }) {
 	const composer = useComposer();
+	const t = useT();
 	const { data: yesterday } = useMealsOfDay(subDays(today, 1));
 	const loggedToday = new Set(
 		todayMeals
@@ -227,7 +221,7 @@ function RepeatYesterday({
 	return (
 		<section className="flex flex-col gap-2">
 			<h2 className="flex items-center gap-1.5 font-medium text-muted-foreground text-sm">
-				<Repeat2 className="size-4" /> Repetir de ayer
+				<Repeat2 className="size-4" /> {t.today.repeatYesterday}
 			</h2>
 			<div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
 				{candidates.map((meal) => (
@@ -238,7 +232,7 @@ function RepeatYesterday({
 						className="flex max-w-56 shrink-0 flex-col items-start rounded-xl border bg-card px-3 py-2 text-left text-sm hover:bg-accent"
 					>
 						<span className="text-muted-foreground text-xs">
-							{MEAL_TYPE_LABELS[meal.meal_type]}
+							{t.mealTypes[meal.meal_type]}
 						</span>
 						<span className="w-full truncate">{meal.description}</span>
 					</button>
@@ -250,14 +244,12 @@ function RepeatYesterday({
 
 function PendingBanner({ userId }: { userId: string | undefined }) {
 	const pending = usePendingCount(userId);
+	const t = useT();
 	if (!pending) return null;
 	return (
 		<p className="flex items-center gap-3 rounded-xl border border-dashed p-3 text-muted-foreground text-sm">
 			<CloudOff className="size-5 shrink-0" />
-			{pending === 1
-				? "1 entrada pendiente de enviar."
-				: `${pending} entradas pendientes de enviar.`}{" "}
-			Se enviarán al recuperar la conexión.
+			{t.today.pending(pending)} {t.today.pendingHint}
 		</p>
 	);
 }

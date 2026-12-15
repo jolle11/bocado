@@ -10,6 +10,8 @@ import {
 	Sparkles,
 	UtensilsCrossed,
 } from "lucide-react";
+import { useT } from "#/lib/i18n";
+import { es as esMessages } from "#/lib/i18n/messages/es";
 import { pb } from "#/lib/pocketbase";
 import {
 	absoluteUrl,
@@ -23,32 +25,9 @@ const TITLE = "Bocado | Diario de comidas para compartir con tu nutricionista";
 const DESCRIPTION =
 	"Registra tus comidas con una foto o una nota, consulta tu historial y comparte tu diario de alimentación con tu nutricionista. Gratis y en español.";
 
-export const FAQS = [
-	{
-		q: "¿Bocado es gratis?",
-		a: "Sí. Puedes crear tu cuenta y llevar tu diario de comidas sin pagar nada.",
-	},
-	{
-		q: "¿Cómo comparto mi diario con mi nutricionista?",
-		a: "Desde Ajustes creas un enlace privado de solo lectura y eliges cuánto tiempo estará activo (un día, una semana o hasta la fecha que quieras). Tu nutricionista lo abre en el navegador, sin registrarse, y tú puedes revocarlo cuando quieras.",
-	},
-	{
-		q: "¿Tengo que contar calorías?",
-		a: "No. Bocado es un diario de alimentación sencillo: apuntas lo que comes con una foto o una breve descripción, sin cálculos ni reglas.",
-	},
-	{
-		q: "¿Puedo registrar también el agua que bebo?",
-		a: "Sí. Puedes apuntar el agua que bebes junto a tus comidas, fijarte un objetivo diario y ver tu progreso en las estadísticas semanales.",
-	},
-	{
-		q: "¿Necesito instalar una app?",
-		a: "No. Bocado funciona desde el navegador del móvil o del ordenador, y puedes añadirlo a tu pantalla de inicio para usarlo como una app.",
-	},
-	{
-		q: "¿Quién puede ver mis comidas?",
-		a: "Solo tú. Nadie más ve tu diario salvo que compartas un enlace, y tú decides cuándo caduca o lo revocas.",
-	},
-];
+// Structured data is rendered on the server, where the visitor's language is
+// unknown, so it uses the Spanish source texts.
+const FAQS = esMessages.landing.faqs;
 
 export const Route = createFileRoute("/")({
 	head: () => {
@@ -87,24 +66,25 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
 	const isLoggedIn = typeof window !== "undefined" && pb.authStore.isValid;
 	const primaryTo = isLoggedIn ? "/app" : "/register";
+	const t = useT();
+	const l = t.landing;
 	return (
 		<div className="landing">
 			<header className="landing-nav">
-				<Link to="/" className="landing-brand" aria-label="Bocado, inicio">
+				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
 					<span className="landing-brand-logo">
 						<img src="/apple-touch-icon.png" alt="" width="40" height="40" />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
-				<nav aria-label="Navegación principal" className="landing-nav-links">
-					<a href="#como-funciona">Cómo funciona</a>
-					<a href="#para-ti">Para ti</a>
-					<a href="#preguntas">Preguntas</a>
-					<Link to="/para-nutricionistas">Nutricionistas</Link>
+				<nav aria-label={t.nav.mainNavigation} className="landing-nav-links">
+					<a href="#como-funciona">{l.navHow}</a>
+					<a href="#para-ti">{l.navForYou}</a>
+					<a href="#preguntas">{l.navFaq}</a>
+					<Link to="/para-nutricionistas">{l.navNutritionists}</Link>
 				</nav>
 				<Link to={isLoggedIn ? "/app" : "/login"} className="landing-login">
-					{isLoggedIn ? "Abrir diario" : "Iniciar sesión"}{" "}
-					<ArrowRight size={16} />
+					{isLoggedIn ? l.openDiary : l.login} <ArrowRight size={16} />
 				</Link>
 			</header>
 
@@ -113,46 +93,37 @@ function LandingPage() {
 					<div className="landing-hero-copy">
 						<h1 id="hero-title">
 							<span className="landing-eyebrow">
-								<span className="landing-eyebrow-star">✳</span> Diario de
-								comidas para tu nutricionista
+								<span className="landing-eyebrow-star">✳</span> {l.heroEyebrow}
 							</span>
-							Comer es vivir.
+							{l.heroLine1}
 							<br />
-							<em>Recordarlo,</em>
+							<em>{l.heroLine2}</em>
 							<br />
-							más fácil.
+							{l.heroLine3}
 						</h1>
-						<p>
-							Tu diario de comidas, sin complicaciones. Guarda lo que comes,
-							reconoce tus hábitos y compártelo con tu nutricionista cuando lo
-							necesites.
-						</p>
+						<p>{l.heroText}</p>
 						<div className="landing-actions">
 							<Link to={primaryTo} className="landing-button">
-								{isLoggedIn ? "Ir a mi diario" : "Empezar gratis"}
+								{isLoggedIn ? l.goToDiary : l.startFree}
 								<ArrowRight size={19} />
 							</Link>
 							<a href="#como-funciona" className="landing-text-link">
-								Descubre cómo funciona <span aria-hidden="true">↗</span>
+								{l.discoverHow} <span aria-hidden="true">↗</span>
 							</a>
 						</div>
 						<div className="landing-reassurance">
 							<span>
-								<Check size={14} /> Fácil de usar
+								<Check size={14} /> {l.easy}
 							</span>
 							<span>
-								<Check size={14} /> A tu ritmo
+								<Check size={14} /> {l.yourPace}
 							</span>
 							<span>
-								<Check size={14} /> Datos bajo tu control
+								<Check size={14} /> {l.yourData}
 							</span>
 						</div>
 					</div>
-					<div
-						className="landing-hero-art"
-						role="img"
-						aria-label="Ejemplo del diario de comidas de Bocado"
-					>
+					<div className="landing-hero-art" role="img" aria-label={l.heroArt}>
 						<div className="landing-orbit landing-orbit-one" />
 						<div className="landing-orbit landing-orbit-two" />
 						<span className="landing-decoration landing-decoration-one">✳</span>
@@ -163,31 +134,29 @@ function LandingPage() {
 								<span>●●●</span>
 							</div>
 							<div className="landing-phone-content">
-								<span className="landing-phone-date">
-									VIERNES, 25 DE SEPTIEMBRE
-								</span>
+								<span className="landing-phone-date">{l.phoneDate}</span>
 								<h2>
-									Hola, Bruc <span>👋</span>
+									{l.phoneGreeting} <span>👋</span>
 								</h2>
-								<p>Tu día, bocado a bocado.</p>
+								<p>{l.phoneTagline}</p>
 								<div className="landing-meal-card">
 									<span className="landing-meal-emoji">🥑</span>
 									<div>
-										<small>DESAYUNO · 08:30</small>
-										<strong>Tostadas con aguacate</strong>
-										<span>Un buen comienzo de día</span>
+										<small>{l.phoneBreakfast}</small>
+										<strong>{l.phoneBreakfastTitle}</strong>
+										<span>{l.phoneBreakfastNote}</span>
 									</div>
 								</div>
 								<div className="landing-meal-card">
 									<span className="landing-meal-emoji">🥗</span>
 									<div>
-										<small>COMIDA · 14:15</small>
-										<strong>Ensalada mediterránea</strong>
-										<span>Fresca y colorida</span>
+										<small>{l.phoneLunch}</small>
+										<strong>{l.phoneLunchTitle}</strong>
+										<span>{l.phoneLunchNote}</span>
 									</div>
 								</div>
 								<div className="landing-add">
-									<span>＋</span> Añadir comida
+									<span>＋</span> {t.common.addMeal}
 								</div>
 							</div>
 						</div>
@@ -196,9 +165,9 @@ function LandingPage() {
 								<Heart size={18} fill="currentColor" />
 							</span>
 							<span>
-								Pequeños registros.
+								{l.smallRecords}
 								<br />
-								<strong>Grandes avances.</strong>
+								<strong>{l.bigProgress}</strong>
 							</span>
 						</div>
 					</div>
@@ -210,14 +179,11 @@ function LandingPage() {
 					aria-labelledby="how-title"
 				>
 					<div className="landing-section-intro">
-						<span className="landing-eyebrow">ASÍ DE SENCILLO</span>
+						<span className="landing-eyebrow">{l.howEyebrow}</span>
 						<h2 id="how-title">
-							Un diario que se adapta <em>a ti.</em>
+							{l.howTitle} <em>{l.howTitleEm}</em>
 						</h2>
-						<p>
-							Menos tiempo apuntando. Más claridad para entender tu
-							alimentación.
-						</p>
+						<p>{l.howText}</p>
 					</div>
 					<div className="landing-steps">
 						<article>
@@ -225,33 +191,24 @@ function LandingPage() {
 								<Camera size={25} />
 							</span>
 							<span className="landing-step-number">01</span>
-							<h3>Registra tus comidas</h3>
-							<p>
-								Apunta lo que has comido con una foto o una breve descripción.
-								Sin cálculos ni reglas complicadas.
-							</p>
+							<h3>{l.step1Title}</h3>
+							<p>{l.step1Text}</p>
 						</article>
 						<article>
 							<span className="landing-step-icon">
 								<Sparkles size={25} />
 							</span>
 							<span className="landing-step-number">02</span>
-							<h3>Mira tu recorrido</h3>
-							<p>
-								Vuelve a tus registros por día o por semana y descubre tus
-								hábitos con perspectiva.
-							</p>
+							<h3>{l.step2Title}</h3>
+							<p>{l.step2Text}</p>
 						</article>
 						<article>
 							<span className="landing-step-icon">
 								<Share2 size={25} />
 							</span>
 							<span className="landing-step-number">03</span>
-							<h3>Compártelo fácilmente</h3>
-							<p>
-								Crea un enlace para que tu nutricionista vea tu diario durante
-								el tiempo que elijas.
-							</p>
+							<h3>{l.step3Title}</h3>
+							<p>{l.step3Text}</p>
 						</article>
 					</div>
 				</section>
@@ -269,34 +226,30 @@ function LandingPage() {
 							<span>🍋</span>
 						</div>
 						<div className="landing-benefit-sticker">
-							Hecho para
+							{l.madeFor}
 							<br />
-							<em>tu día a día</em> ✳
+							<em>{l.dayToDay}</em> ✳
 						</div>
 					</div>
 					<div className="landing-benefit-copy">
-						<span className="landing-eyebrow">UN ESPACIO PARA TI</span>
+						<span className="landing-eyebrow">{l.benefitEyebrow}</span>
 						<h2 id="benefit-title">
-							Tu historia con la comida merece verse <em>completa.</em>
+							{l.benefitTitle} <em>{l.benefitTitleEm}</em>
 						</h2>
-						<p>
-							Un registro cotidiano puede hacer más fáciles las conversaciones
-							con tu nutricionista. Bocado mantiene tus comidas ordenadas y
-							accesibles, para que puedas compartir el contexto que importa.
-						</p>
+						<p>{l.benefitText}</p>
 						<div className="landing-benefit-points">
 							<span>
-								<LockKeyhole size={19} /> Tú decides qué compartes
+								<LockKeyhole size={19} /> {l.youDecide}
 							</span>
 							<span>
-								<Heart size={19} /> Sin juicios ni presión
+								<Heart size={19} /> {l.noJudgement}
 							</span>
 							<span>
-								<UtensilsCrossed size={19} /> Todo en un mismo lugar
+								<UtensilsCrossed size={19} /> {l.allInOne}
 							</span>
 						</div>
 						<Link to={primaryTo} className="landing-inline-link">
-							{isLoggedIn ? "Abrir mi diario" : "Crear mi diario"}{" "}
+							{isLoggedIn ? l.openMyDiary : l.createMyDiary}{" "}
 							<ArrowRight size={19} />
 						</Link>
 					</div>
@@ -308,13 +261,13 @@ function LandingPage() {
 					aria-labelledby="faq-title"
 				>
 					<div className="landing-section-intro">
-						<span className="landing-eyebrow">PREGUNTAS FRECUENTES</span>
+						<span className="landing-eyebrow">{l.faqEyebrow}</span>
 						<h2 id="faq-title">
-							Lo que suele preguntarse <em>antes de empezar.</em>
+							{l.faqTitle} <em>{l.faqTitleEm}</em>
 						</h2>
 					</div>
 					<div className="landing-faq-list">
-						{FAQS.map(({ q, a }) => (
+						{l.faqs.map(({ q, a }) => (
 							<details key={q}>
 								<summary>{q}</summary>
 								<p>{a}</p>
@@ -327,15 +280,15 @@ function LandingPage() {
 					<span className="landing-cta-spark" aria-hidden="true">
 						{"\u2733\uFE0E"}
 					</span>
-					<span className="landing-eyebrow">EMPIEZA HOY</span>
+					<span className="landing-eyebrow">{l.ctaEyebrow}</span>
 					<h2 id="cta-title">
-						Cada bocado cuenta
+						{l.ctaTitle}
 						<br />
-						<em>una historia.</em>
+						<em>{l.ctaTitleEm}</em>
 					</h2>
-					<p>Empieza a escribir la tuya. Un registro a la vez.</p>
+					<p>{l.ctaText}</p>
 					<Link to={primaryTo} className="landing-button landing-button-light">
-						{isLoggedIn ? "Ir a mi diario" : "Crear cuenta gratis"}
+						{isLoggedIn ? l.goToDiary : l.createFreeAccount}
 						<ArrowRight size={19} />
 					</Link>
 				</section>
@@ -347,10 +300,10 @@ function LandingPage() {
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
-				<span>Tu diario de comidas, a tu manera.</span>
-				<nav aria-label="Enlaces del pie" className="landing-footer-links">
-					<Link to="/para-nutricionistas">Para nutricionistas</Link>
-					<a href="/#preguntas">Preguntas frecuentes</a>
+				<span>{l.footerTagline}</span>
+				<nav aria-label={l.footerLinks} className="landing-footer-links">
+					<Link to="/para-nutricionistas">{l.forNutritionists}</Link>
+					<a href="/#preguntas">{l.faqLink}</a>
 				</nav>
 				<span>© {new Date().getFullYear()} Bocado</span>
 			</footer>

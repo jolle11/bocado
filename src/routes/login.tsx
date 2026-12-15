@@ -5,6 +5,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { login } from "#/lib/auth";
+import { useT } from "#/lib/i18n";
 
 export const Route = createFileRoute("/login")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -15,6 +16,7 @@ function LoginPage() {
 	const navigate = useNavigate();
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
+	const t = useT();
 
 	async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
@@ -25,7 +27,7 @@ function LoginPage() {
 			await login(String(data.get("email")), String(data.get("password")));
 			navigate({ to: "/app" });
 		} catch {
-			setError("Email o contraseña incorrectos");
+			setError(t.auth.loginError);
 		} finally {
 			setLoading(false);
 		}
@@ -38,16 +40,14 @@ function LoginPage() {
 			</div>
 			<div className="text-center">
 				<p className="font-semibold text-5xl text-primary">Bocado</p>
-				<p className="mt-2 text-muted-foreground">
-					Tu diario de comidas, listo para tu nutricionista
-				</p>
+				<p className="mt-2 text-muted-foreground">{t.auth.tagline}</p>
 			</div>
 			<form
 				onSubmit={onSubmit}
 				className="mx-auto flex w-full max-w-sm flex-col gap-4"
 			>
 				<div className="grid gap-2">
-					<Label htmlFor="email">Email</Label>
+					<Label htmlFor="email">{t.common.email}</Label>
 					<Input
 						id="email"
 						name="email"
@@ -57,7 +57,7 @@ function LoginPage() {
 					/>
 				</div>
 				<div className="grid gap-2">
-					<Label htmlFor="password">Contraseña</Label>
+					<Label htmlFor="password">{t.common.password}</Label>
 					<Input
 						id="password"
 						name="password"
@@ -68,12 +68,12 @@ function LoginPage() {
 				</div>
 				{error && <p className="text-destructive text-sm">{error}</p>}
 				<Button type="submit" size="lg" disabled={loading}>
-					{loading ? "Entrando…" : "Entrar"}
+					{loading ? t.auth.loggingIn : t.auth.login}
 				</Button>
 				<p className="text-center text-muted-foreground text-sm">
-					¿No tienes cuenta?{" "}
+					{t.auth.noAccount}{" "}
 					<Link to="/register" className="text-primary underline">
-						Regístrate
+						{t.auth.signUp}
 					</Link>
 				</p>
 			</form>

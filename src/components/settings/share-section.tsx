@@ -1,5 +1,4 @@
 import { addDays, endOfDay, format } from "date-fns";
-import { es } from "date-fns/locale";
 import {
 	CalendarClock,
 	Check,
@@ -12,6 +11,7 @@ import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { useDateLocale, useT } from "#/lib/i18n";
 import {
 	useCreateShareLink,
 	useDeleteShareLink,
@@ -30,6 +30,8 @@ export function ShareSection({ className = "" }: { className?: string }) {
 	const [visibility, setVisibility] = useState<"forever" | "custom">("forever");
 	const [visibleFrom, setVisibleFrom] = useState("");
 	const [visibleUntil, setVisibleUntil] = useState("");
+	const t = useT();
+	const locale = useDateLocale();
 
 	async function copy(token: string) {
 		await navigator.clipboard.writeText(
@@ -66,11 +68,8 @@ export function ShareSection({ className = "" }: { className?: string }) {
 			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
 		>
 			<div>
-				<h2 className="font-medium">Compartir con tu nutricionista</h2>
-				<p className="text-muted-foreground text-sm">
-					Crea un enlace de solo lectura con todo tu diario. Puedes revocarlo
-					cuando quieras.
-				</p>
+				<h2 className="font-medium">{t.settings.shareTitle}</h2>
+				<p className="text-muted-foreground text-sm">{t.settings.shareHint}</p>
 			</div>
 
 			{links?.map((link) => (
@@ -84,21 +83,46 @@ export function ShareSection({ className = "" }: { className?: string }) {
 							<p className="mt-1 text-muted-foreground text-xs">
 								{link.expires_at
 									? new Date(link.expires_at) <= new Date()
-										? "Caducado"
-										: `Caduca ${format(new Date(link.expires_at), "d MMM yyyy, HH:mm", { locale: es })}`
-									: "No caduca"}
+										? t.settings.expired
+										: t.settings.expires(
+												format(
+													new Date(link.expires_at),
+													t.dates.dateTimeShort,
+													{ locale },
+												),
+											)
+									: t.settings.neverExpires}
 							</p>
 							<p className="text-muted-foreground text-xs">
 								{link.visible_from || link.visible_until
-									? `Visible: ${link.visible_from ? format(new Date(link.visible_from), "d MMM yyyy", { locale: es }) : "inicio"} – ${link.visible_until ? format(new Date(link.visible_until), "d MMM yyyy", { locale: es }) : "hoy"}`
-									: "Todo el diario visible"}
+									? t.settings.visibleRange(
+											link.visible_from
+												? format(
+														new Date(link.visible_from),
+														t.dates.dateShort,
+														{
+															locale,
+														},
+													)
+												: t.common.start,
+											link.visible_until
+												? format(
+														new Date(link.visible_until),
+														t.dates.dateShort,
+														{
+															locale,
+														},
+													)
+												: t.common.today,
+										)
+									: t.settings.allVisible}
 							</p>
 						</div>
 						<Button
 							variant="ghost"
 							size="icon"
 							onClick={() => copy(link.token)}
-							aria-label="Copiar enlace"
+							aria-label={t.settings.copyLink}
 						>
 							{copied === link.token ? (
 								<Check className="size-4 text-primary" />
@@ -110,7 +134,7 @@ export function ShareSection({ className = "" }: { className?: string }) {
 							variant="ghost"
 							size="icon"
 							onClick={() => deleteLink.mutate(link.id)}
-							aria-label="Revocar enlace"
+							aria-label={t.settings.revokeLink}
 						>
 							<Trash2 className="size-4" />
 						</Button>
@@ -119,13 +143,13 @@ export function ShareSection({ className = "" }: { className?: string }) {
 			))}
 
 			<div className="flex flex-col gap-2">
-				<Label>Duración del nuevo enlace</Label>
+				<Label>{t.settings.linkDuration}</Label>
 				<div className="grid grid-cols-2 gap-2">
 					{[
-						{ value: "day", label: "1 día" },
-						{ value: "week", label: "1 semana" },
-						{ value: "forever", label: "Indefinido" },
-						{ value: "custom", label: "Fecha concreta" },
+						{ value: "day", label: t.settings.oneDay },
+						{ value: "week", label: t.settings.oneWeek },
+						{ value: "forever", label: t.settings.indefinite },
+						{ value: "custom", label: t.settings.specificDate },
 					].map((option) => (
 						<button
 							key={option.value}
@@ -149,7 +173,7 @@ export function ShareSection({ className = "" }: { className?: string }) {
 
 			{duration === "custom" && (
 				<div className="flex flex-col gap-2">
-					<Label htmlFor="share-expiry">Disponible hasta</Label>
+					<Label htmlFor="share-expiry">{t.settings.availableUntil}</Label>
 					<Input
 						id="share-expiry"
 						type="date"
@@ -158,17 +182,17 @@ export function ShareSection({ className = "" }: { className?: string }) {
 						onChange={(event) => setCustomDate(event.target.value)}
 					/>
 					<p className="text-muted-foreground text-xs">
-						El enlace caducará al terminar ese día.
+						{t.settings.expiresEndOfDay}
 					</p>
 				</div>
 			)}
 
 			<div className="flex flex-col gap-2">
-				<Label>Periodo visible del diario</Label>
+				<Label>{t.settings.visiblePeriod}</Label>
 				<div className="grid grid-cols-2 gap-2">
 					{[
-						{ value: "forever", label: "Indefinido" },
-						{ value: "custom", label: "Elegir periodo" },
+						{ value: "forever", label: t.settings.indefinite },
+						{ value: "custom", label: t.settings.choosePeriod },
 					].map((option) => (
 						<button
 							key={option.value}
@@ -187,14 +211,14 @@ export function ShareSection({ className = "" }: { className?: string }) {
 					))}
 				</div>
 				<p className="text-muted-foreground text-xs">
-					Define qué parte del diario podrá consultar quien abra el enlace.
+					{t.settings.visiblePeriodHint}
 				</p>
 			</div>
 
 			{visibility === "custom" && (
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 					<div className="flex min-w-0 flex-col gap-2">
-						<Label htmlFor="share-visible-from">Desde</Label>
+						<Label htmlFor="share-visible-from">{t.common.from}</Label>
 						<Input
 							id="share-visible-from"
 							type="date"
@@ -205,7 +229,7 @@ export function ShareSection({ className = "" }: { className?: string }) {
 						/>
 					</div>
 					<div className="flex min-w-0 flex-col gap-2">
-						<Label htmlFor="share-visible-until">Hasta</Label>
+						<Label htmlFor="share-visible-until">{t.common.to}</Label>
 						<Input
 							id="share-visible-until"
 							type="date"
@@ -227,7 +251,7 @@ export function ShareSection({ className = "" }: { className?: string }) {
 					(visibility === "custom" && (!visibleFrom || !visibleUntil))
 				}
 			>
-				<CalendarClock className="size-4" /> Crear enlace para compartir
+				<CalendarClock className="size-4" /> {t.settings.createLink}
 			</Button>
 		</section>
 	);

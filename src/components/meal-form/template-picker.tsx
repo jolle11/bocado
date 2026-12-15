@@ -1,5 +1,6 @@
 import { Star } from "lucide-react";
 import { Label } from "#/components/ui/label";
+import { useT } from "#/lib/i18n";
 import { useMealTemplates } from "#/lib/queries";
 import { type MealTemplate, normalizeEntryType } from "#/lib/types";
 import { ENTRY_TYPE_ICONS } from "./fields";
@@ -10,12 +11,13 @@ export function TemplatePicker({
 	onPick: (template: MealTemplate) => void;
 }) {
 	const { data: templates } = useMealTemplates();
+	const t = useT();
 	if (!templates?.length) return null;
 
 	return (
 		<div className="grid gap-2">
 			<Label className="flex items-center gap-1.5">
-				<Star className="size-3.5" /> Favoritos
+				<Star className="size-3.5" /> {t.form.favorites}
 			</Label>
 			<div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
 				{templates.map((template) => {

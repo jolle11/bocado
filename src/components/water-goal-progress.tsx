@@ -1,5 +1,6 @@
 import { Droplets } from "lucide-react";
 import { formatWater } from "#/components/meal-form/fields";
+import { useT } from "#/lib/i18n";
 
 export function WaterGoalProgress({
 	waterMl,
@@ -10,6 +11,7 @@ export function WaterGoalProgress({
 }) {
 	const progress = goalMl ? Math.min(1, waterMl / goalMl) : 0;
 	const reached = goalMl !== null && waterMl >= goalMl;
+	const t = useT();
 
 	return (
 		<section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
@@ -29,17 +31,17 @@ export function WaterGoalProgress({
 					</p>
 					<p className="text-muted-foreground text-xs">
 						{goalMl === null
-							? "Agua hoy"
+							? t.water.todayLabel
 							: reached
-								? "¡Objetivo de agua cumplido! 🎉"
-								: `Te faltan ${formatWater(goalMl - waterMl)}`}
+								? t.water.goalReached
+								: t.water.remaining(formatWater(goalMl - waterMl))}
 					</p>
 				</div>
 			</div>
 			{goalMl !== null && (
 				<div
 					role="progressbar"
-					aria-label="Progreso del objetivo de agua"
+					aria-label={t.water.progressLabel}
 					aria-valuemin={0}
 					aria-valuemax={goalMl}
 					aria-valuenow={waterMl}

@@ -1,5 +1,6 @@
 import { subDays } from "date-fns";
 import { Droplets, Flame } from "lucide-react";
+import { useT } from "#/lib/i18n";
 import { useWaterGoalPreference } from "#/lib/preferences";
 import { useRecentMeals } from "#/lib/queries";
 import { getStreaks } from "#/lib/streaks";
@@ -9,6 +10,7 @@ const WINDOW_DAYS = 120;
 export function StreaksCard({ today }: { today: Date }) {
 	const { data: meals, isLoading } = useRecentMeals(today, WINDOW_DAYS);
 	const { waterGoal } = useWaterGoalPreference();
+	const t = useT();
 	if (isLoading || !meals) return null;
 
 	const streaks = getStreaks({
@@ -21,14 +23,14 @@ export function StreaksCard({ today }: { today: Date }) {
 
 	return (
 		<section
-			aria-label="Rachas"
+			aria-label={t.streaks.label}
 			className="grid grid-cols-2 gap-3 rounded-2xl border bg-card p-4 shadow-sm"
 		>
 			<Streak
 				icon={<Flame className="size-5" />}
 				tone="bg-orange-500/10 text-orange-600"
 				value={streaks.logging}
-				label="días registrando"
+				label={t.streaks.logging}
 				best={streaks.bestLogging}
 			/>
 			{streaks.water !== null ? (
@@ -36,12 +38,12 @@ export function StreaksCard({ today }: { today: Date }) {
 					icon={<Droplets className="size-5" />}
 					tone="bg-sky-500/10 text-sky-600"
 					value={streaks.water}
-					label="días con agua"
+					label={t.streaks.water}
 					best={streaks.bestWater ?? 0}
 				/>
 			) : (
 				<p className="self-center text-muted-foreground text-xs">
-					Activa un objetivo de agua en Ajustes para ver tu racha.
+					{t.streaks.enableWaterGoal}
 				</p>
 			)}
 		</section>
@@ -61,6 +63,7 @@ function Streak({
 	label: string;
 	best: number;
 }) {
+	const t = useT();
 	return (
 		<div className="flex items-center gap-3">
 			<div
@@ -75,7 +78,7 @@ function Streak({
 						{label}
 					</span>
 				</p>
-				<p className="text-muted-foreground text-xs">Mejor: {best}</p>
+				<p className="text-muted-foreground text-xs">{t.streaks.best(best)}</p>
 			</div>
 		</div>
 	);

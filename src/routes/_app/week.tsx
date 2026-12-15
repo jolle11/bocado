@@ -7,7 +7,6 @@ import {
 	startOfWeek,
 	subWeeks,
 } from "date-fns";
-import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
@@ -18,6 +17,7 @@ import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
 import { useHotkey } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
+import { useDateLocale, useT } from "#/lib/i18n";
 import { useWaterGoalPreference } from "#/lib/preferences";
 import { useDeleteMeal, useMealsInRange } from "#/lib/queries";
 import { useToday } from "#/lib/use-today";
@@ -42,6 +42,8 @@ function WeekPage() {
 		previousWeekEnd,
 	);
 	const deleteMeal = useDeleteMeal();
+	const t = useT();
+	const locale = useDateLocale();
 	useHotkey("ArrowLeft", () => setAnchor((date) => subWeeks(date, 1)));
 	useHotkey("ArrowRight", () => setAnchor((date) => addWeeks(date, 1)));
 	const extraStats = getExtraStats({
@@ -69,34 +71,34 @@ function WeekPage() {
 						variant="ghost"
 						size="icon"
 						onClick={() => setAnchor((date) => subWeeks(date, 1))}
-						aria-label="Semana anterior"
-						title="Semana anterior (←)"
+						aria-label={t.diary.previousWeek}
+						title={t.diary.previousWeekTitle}
 					>
 						<ChevronLeft className="size-5" />
 					</Button>
 					<div className="text-center">
 						<p className="font-medium text-sm">
-							{format(weekStart, "d MMM", { locale: es })} –{" "}
-							{format(weekEnd, "d MMM yyyy", { locale: es })}
+							{format(weekStart, t.dates.dayShort, { locale })} –{" "}
+							{format(weekEnd, t.dates.dateShort, { locale })}
 						</p>
 						<button
 							type="button"
 							onClick={() => setAnchor(today)}
 							className="text-primary text-xs"
 						>
-							Volver a esta semana
+							{t.diary.backToThisWeek}
 						</button>
 						<p className="mt-1 hidden items-center justify-center gap-1 text-muted-foreground text-xs lg:flex">
 							<Kbd>←</Kbd>
-							<Kbd>→</Kbd> para cambiar de semana
+							<Kbd>→</Kbd> {t.diary.changeWeekHint}
 						</p>
 					</div>
 					<Button
 						variant="ghost"
 						size="icon"
 						onClick={() => setAnchor((date) => addWeeks(date, 1))}
-						aria-label="Semana siguiente"
-						title="Semana siguiente (→)"
+						aria-label={t.diary.nextWeek}
+						title={t.diary.nextWeekTitle}
 					>
 						<ChevronRight className="size-5" />
 					</Button>
@@ -104,7 +106,7 @@ function WeekPage() {
 
 				<ExtraSummary
 					stats={extraStats}
-					period="semana"
+					period="week"
 					isLoading={isLoading || isPreviousLoading}
 				/>
 			</div>
@@ -115,7 +117,9 @@ function WeekPage() {
 				isLoading={isLoading}
 			/>
 
-			{isLoading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+			{isLoading && (
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+			)}
 			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-6">
 				{days.map((day) => {
 					const dayMeals = (meals ?? []).filter((meal) =>
@@ -132,7 +136,7 @@ function WeekPage() {
 										isSameDay(day, today) ? "text-primary" : ""
 									}`}
 								>
-									{format(day, "EEEE d", { locale: es })}
+									{format(day, t.dates.weekdayDay, { locale })}
 								</h2>
 								<span className="text-muted-foreground text-xs">
 									{dayMeals.length || "—"}
@@ -140,7 +144,7 @@ function WeekPage() {
 							</div>
 							{dayMeals.length === 0 ? (
 								<p className="py-1 text-muted-foreground text-xs">
-									Sin comidas
+									{t.common.noMeals}
 								</p>
 							) : (
 								dayMeals.map((meal) => (

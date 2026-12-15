@@ -1,3 +1,4 @@
+import { getMessages } from "./i18n";
 import { pb } from "./pocketbase";
 
 function urlBase64ToUint8Array(value: string) {
@@ -18,13 +19,13 @@ export function supportsPushNotifications() {
 
 export async function enablePushNotifications() {
 	if (!supportsPushNotifications())
-		throw new Error("Este dispositivo no admite notificaciones push");
+		throw new Error(getMessages().settings.pushUnsupported);
 	const publicKey = import.meta.env.VITE_VAPID_PUBLIC_KEY;
-	if (!publicKey) throw new Error("Falta configurar la clave pública VAPID");
+	if (!publicKey) throw new Error(getMessages().settings.pushMissingKey);
 
 	const permission = await Notification.requestPermission();
 	if (permission !== "granted")
-		throw new Error("No se ha concedido permiso para notificaciones");
+		throw new Error(getMessages().settings.pushDenied);
 
 	const registration = await navigator.serviceWorker.ready;
 	const subscribe = () =>
@@ -49,7 +50,7 @@ export async function enablePushNotifications() {
 async function saveSubscription(subscription: PushSubscription) {
 	const json = subscription.toJSON();
 	if (!json.endpoint || !json.keys?.p256dh || !json.keys.auth) {
-		throw new Error("La suscripción push está incompleta");
+		throw new Error(getMessages().settings.pushIncomplete);
 	}
 
 	const records = await pb.collection("push_subscriptions").getFullList({

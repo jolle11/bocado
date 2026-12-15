@@ -11,6 +11,8 @@ export default defineConfig({
 	reporter: "html",
 	use: {
 		baseURL,
+		// The app picks its language from the browser; the specs use Spanish texts.
+		locale: "es-ES",
 		trace: "on-first-retry",
 	},
 	projects: [

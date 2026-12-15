@@ -1,10 +1,12 @@
 import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
+import { useT } from "#/lib/i18n";
 import { dismissToast, useToasts } from "#/lib/toast";
 
 const ICONS = { error: CircleAlert, success: CircleCheck, info: Info };
 
 export function Toaster() {
 	const toasts = useToasts();
+	const t = useT();
 	return (
 		<div
 			aria-live="polite"
@@ -32,7 +34,7 @@ export function Toaster() {
 						<p className="flex-1">{item.message}</p>
 						<button
 							type="button"
-							aria-label="Cerrar aviso"
+							aria-label={t.nav.closeToast}
 							className="rounded p-0.5 text-muted-foreground hover:text-foreground"
 							onClick={() => dismissToast(item.id)}
 						>

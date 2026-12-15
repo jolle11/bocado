@@ -1,18 +1,11 @@
 import { eachDayOfInterval, format, isAfter, isSameDay } from "date-fns";
-import { es } from "date-fns/locale";
 import { Printer } from "lucide-react";
 import { formatWater } from "#/components/meal-form/fields";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import {
-	HUNGER_LABELS,
-	MEAL_TYPE_LABELS,
-	type Meal,
-	MOOD_LABELS,
-	normalizeEntryType,
-	normalizeTags,
-} from "#/lib/types";
+import { type Messages, useDateLocale, useT } from "#/lib/i18n";
+import { type Meal, normalizeEntryType, normalizeTags } from "#/lib/types";
 
 export interface ReportComment {
 	id: string;
@@ -45,10 +38,11 @@ export function ReportControls({
 	max?: Date | null;
 	onChange: (range: { from: Date; to: Date }) => void;
 }) {
+	const t = useT();
 	return (
 		<div className="flex flex-wrap items-end gap-3 print:hidden">
 			<div className="grid gap-1.5">
-				<Label htmlFor="report-from">Desde</Label>
+				<Label htmlFor="report-from">{t.common.from}</Label>
 				<Input
 					id="report-from"
 					type="date"
@@ -62,7 +56,7 @@ export function ReportControls({
 				/>
 			</div>
 			<div className="grid gap-1.5">
-				<Label htmlFor="report-to">Hasta</Label>
+				<Label htmlFor="report-to">{t.common.to}</Label>
 				<Input
 					id="report-to"
 					type="date"
@@ -77,23 +71,23 @@ export function ReportControls({
 			</div>
 			<Button type="button" onClick={() => window.print()}>
 				<Printer className="size-4" />
-				Imprimir / PDF
+				{t.report.print}
 			</Button>
 		</div>
 	);
 }
 
-function contextText(meal: Meal) {
+function contextText(meal: Meal, t: Messages) {
 	return [
 		meal.hunger_before
-			? `Hambre ${meal.hunger_before}/5 (${HUNGER_LABELS[meal.hunger_before].toLowerCase()})`
+			? `${t.context.hunger(meal.hunger_before)} (${t.hungerLevels[meal.hunger_before]})`
 			: "",
 		meal.fullness_after
-			? `Saciedad ${meal.fullness_after}/5 (${HUNGER_LABELS[meal.fullness_after].toLowerCase()})`
+			? `${t.context.fullness(meal.fullness_after)} (${t.hungerLevels[meal.fullness_after]})`
 			: "",
-		meal.mood ? MOOD_LABELS[meal.mood] : "",
-		meal.place ? `en ${meal.place}` : "",
-		meal.company ? `con ${meal.company}` : "",
+		meal.mood ? t.moods[meal.mood] : "",
+		meal.place ? t.context.at(meal.place) : "",
+		meal.company ? t.context.with(meal.company) : "",
 		...normalizeTags(meal.tags).map((tag) => `#${tag}`),
 	]
 		.filter(Boolean)
@@ -112,6 +106,8 @@ export function ReportDays({
 	from: Date;
 	to: Date;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	if (isAfter(from, to)) return null;
 	const days = eachDayOfInterval({ start: from, end: to });
 	const sorted = [...meals].sort(
@@ -137,20 +133,22 @@ export function ReportDays({
 				return (
 					<section key={dayKey} className="break-inside-avoid">
 						<h2 className="flex items-baseline justify-between border-b pb-1 font-semibold text-sm capitalize">
-							{format(day, "EEEE, d 'de' MMMM yyyy", { locale: es })}
+							{format(day, t.dates.dayLongYear, { locale })}
 							<span className="font-normal text-muted-foreground text-xs normal-case">
-								{water > 0 ? `Agua: ${formatWater(water)}` : "Sin agua"}
+								{water > 0
+									? t.report.water(formatWater(water))
+									: t.report.noWater}
 							</span>
 						</h2>
 						{entries.length === 0 ? (
 							<p className="py-2 text-muted-foreground text-xs">
-								Sin registros
+								{t.report.noEntries}
 							</p>
 						) : (
 							<ul className="divide-y">
 								{entries.map((meal) => {
 									const isMeal = normalizeEntryType(meal.entry_type) === "meal";
-									const context = contextText(meal);
+									const context = contextText(meal, t);
 									const mealComments = comments.filter(
 										(comment) => comment.meal === meal.id,
 									);
@@ -166,9 +164,8 @@ export function ReportDays({
 												<p>
 													<span className="font-medium">
 														{isMeal
-															? (MEAL_TYPE_LABELS[meal.meal_type] ??
-																meal.meal_type)
-															: "Extra"}
+															? (t.mealTypes[meal.meal_type] ?? meal.meal_type)
+															: t.entryTypes.extra}
 														:
 													</span>{" "}
 													<span className="whitespace-pre-wrap">
@@ -177,7 +174,7 @@ export function ReportDays({
 												</p>
 												{meal.unfinished && (
 													<p className="text-amber-700 text-xs dark:text-amber-400">
-														No terminada
+														{t.common.notFinished}
 														{meal.unfinished_note
 															? ` — ${meal.unfinished_note}`
 															: ""}
@@ -194,7 +191,7 @@ export function ReportDays({
 														className="mt-1 border-primary/40 border-l-2 pl-2 text-xs"
 													>
 														<span className="font-medium">
-															{comment.author_name || "Nutricionista"}:
+															{comment.author_name || t.common.nutritionist}:
 														</span>{" "}
 														{comment.body}
 													</p>
@@ -211,7 +208,7 @@ export function ReportDays({
 								className="mt-1 border-primary/40 border-l-2 pl-2 text-xs"
 							>
 								<span className="font-medium">
-									{comment.author_name || "Nutricionista"}:
+									{comment.author_name || t.common.nutritionist}:
 								</span>{" "}
 								{comment.body}
 							</p>

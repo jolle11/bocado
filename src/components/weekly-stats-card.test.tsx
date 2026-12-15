@@ -12,7 +12,7 @@ describe("WeeklyStatsCard", () => {
 		});
 		render(<WeeklyStatsCard stats={stats} waterGoalMl={null} />);
 		expect(screen.getByText("0 de 3 días registrados")).toBeTruthy();
-		expect(screen.getByText(/Sin registrar: desayuno \(2\)/)).toBeTruthy();
+		expect(screen.getByText(/Sin registrar: Desayuno \(2\)/)).toBeTruthy();
 		expect(screen.getAllByRole("listitem")).toHaveLength(7);
 	});
 });

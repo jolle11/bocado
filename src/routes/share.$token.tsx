@@ -18,7 +18,6 @@ import {
 	subMonths,
 	subWeeks,
 } from "date-fns";
-import { es } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { DisplayControls } from "#/components/display-controls";
@@ -28,6 +27,7 @@ import { ReportControls, ReportDays } from "#/components/report-view";
 import { ShareCommentForm } from "#/components/share-comment-form";
 import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
+import { useDateLocale, useT } from "#/lib/i18n";
 import { getSharedMeals, type PublicComment } from "#/lib/share-fn";
 import type { Meal, ShareComment } from "#/lib/types";
 import { getWeeklyStats } from "#/lib/weekly-stats";
@@ -61,6 +61,7 @@ function mealsOfDay(meals: Meal[], day: Date) {
 function SharePage() {
 	const data = Route.useLoaderData();
 	const { token } = Route.useParams();
+	const t = useT();
 
 	if (!data.found) {
 		return (
@@ -70,14 +71,16 @@ function SharePage() {
 				</div>
 				<div className="flex flex-1 flex-col items-center justify-center gap-2 px-2 text-center">
 					<h1 className="font-semibold text-2xl">
-						{"rateLimited" in data ? "Demasiadas visitas" : "Enlace no válido"}
+						{"rateLimited" in data
+							? t.share.tooManyVisits
+							: t.share.invalidLink}
 					</h1>
 					<p className="text-muted-foreground">
 						{"rateLimited" in data
-							? "Espera un minuto y vuelve a intentarlo."
+							? t.share.waitMinute
 							: "expired" in data && data.expired
-								? "Este enlace ha caducado."
-								: "Este enlace no existe o ha sido revocado."}
+								? t.share.expired
+								: t.share.notFound}
 					</p>
 				</div>
 			</main>
@@ -95,6 +98,8 @@ function SharedDiary({
 	token: string;
 }) {
 	const [comments, setComments] = useState(data.comments);
+	const t = useT();
+	const locale = useDateLocale();
 	const share: ShareContext = {
 		token,
 		comments,
@@ -139,10 +144,10 @@ function SharedDiary({
 
 	const visiblePeriod =
 		from || until
-			? `${from ? format(from, "d MMM yyyy", { locale: es }) : "inicio"} – ${
-					until ? format(until, "d MMM yyyy", { locale: es }) : "hoy"
+			? `${from ? format(from, t.dates.dateShort, { locale }) : t.common.start} – ${
+					until ? format(until, t.dates.dateShort, { locale }) : t.common.today
 				}`
-			: "Todo el diario";
+			: t.share.wholeDiary;
 
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-6 print:max-w-none">
@@ -152,17 +157,17 @@ function SharedDiary({
 			<header>
 				<p className="font-semibold text-primary text-sm">Bocado</p>
 				<h1 className="font-semibold text-2xl">
-					Diario de {data.ownerName || "paciente"}
+					{t.share.diaryOf(data.ownerName ?? "")}
 				</h1>
 				<p className="text-muted-foreground text-sm">{visiblePeriod}</p>
 			</header>
 
 			<div className="grid grid-cols-4 rounded-xl bg-muted p-1 print:hidden">
 				{[
-					{ value: "day", label: "Diario" },
-					{ value: "week", label: "Semanal" },
-					{ value: "month", label: "Mensual" },
-					{ value: "report", label: "Informe" },
+					{ value: "day", label: t.share.viewDay },
+					{ value: "week", label: t.share.viewWeek },
+					{ value: "month", label: t.share.viewMonth },
+					{ value: "report", label: t.share.viewReport },
 				].map((option) => (
 					<button
 						key={option.value}
@@ -261,6 +266,7 @@ function Navigator({
 	canPrevious: boolean;
 	canNext: boolean;
 }) {
+	const t = useT();
 	return (
 		<div className="flex items-center justify-between">
 			<Button
@@ -268,7 +274,7 @@ function Navigator({
 				size="icon"
 				onClick={onPrevious}
 				disabled={!canPrevious}
-				aria-label="Periodo anterior"
+				aria-label={t.share.previousPeriod}
 			>
 				<ChevronLeft className="size-5" />
 			</Button>
@@ -278,7 +284,7 @@ function Navigator({
 				size="icon"
 				onClick={onNext}
 				disabled={!canNext}
-				aria-label="Periodo siguiente"
+				aria-label={t.share.nextPeriod}
 			>
 				<ChevronRight className="size-5" />
 			</Button>
@@ -295,6 +301,7 @@ function MealList({
 	empty: string;
 	share: ShareContext;
 }) {
+	const t = useT();
 	if (meals.length === 0) {
 		return (
 			<p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
@@ -316,7 +323,7 @@ function MealList({
 							token={share.token}
 							meal={meal.id}
 							day={format(new Date(meal.eaten_at), "yyyy-MM-dd")}
-							label="Comentar esta comida"
+							label={t.share.commentMeal}
 							onAdded={share.addComment}
 						/>
 					</div>
@@ -328,6 +335,7 @@ function MealList({
 
 function DayComments({ share, day }: { share: ShareContext; day: Date }) {
 	const dayKey = format(day, "yyyy-MM-dd");
+	const t = useT();
 	return (
 		<div className="flex flex-col gap-2">
 			<CommentBubbles
@@ -338,7 +346,7 @@ function DayComments({ share, day }: { share: ShareContext; day: Date }) {
 			<ShareCommentForm
 				token={share.token}
 				day={dayKey}
-				label="Comentar el día"
+				label={t.share.commentDay}
 				onAdded={share.addComment}
 			/>
 		</div>
@@ -359,16 +367,18 @@ function DayView({
 	canPrevious: boolean;
 	canNext: boolean;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	return (
 		<>
 			<Navigator
-				title={format(day, "EEEE, d 'de' MMMM yyyy", { locale: es })}
+				title={format(day, t.dates.dayLongYear, { locale })}
 				{...navigation}
 			/>
 			<MealList
 				share={share}
 				meals={mealsOfDay(meals, day)}
-				empty="No hay comidas este día"
+				empty={t.common.noMealsThisDay}
 			/>
 			<DayComments share={share} day={day} />
 		</>
@@ -391,6 +401,8 @@ function WeekView({
 	canPrevious: boolean;
 	canNext: boolean;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	const start = startOfWeek(anchor, { weekStartsOn: 1 });
 	const end = endOfWeek(anchor, { weekStartsOn: 1 });
 	const days = eachDayOfInterval({ start, end }).filter(inVisiblePeriod);
@@ -406,7 +418,7 @@ function WeekView({
 	return (
 		<>
 			<Navigator
-				title={`${format(start, "d MMM", { locale: es })} – ${format(end, "d MMM yyyy", { locale: es })}`}
+				title={`${format(start, t.dates.dayShort, { locale })} – ${format(end, t.dates.dateShort, { locale })}`}
 				{...navigation}
 			/>
 			<WeeklyStatsCard stats={stats} waterGoalMl={null} />
@@ -416,7 +428,7 @@ function WeekView({
 					<section key={day.toISOString()} className="flex flex-col gap-3">
 						<div className="flex items-center justify-between border-border border-b pb-2">
 							<h2 className="font-medium text-sm capitalize">
-								{format(day, "EEEE d", { locale: es })}
+								{format(day, t.dates.weekdayDay, { locale })}
 							</h2>
 							<span className="text-muted-foreground text-xs">
 								{dayMeals.length || "—"}
@@ -425,7 +437,9 @@ function WeekView({
 						{dayMeals.length > 0 ? (
 							<MealList share={share} meals={dayMeals} empty="" />
 						) : (
-							<p className="py-1 text-muted-foreground text-xs">Sin comidas</p>
+							<p className="py-1 text-muted-foreground text-xs">
+								{t.common.noMeals}
+							</p>
 						)}
 						<DayComments share={share} day={day} />
 					</section>
@@ -434,8 +448,6 @@ function WeekView({
 		</>
 	);
 }
-
-const weekDays = ["L", "M", "X", "J", "V", "S", "D"];
 
 function MonthView({
 	meals,
@@ -455,6 +467,8 @@ function MonthView({
 	canPrevious: boolean;
 	canNext: boolean;
 }) {
+	const t = useT();
+	const locale = useDateLocale();
 	const month = startOfMonth(selectedDay);
 	const calendarStart = startOfWeek(month, { weekStartsOn: 1 });
 	const calendarEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
@@ -464,13 +478,14 @@ function MonthView({
 		<>
 			<div className="rounded-2xl border bg-card p-3 shadow-sm">
 				<Navigator
-					title={format(month, "MMMM yyyy", { locale: es })}
+					title={format(month, t.dates.monthYear, { locale })}
 					{...navigation}
 				/>
 				<div className="mt-2 grid grid-cols-7">
-					{weekDays.map((day) => (
+					{t.common.weekdayInitials.map((day, index) => (
 						<div
-							key={day}
+							// biome-ignore lint/suspicious/noArrayIndexKey: initials can repeat (e.g. M, M).
+							key={index}
 							className="pb-2 text-center font-medium text-muted-foreground text-xs"
 						>
 							{day}
@@ -495,7 +510,7 @@ function MonthView({
 												? "hover:bg-accent"
 												: "text-muted-foreground/40"
 								}`}
-								aria-label={format(day, "d 'de' MMMM", { locale: es })}
+								aria-label={format(day, t.dates.dayMonth, { locale })}
 							>
 								{format(day, "d")}
 								{count > 0 && (
@@ -512,12 +527,12 @@ function MonthView({
 			</div>
 			<section className="flex flex-col gap-3">
 				<h2 className="font-medium capitalize">
-					{format(selectedDay, "EEEE, d 'de' MMMM", { locale: es })}
+					{format(selectedDay, t.dates.dayLong, { locale })}
 				</h2>
 				<MealList
 					share={share}
 					meals={mealsOfDay(meals, selectedDay)}
-					empty="No hay comidas este día"
+					empty={t.common.noMealsThisDay}
 				/>
 				<DayComments share={share} day={selectedDay} />
 			</section>

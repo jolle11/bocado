@@ -1,3 +1,4 @@
+import { getMessages } from "./i18n";
 import { pb } from "./pocketbase";
 import type { Meal } from "./types";
 import { deleteUploadthingFiles } from "./uploadthing-files";
@@ -13,7 +14,7 @@ const EXPORT_COLLECTIONS = [
 /** Descarga todos los datos del usuario como JSON (derecho de portabilidad). */
 export async function exportAccountData() {
 	const user = pb.authStore.record;
-	if (!user) throw new Error("No hay sesión");
+	if (!user) throw new Error(getMessages().settings.noSession);
 	const entries = await Promise.all(
 		EXPORT_COLLECTIONS.map(async (name) => {
 			const records = await pb
@@ -52,7 +53,7 @@ export async function exportAccountData() {
  */
 export async function deleteAccount(password: string) {
 	const user = pb.authStore.record;
-	if (!user) throw new Error("No hay sesión");
+	if (!user) throw new Error(getMessages().settings.noSession);
 	await pb.collection("users").authWithPassword(user.email, password);
 
 	const meals = await pb

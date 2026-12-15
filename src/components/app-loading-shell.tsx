@@ -1,7 +1,10 @@
+import { useT } from "#/lib/i18n";
+
 export function AppLoadingShell() {
+	const t = useT();
 	return (
 		<output
-			aria-label="Cargando aplicación"
+			aria-label={t.nav.loadingApp}
 			aria-busy="true"
 			className="mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden lg:max-w-none lg:flex-row"
 		>
@@ -43,7 +46,7 @@ export function AppLoadingShell() {
 					))}
 				</div>
 			</div>
-			<span className="sr-only">Cargando…</span>
+			<span className="sr-only">{t.common.loading}</span>
 		</output>
 	);
 }

@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import {
 	CircleAlert,
 	Droplets,
@@ -11,16 +10,12 @@ import {
 } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { CommentBubbles, MealContextDetails } from "#/components/meal-context";
+import { formatWater } from "#/components/meal-form/fields";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { useComposer } from "#/lib/composer";
-import {
-	ENTRY_TYPE_LABELS,
-	MEAL_TYPE_LABELS,
-	type Meal,
-	normalizeEntryType,
-	type ShareComment,
-} from "#/lib/types";
+import { useDateLocale, useT } from "#/lib/i18n";
+import { type Meal, normalizeEntryType, type ShareComment } from "#/lib/types";
 
 export function MealPreviewDialog({
 	meal,
@@ -37,6 +32,8 @@ export function MealPreviewDialog({
 	onOpenChange: (open: boolean) => void;
 }) {
 	const composer = useComposer();
+	const t = useT();
+	const locale = useDateLocale();
 	const entryType = normalizeEntryType(meal.entry_type);
 	const photos = meal.photos?.length
 		? meal.photos
@@ -55,11 +52,11 @@ export function MealPreviewDialog({
 					<div className="flex items-center justify-between border-b px-4 py-3">
 						<div>
 							<Dialog.Title className="font-semibold">
-								Vista previa
+								{t.meal.preview}
 							</Dialog.Title>
 							<p className="text-muted-foreground text-xs capitalize">
-								{format(new Date(meal.eaten_at), "EEEE, d 'de' MMMM · HH:mm", {
-									locale: es,
+								{format(new Date(meal.eaten_at), t.dates.previewDate, {
+									locale,
 								})}
 							</p>
 						</div>
@@ -67,7 +64,7 @@ export function MealPreviewDialog({
 							<Button
 								variant="ghost"
 								size="icon"
-								aria-label="Cerrar vista previa"
+								aria-label={t.meal.closePreview}
 							>
 								<X className="size-5" />
 							</Button>
@@ -81,7 +78,10 @@ export function MealPreviewDialog({
 									<img
 										key={photo.key || photo.url}
 										src={photo.url}
-										alt={`${meal.description || ENTRY_TYPE_LABELS[entryType]}, foto ${index + 1}`}
+										alt={t.meal.photoAlt(
+											meal.description || t.entryTypes[entryType],
+											index + 1,
+										)}
 										className="max-h-[60dvh] w-full object-contain"
 										loading="lazy"
 										decoding="async"
@@ -94,7 +94,7 @@ export function MealPreviewDialog({
 							<div className="flex flex-wrap items-center gap-2">
 								{entryType === "meal" ? (
 									<Badge variant="secondary">
-										{MEAL_TYPE_LABELS[meal.meal_type] ?? meal.meal_type}
+										{t.mealTypes[meal.meal_type] ?? meal.meal_type}
 									</Badge>
 								) : (
 									<Badge variant="secondary">
@@ -103,7 +103,7 @@ export function MealPreviewDialog({
 										) : (
 											<Sparkles className="size-3.5" />
 										)}
-										{ENTRY_TYPE_LABELS[entryType]}
+										{t.entryTypes[entryType]}
 									</Badge>
 								)}
 								{meal.unfinished && (
@@ -112,21 +112,21 @@ export function MealPreviewDialog({
 										className="border-amber-300 text-amber-700 dark:text-amber-400"
 									>
 										<CircleAlert className="size-3.5" />
-										No terminada
+										{t.common.notFinished}
 									</Badge>
 								)}
 							</div>
 
 							<p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
 								{entryType === "water"
-									? formatWater(meal.water_ml ?? 0)
+									? t.water.ofWater(formatWater(meal.water_ml ?? 0))
 									: meal.description}
 							</p>
 
 							{meal.unfinished_note && (
 								<div className="rounded-xl bg-amber-500/10 p-3">
 									<p className="mb-1 font-medium text-amber-800 text-xs dark:text-amber-300">
-										Nota
+										{t.common.note}
 									</p>
 									<p className="whitespace-pre-wrap break-words text-sm">
 										{meal.unfinished_note}
@@ -141,7 +141,7 @@ export function MealPreviewDialog({
 
 					<div className="flex justify-end gap-2 border-t p-4">
 						<Dialog.Close asChild>
-							<Button variant="outline">Cerrar</Button>
+							<Button variant="outline">{t.common.close}</Button>
 						</Dialog.Close>
 						{!readOnly && (
 							<Button
@@ -152,7 +152,7 @@ export function MealPreviewDialog({
 								}}
 							>
 								<Repeat2 className="size-4" />
-								Repetir
+								{t.common.repeat}
 							</Button>
 						)}
 						{!readOnly && (
@@ -167,7 +167,7 @@ export function MealPreviewDialog({
 									}}
 								>
 									<Pencil className="size-4" />
-									Editar
+									{t.common.edit}
 								</Link>
 							</Button>
 						)}
@@ -176,12 +176,4 @@ export function MealPreviewDialog({
 			</Dialog.Portal>
 		</Dialog.Root>
 	);
-}
-
-function formatWater(ml: number) {
-	if (ml >= 1000) {
-		const liters = ml / 1000;
-		return `${Number.isInteger(liters) ? liters : liters.toFixed(2)} l de agua`;
-	}
-	return `${ml} ml de agua`;
 }

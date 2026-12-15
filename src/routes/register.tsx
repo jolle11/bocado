@@ -5,6 +5,7 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { register } from "#/lib/auth";
+import { useT } from "#/lib/i18n";
 
 export const Route = createFileRoute("/register")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
@@ -15,13 +16,14 @@ function RegisterPage() {
 	const navigate = useNavigate();
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
+	const t = useT();
 
 	async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
 		e.preventDefault();
 		const data = new FormData(e.currentTarget);
 		const password = String(data.get("password"));
 		if (password.length < 8) {
-			setError("La contraseña debe tener al menos 8 caracteres");
+			setError(t.auth.passwordTooShort);
 			return;
 		}
 		setLoading(true);
@@ -34,7 +36,7 @@ function RegisterPage() {
 			);
 			navigate({ to: "/app" });
 		} catch {
-			setError("No se pudo crear la cuenta. ¿Quizá el email ya está en uso?");
+			setError(t.auth.registerError);
 		} finally {
 			setLoading(false);
 		}
@@ -47,18 +49,18 @@ function RegisterPage() {
 			</div>
 			<div className="text-center">
 				<p className="font-semibold text-5xl text-primary">Bocado</p>
-				<p className="mt-2 text-muted-foreground">Crea tu cuenta</p>
+				<p className="mt-2 text-muted-foreground">{t.auth.createYourAccount}</p>
 			</div>
 			<form
 				onSubmit={onSubmit}
 				className="mx-auto flex w-full max-w-sm flex-col gap-4"
 			>
 				<div className="grid gap-2">
-					<Label htmlFor="name">Nombre</Label>
+					<Label htmlFor="name">{t.auth.name}</Label>
 					<Input id="name" name="name" required autoComplete="name" />
 				</div>
 				<div className="grid gap-2">
-					<Label htmlFor="email">Email</Label>
+					<Label htmlFor="email">{t.common.email}</Label>
 					<Input
 						id="email"
 						name="email"
@@ -68,7 +70,7 @@ function RegisterPage() {
 					/>
 				</div>
 				<div className="grid gap-2">
-					<Label htmlFor="password">Contraseña</Label>
+					<Label htmlFor="password">{t.common.password}</Label>
 					<Input
 						id="password"
 						name="password"
@@ -79,12 +81,12 @@ function RegisterPage() {
 				</div>
 				{error && <p className="text-destructive text-sm">{error}</p>}
 				<Button type="submit" size="lg" disabled={loading}>
-					{loading ? "Creando cuenta…" : "Crear cuenta"}
+					{loading ? t.auth.creatingAccount : t.auth.createAccount}
 				</Button>
 				<p className="text-center text-muted-foreground text-sm">
-					¿Ya tienes cuenta?{" "}
+					{t.auth.haveAccount}{" "}
 					<Link to="/login" className="text-primary underline">
-						Entra
+						{t.auth.signIn}
 					</Link>
 				</p>
 			</form>

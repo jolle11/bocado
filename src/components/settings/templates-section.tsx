@@ -11,12 +11,13 @@ import {
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { useT } from "#/lib/i18n";
 import {
 	useDeleteMealTemplate,
 	useMealTemplates,
 	useRenameMealTemplate,
 } from "#/lib/queries";
-import { MEAL_TYPE_LABELS, normalizeEntryType } from "#/lib/types";
+import { normalizeEntryType } from "#/lib/types";
 
 export function TemplatesSection({ className = "" }: { className?: string }) {
 	const { data: templates, isLoading } = useMealTemplates();
@@ -24,6 +25,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 	const renameTemplate = useRenameMealTemplate();
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [draftName, setDraftName] = useState("");
+	const t = useT();
 
 	const cancelEdit = () => {
 		setEditingId(null);
@@ -47,17 +49,18 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 			<div className="flex items-center gap-2">
 				<Star className="size-4 text-muted-foreground" />
 				<div>
-					<h2 className="font-medium">Favoritos</h2>
+					<h2 className="font-medium">{t.settings.favoritesTitle}</h2>
 					<p className="text-muted-foreground text-sm">
-						Guarda comidas habituales desde el formulario y repítelas con un
-						toque.
+						{t.settings.favoritesHint}
 					</p>
 				</div>
 			</div>
-			{isLoading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+			{isLoading && (
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+			)}
 			{!isLoading && (templates?.length ?? 0) === 0 && (
 				<p className="rounded-xl border border-dashed p-3 text-muted-foreground text-sm">
-					Aún no tienes favoritos.
+					{t.settings.noFavorites}
 				</p>
 			)}
 			<ul className="flex flex-col gap-2">
@@ -88,7 +91,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 											autoFocus
 											value={draftName}
 											maxLength={80}
-											aria-label="Nombre del favorito"
+											aria-label={t.settings.favoriteName}
 											className="h-8 text-sm"
 											onChange={(e) => setDraftName(e.target.value)}
 											onKeyDown={(e) => {
@@ -99,7 +102,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 											type="submit"
 											variant="ghost"
 											size="icon"
-											aria-label="Guardar nombre"
+											aria-label={t.settings.saveName}
 											disabled={renameTemplate.isPending || !draftName.trim()}
 										>
 											<Check className="size-4" />
@@ -108,7 +111,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 											type="button"
 											variant="ghost"
 											size="icon"
-											aria-label="Cancelar"
+											aria-label={t.common.cancel}
 											onClick={cancelEdit}
 										>
 											<X className="size-4" />
@@ -124,7 +127,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 										? `${template.water_ml} ml`
 										: [
 												template.meal_type
-													? MEAL_TYPE_LABELS[template.meal_type]
+													? t.mealTypes[template.meal_type]
 													: "",
 												template.description,
 											]
@@ -136,7 +139,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 								<Button
 									variant="ghost"
 									size="icon"
-									aria-label={`Renombrar favorito ${template.name}`}
+									aria-label={t.settings.renameFavorite(template.name)}
 									onClick={() => {
 										setEditingId(template.id);
 										setDraftName(template.name);
@@ -148,7 +151,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 							<Button
 								variant="ghost"
 								size="icon"
-								aria-label={`Eliminar favorito ${template.name}`}
+								aria-label={t.settings.deleteFavorite(template.name)}
 								disabled={deleteTemplate.isPending}
 								onClick={() => deleteTemplate.mutate(template.id)}
 							>

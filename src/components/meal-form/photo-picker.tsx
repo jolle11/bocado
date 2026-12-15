@@ -1,6 +1,7 @@
 import { Camera, ImagePlus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Label } from "#/components/ui/label";
+import { useT } from "#/lib/i18n";
 import { optimizeImage } from "#/lib/optimize-image";
 import type { MealPhoto } from "#/lib/types";
 
@@ -74,6 +75,7 @@ export function PhotoPicker({
 	onError: (message: string | null) => void;
 }) {
 	const fileInput = useRef<HTMLInputElement>(null);
+	const t = useT();
 	const { count, existingPhotos, previews, isOptimizing } = drafts;
 
 	async function handleChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -83,14 +85,14 @@ export function PhotoPicker({
 		try {
 			await drafts.addFiles(picked);
 		} catch {
-			onError("No se pudieron preparar las fotos. Inténtalo de nuevo.");
+			onError(t.form.photosError);
 		}
 	}
 
 	return (
 		<div className="grid gap-2">
 			<div className="flex items-center justify-between">
-				<Label>Fotos</Label>
+				<Label>{t.form.photos}</Label>
 				<span className="text-muted-foreground text-xs">
 					{count}/{MAX_PHOTOS}
 				</span>
@@ -127,10 +129,10 @@ export function PhotoPicker({
 					)}
 					<span className="text-sm">
 						{isOptimizing
-							? "Optimizando fotos…"
+							? t.form.optimizingPhotos
 							: count === 0
-								? "Hacer fotos o elegir de la galería"
-								: "Añadir más fotos"}
+								? t.form.takePhotos
+								: t.form.addMorePhotos}
 					</span>
 				</button>
 			)}
@@ -143,7 +145,7 @@ export function PhotoPicker({
 				onChange={handleChange}
 			/>
 			<p className="text-muted-foreground text-xs">
-				Puedes añadir hasta {MAX_PHOTOS} fotos por comida.
+				{t.form.photosLimit(MAX_PHOTOS)}
 			</p>
 		</div>
 	);
@@ -156,11 +158,12 @@ function PhotoPreview({
 	src: string;
 	onRemove: () => void;
 }) {
+	const t = useT();
 	return (
 		<div className="relative overflow-hidden rounded-xl">
 			<img
 				src={src}
-				alt="Vista previa"
+				alt={t.form.previewAlt}
 				className="aspect-video w-full object-cover"
 				width={640}
 				height={360}
@@ -170,7 +173,7 @@ function PhotoPreview({
 				type="button"
 				className="absolute top-2 right-2 rounded-full bg-black/65 p-1.5 text-white"
 				onClick={onRemove}
-				aria-label="Quitar foto"
+				aria-label={t.form.removePhoto}
 			>
 				<X className="size-4" />
 			</button>

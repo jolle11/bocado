@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { MealForm } from "#/components/meal-form/meal-form";
+import { useT } from "#/lib/i18n";
 import { useCreateMeal, useMeal, useUpdateMeal } from "#/lib/queries";
 import { toast } from "#/lib/toast";
 import {
@@ -42,9 +43,10 @@ export function NewMealEditor({
 	onDone: () => void;
 }) {
 	const createMeal = useCreateMeal();
+	const t = useT();
 	const { data: source, isLoading } = useMeal(repeatOf ?? "");
 	if (repeatOf && isLoading) {
-		return <p className="text-muted-foreground">Cargando…</p>;
+		return <p className="text-muted-foreground">{t.common.loading}</p>;
 	}
 	const prefill: Partial<MealFormValues> = source
 		? repeatValues(source, mealType)
@@ -66,14 +68,11 @@ export function NewMealEditor({
 				...EMPTY_MEAL_CONTEXT,
 				...prefill,
 			}}
-			submitLabel="Guardar comida"
 			showTemplates
 			onSubmit={async (values) => {
 				const result = await createMeal.mutateAsync(values);
 				if ("queued" in result) {
-					toast(
-						"Sin conexión: se guardó en el dispositivo y se enviará al volver la conexión.",
-					);
+					toast(t.meal.offlineSaved);
 				}
 				onDone();
 			}}
@@ -90,12 +89,13 @@ export function EditMealEditor({
 }) {
 	const { data: meal, isLoading, isError } = useMeal(mealId);
 	const updateMeal = useUpdateMeal();
+	const t = useT();
 
-	if (isLoading) return <p className="text-muted-foreground">Cargando…</p>;
+	if (isLoading) {
+		return <p className="text-muted-foreground">{t.common.loading}</p>;
+	}
 	if (isError || !meal) {
-		return (
-			<p className="text-destructive">No se ha podido cargar la entrada.</p>
-		);
+		return <p className="text-destructive">{t.meal.loadError}</p>;
 	}
 
 	const photos = meal.photos?.length
@@ -124,7 +124,7 @@ export function EditMealEditor({
 				company: meal.company ?? "",
 				tags: normalizeTags(meal.tags),
 			}}
-			submitLabel="Guardar cambios"
+			isEdit
 			onSubmit={async (values) => {
 				await updateMeal.mutateAsync({ id: meal.id, data: values });
 				onDone();

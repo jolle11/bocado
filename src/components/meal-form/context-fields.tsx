@@ -2,15 +2,9 @@ import { ChevronDown, Hash, X } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { useT } from "#/lib/i18n";
 import { useRecentMeals } from "#/lib/queries";
-import {
-	HUNGER_LABELS,
-	MAX_TAGS,
-	MOOD_LABELS,
-	MOODS,
-	type Mood,
-	normalizeTags,
-} from "#/lib/types";
+import { MAX_TAGS, MOODS, type Mood, normalizeTags } from "#/lib/types";
 import { useToday } from "#/lib/use-today";
 
 export function ContextSection({
@@ -22,6 +16,7 @@ export function ContextSection({
 }) {
 	const [open, setOpen] = useState(defaultOpen);
 	const id = useId();
+	const t = useT();
 	return (
 		<div className="rounded-xl border bg-card">
 			<button
@@ -32,9 +27,9 @@ export function ContextSection({
 				className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
 			>
 				<span>
-					<span className="font-medium text-sm">Más detalles</span>
+					<span className="font-medium text-sm">{t.form.moreDetails}</span>
 					<span className="block text-muted-foreground text-xs">
-						Hambre, saciedad, ánimo, lugar y etiquetas (opcional)
+						{t.form.moreDetailsHint}
 					</span>
 				</span>
 				<ChevronDown
@@ -59,13 +54,14 @@ export function ScalePicker({
 	value: number;
 	onChange: (value: number) => void;
 }) {
+	const t = useT();
 	return (
 		<fieldset className="grid gap-2">
 			<legend className="mb-2 font-medium text-sm">
 				{label}
 				{value > 0 && (
 					<span className="ml-2 font-normal text-muted-foreground">
-						{HUNGER_LABELS[value]}
+						{t.hungerLevels[value]}
 					</span>
 				)}
 			</legend>
@@ -75,8 +71,8 @@ export function ScalePicker({
 						key={level}
 						type="button"
 						aria-pressed={value === level}
-						aria-label={`${label}: ${HUNGER_LABELS[level]}`}
-						title={HUNGER_LABELS[level]}
+						aria-label={`${label}: ${t.hungerLevels[level]}`}
+						title={t.hungerLevels[level]}
 						onClick={() => onChange(value === level ? 0 : level)}
 						className={`rounded-lg border py-2 font-medium text-sm ${
 							value === level
@@ -89,8 +85,8 @@ export function ScalePicker({
 				))}
 			</div>
 			<div className="flex justify-between text-[11px] text-muted-foreground">
-				<span>Nada</span>
-				<span>Mucha</span>
+				<span>{t.form.scaleMin}</span>
+				<span>{t.form.scaleMax}</span>
 			</div>
 		</fieldset>
 	);
@@ -103,9 +99,12 @@ export function MoodPicker({
 	value: Mood | "";
 	onChange: (mood: Mood | "") => void;
 }) {
+	const t = useT();
 	return (
 		<fieldset>
-			<legend className="mb-2 font-medium text-sm">¿Cómo te sentías?</legend>
+			<legend className="mb-2 font-medium text-sm">
+				{t.form.howDidYouFeel}
+			</legend>
 			<div className="flex flex-wrap gap-2">
 				{MOODS.map((mood) => (
 					<button
@@ -119,7 +118,7 @@ export function MoodPicker({
 								: "text-muted-foreground hover:bg-accent"
 						}`}
 					>
-						{MOOD_LABELS[mood]}
+						{t.moods[mood]}
 					</button>
 				))}
 			</div>
@@ -179,6 +178,7 @@ export function TagsInput({
 	onChange: (tags: string[]) => void;
 }) {
 	const [draft, setDraft] = useState("");
+	const t = useT();
 	const suggestions = useTagSuggestions()
 		.filter((tag) => !value.includes(tag))
 		.filter((tag) => !draft || tag.includes(draft.trim().toLowerCase()))
@@ -193,7 +193,7 @@ export function TagsInput({
 
 	return (
 		<div className="grid gap-2">
-			<Label htmlFor="tags-input">Etiquetas</Label>
+			<Label htmlFor="tags-input">{t.form.tags}</Label>
 			{value.length > 0 && (
 				<ul className="flex flex-wrap gap-1.5">
 					{value.map((tag) => (
@@ -202,7 +202,7 @@ export function TagsInput({
 								type="button"
 								onClick={() => onChange(value.filter((t) => t !== tag))}
 								className="flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-primary text-xs hover:bg-primary/20"
-								aria-label={`Quitar etiqueta ${tag}`}
+								aria-label={t.form.removeTag(tag)}
 							>
 								<Hash className="size-3" />
 								{tag}
@@ -218,7 +218,7 @@ export function TagsInput({
 				disabled={full}
 				maxLength={60}
 				placeholder={
-					full ? "Máximo 10 etiquetas" : "fuera de casa, post-entreno…"
+					full ? t.validation.maxTags(MAX_TAGS) : t.form.tagsPlaceholder
 				}
 				onChange={(event) => {
 					const text = event.target.value;

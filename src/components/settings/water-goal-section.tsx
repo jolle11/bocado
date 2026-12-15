@@ -2,6 +2,7 @@ import { Droplets } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { useLanguage, useT } from "#/lib/i18n";
 import {
 	useWaterGoalPreference,
 	WATER_GOAL_MAX_ML,
@@ -12,6 +13,8 @@ const PRESETS = [1500, 2000, 2500, 3000];
 
 export function WaterGoalSection({ className = "" }: { className?: string }) {
 	const { waterGoal, setWaterGoal } = useWaterGoalPreference();
+	const t = useT();
+	const language = useLanguage();
 
 	return (
 		<section
@@ -21,9 +24,9 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 			<div className="flex items-center gap-2">
 				<Droplets className="size-4 text-muted-foreground" />
 				<div>
-					<h2 className="font-medium">Objetivo diario de agua</h2>
+					<h2 className="font-medium">{t.settings.waterTitle}</h2>
 					<p className="text-muted-foreground text-sm">
-						Muestra tu progreso de hidratación en la pantalla de hoy.
+						{t.settings.waterHint}
 					</p>
 				</div>
 			</div>
@@ -36,7 +39,7 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 				}
 			>
 				<Droplets className="size-4" />
-				{waterGoal.enabled ? "Desactivar objetivo" : "Activar objetivo"}
+				{waterGoal.enabled ? t.settings.waterDisable : t.settings.waterEnable}
 			</Button>
 			{waterGoal.enabled && (
 				<div className="flex flex-col gap-2 rounded-xl border p-3">
@@ -52,13 +55,13 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 										: "text-muted-foreground"
 								}`}
 							>
-								{(ml / 1000).toLocaleString("es-ES")} L
+								{(ml / 1000).toLocaleString(language)} L
 							</button>
 						))}
 					</div>
 					<div className="flex items-center gap-2">
 						<Label htmlFor="water-goal-ml" className="shrink-0">
-							Otro (ml)
+							{t.settings.waterOther}
 						</Label>
 						<Input
 							id="water-goal-ml"

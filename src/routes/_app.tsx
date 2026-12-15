@@ -25,6 +25,7 @@ import { Kbd, ShortcutsDialog } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useAuth } from "#/lib/auth";
 import { useComposer, useHotkey, validateComposerSearch } from "#/lib/composer";
+import { useT } from "#/lib/i18n";
 import { pb } from "#/lib/pocketbase";
 import { usePreferencesSync } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
@@ -51,6 +52,7 @@ function AppLayout() {
 	const [showScrollToTop, setShowScrollToTop] = useState(false);
 	const search = Route.useSearch();
 	const composer = useComposer();
+	const t = useT();
 	usePreferencesSync();
 	useOfflineSync(user?.id);
 	useHotkey("n", () => composer.openNew(), isLoggedIn);
@@ -101,7 +103,7 @@ function AppLayout() {
 					size="icon"
 					className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 rounded-full shadow-lg sm:hidden"
 					onClick={scrollToTop}
-					aria-label="Volver arriba"
+					aria-label={t.nav.backToTop}
 				>
 					<ArrowUp className="size-5" />
 				</Button>
@@ -111,13 +113,13 @@ function AppLayout() {
 					<NavItem
 						to="/app"
 						icon={<UtensilsCrossed className="size-5" />}
-						label="Hoy"
+						label={t.nav.today}
 					/>
 					<Link
 						to="/new"
 						search={{ mealType: undefined }}
 						className="justify-self-center"
-						aria-label="Añadir comida"
+						aria-label={t.common.addMeal}
 					>
 						<span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
 							<Plus className="size-7" />
@@ -126,7 +128,7 @@ function AppLayout() {
 					<NavItem
 						to="/history"
 						icon={<CalendarDays className="size-5" />}
-						label="Diario"
+						label={t.nav.diary}
 						onClick={(event) => {
 							if (isHistoryPage) {
 								event.preventDefault();
@@ -137,7 +139,7 @@ function AppLayout() {
 					<NavItem
 						to="/settings"
 						icon={<Settings className="size-5" />}
-						label="Ajustes"
+						label={t.nav.settings}
 					/>
 				</div>
 			</nav>
@@ -174,6 +176,7 @@ const SIDEBAR_COLLAPSED_KEY = "bocado:sidebar-collapsed";
 function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 	const [collapsed, setCollapsed] = useState(false);
 	const [shortcutsOpen, setShortcutsOpen] = useState(false);
+	const t = useT();
 
 	useEffect(() => {
 		setCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1");
@@ -209,8 +212,8 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 					type="button"
 					onClick={toggleCollapsed}
 					className="flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
-					aria-label={collapsed ? "Expandir menú" : "Colapsar menú"}
-					title={`${collapsed ? "Expandir" : "Colapsar"} menú ([)`}
+					aria-label={collapsed ? t.nav.expandMenu : t.nav.collapseMenu}
+					title={collapsed ? t.nav.expandMenuTitle : t.nav.collapseMenuTitle}
 				>
 					{collapsed ? (
 						<PanelLeftOpen className="size-4" />
@@ -224,13 +227,13 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 				size={collapsed ? "icon" : "lg"}
 				className={collapsed ? "size-10" : "w-full justify-start"}
 				onClick={onAdd}
-				title="Añadir comida (N)"
-				aria-label="Añadir comida"
+				title={t.nav.addMealTitle}
+				aria-label={t.common.addMeal}
 			>
 				<Plus className="size-5" />
 				{!collapsed && (
 					<>
-						Añadir comida
+						{t.common.addMeal}
 						<Kbd className="ml-auto border-primary-foreground/30 text-primary-foreground/80">
 							N
 						</Kbd>
@@ -239,32 +242,32 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 			</Button>
 			<nav
 				className="flex w-full flex-col gap-1"
-				aria-label="Navegación principal"
+				aria-label={t.nav.mainNavigation}
 			>
 				<SidebarItem
 					to="/app"
 					icon={<UtensilsCrossed className="size-4" />}
-					label="Hoy"
+					label={t.nav.today}
 					collapsed={collapsed}
 				/>
 				<SidebarItem
 					to="/history"
 					icon={<CalendarDays className="size-4" />}
-					label="Diario"
+					label={t.nav.diary}
 					matches={["/history", "/week", "/calendar"]}
 					collapsed={collapsed}
 				/>
 				<SidebarItem
 					to="/comments"
 					icon={<MessageCircle className="size-4" />}
-					label="Comentarios"
+					label={t.nav.comments}
 					badge={<UnreadBadge />}
 					collapsed={collapsed}
 				/>
 				<SidebarItem
 					to="/settings"
 					icon={<Settings className="size-4" />}
-					label="Ajustes"
+					label={t.nav.settings}
 					collapsed={collapsed}
 				/>
 			</nav>
@@ -276,8 +279,8 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 					type="button"
 					onClick={() => setShortcutsOpen(true)}
 					className="flex items-center gap-2 rounded-md px-2 py-1.5 text-muted-foreground text-xs hover:bg-accent hover:text-foreground"
-					aria-label="Atajos de teclado"
-					title="Atajos de teclado (?)"
+					aria-label={t.nav.shortcuts}
+					title={t.nav.shortcutsTitle}
 				>
 					<Keyboard className="size-4" />
 					{!collapsed && <Kbd>?</Kbd>}
@@ -340,11 +343,12 @@ export function useUnreadComments() {
 
 function UnreadBadge() {
 	const unread = useUnreadComments();
+	const t = useT();
 	if (!unread) return null;
 	return (
 		<span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-semibold text-[10px] text-primary-foreground">
 			{unread}
-			<span className="sr-only"> sin leer</span>
+			<span className="sr-only"> {t.nav.unread}</span>
 		</span>
 	);
 }

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
+import { useT } from "#/lib/i18n";
 
 export function Kbd({
 	children,
@@ -17,14 +18,6 @@ export function Kbd({
 	);
 }
 
-const SHORTCUTS = [
-	{ keys: ["N"], label: "Añadir comida" },
-	{ keys: ["←", "→"], label: "Semana o mes anterior / siguiente" },
-	{ keys: ["["], label: "Colapsar o expandir el menú" },
-	{ keys: ["Esc"], label: "Cerrar panel o diálogo" },
-	{ keys: ["?"], label: "Ver esta ayuda" },
-];
-
 export function ShortcutsDialog({
 	open,
 	onOpenChange,
@@ -32,6 +25,15 @@ export function ShortcutsDialog({
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
+	const t = useT();
+	const shortcuts = [
+		{ keys: ["N"], label: t.shortcuts.addMeal },
+		{ keys: ["←", "→"], label: t.shortcuts.previousNext },
+		{ keys: ["["], label: t.shortcuts.toggleMenu },
+		{ keys: ["Esc"], label: t.shortcuts.closePanel },
+		{ keys: ["?"], label: t.shortcuts.help },
+	];
+
 	return (
 		<Dialog.Root open={open} onOpenChange={onOpenChange}>
 			<Dialog.Portal>
@@ -42,17 +44,17 @@ export function ShortcutsDialog({
 				>
 					<div className="mb-4 flex items-center justify-between">
 						<Dialog.Title className="font-semibold">
-							Atajos de teclado
+							{t.shortcuts.title}
 						</Dialog.Title>
 						<Dialog.Close
 							className="rounded-md p-1.5 text-muted-foreground hover:bg-accent hover:text-foreground"
-							aria-label="Cerrar"
+							aria-label={t.common.close}
 						>
 							<X className="size-4" />
 						</Dialog.Close>
 					</div>
 					<ul className="flex flex-col gap-2.5">
-						{SHORTCUTS.map((shortcut) => (
+						{shortcuts.map((shortcut) => (
 							<li
 								key={shortcut.label}
 								className="flex items-center justify-between gap-4 text-sm"

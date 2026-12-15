@@ -5,10 +5,12 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { deleteAccount, exportAccountData } from "#/lib/account";
+import { useT } from "#/lib/i18n";
 import { toast } from "#/lib/toast";
 
 export function DataSection({ className = "" }: { className?: string }) {
 	const [exporting, setExporting] = useState(false);
+	const t = useT();
 	return (
 		<section
 			id="datos"
@@ -17,21 +19,19 @@ export function DataSection({ className = "" }: { className?: string }) {
 			<div className="flex items-center gap-2">
 				<FileText className="size-4 text-muted-foreground" />
 				<div>
-					<h2 className="font-medium">Informes y datos</h2>
-					<p className="text-muted-foreground text-sm">
-						Imprime tu diario para la consulta o descarga tus datos.
-					</p>
+					<h2 className="font-medium">{t.settings.dataTitle}</h2>
+					<p className="text-muted-foreground text-sm">{t.settings.dataHint}</p>
 				</div>
 			</div>
 			<div className="flex flex-wrap gap-2">
 				<Button variant="outline" asChild>
 					<Link to="/report">
-						<FileText className="size-4" /> Informe / PDF
+						<FileText className="size-4" /> {t.settings.reportPdf}
 					</Link>
 				</Button>
 				<Button variant="outline" asChild>
 					<Link to="/comments">
-						<MessageCircle className="size-4" /> Comentarios
+						<MessageCircle className="size-4" /> {t.nav.comments}
 					</Link>
 				</Button>
 				<Button
@@ -42,14 +42,14 @@ export function DataSection({ className = "" }: { className?: string }) {
 						try {
 							await exportAccountData();
 						} catch {
-							toast.error("No se pudieron exportar los datos.");
+							toast.error(t.settings.exportError);
 						} finally {
 							setExporting(false);
 						}
 					}}
 				>
 					<Download className="size-4" />
-					{exporting ? "Exportando…" : "Exportar (JSON)"}
+					{exporting ? t.settings.exporting : t.settings.exportJson}
 				</Button>
 			</div>
 		</section>
@@ -67,6 +67,7 @@ export function DeleteAccountSection({
 	const [confirm, setConfirm] = useState("");
 	const [deleting, setDeleting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
+	const t = useT();
 
 	return (
 		<section
@@ -76,10 +77,9 @@ export function DeleteAccountSection({
 			<div className="flex items-center gap-2">
 				<UserX className="size-4 text-destructive" />
 				<div>
-					<h2 className="font-medium">Borrar cuenta</h2>
+					<h2 className="font-medium">{t.settings.deleteTitle}</h2>
 					<p className="text-muted-foreground text-sm">
-						Elimina tu cuenta, comidas, fotos, favoritos y enlaces. No se puede
-						deshacer.
+						{t.settings.deleteHint}
 					</p>
 				</div>
 			</div>
@@ -89,7 +89,7 @@ export function DeleteAccountSection({
 					className="justify-start text-destructive hover:text-destructive"
 					onClick={() => setOpen(true)}
 				>
-					<Trash2 className="size-4" /> Borrar mi cuenta…
+					<Trash2 className="size-4" /> {t.settings.deleteButton}
 				</Button>
 			) : (
 				<form
@@ -102,14 +102,14 @@ export function DeleteAccountSection({
 							await deleteAccount(password);
 							navigate({ to: "/" });
 						} catch {
-							setError("Contraseña incorrecta o error de conexión.");
+							setError(t.settings.deleteError);
 						} finally {
 							setDeleting(false);
 						}
 					}}
 				>
 					<div className="grid gap-1.5">
-						<Label htmlFor="delete-password">Tu contraseña</Label>
+						<Label htmlFor="delete-password">{t.settings.yourPassword}</Label>
 						<Input
 							id="delete-password"
 							type="password"
@@ -121,7 +121,9 @@ export function DeleteAccountSection({
 					</div>
 					<div className="grid gap-1.5">
 						<Label htmlFor="delete-confirm">
-							Escribe <strong>BORRAR</strong> para confirmar
+							{t.settings.typeToConfirmBefore}
+							<strong>{t.settings.deleteWord}</strong>
+							{t.settings.typeToConfirmAfter}
 						</Label>
 						<Input
 							id="delete-confirm"
@@ -140,14 +142,18 @@ export function DeleteAccountSection({
 								setConfirm("");
 							}}
 						>
-							Cancelar
+							{t.common.cancel}
 						</Button>
 						<Button
 							type="submit"
 							variant="destructive"
-							disabled={deleting || confirm !== "BORRAR" || !password}
+							disabled={
+								deleting ||
+								confirm.trim().toUpperCase() !== t.settings.deleteWord ||
+								!password
+							}
 						>
-							{deleting ? "Borrando…" : "Borrar definitivamente"}
+							{deleting ? t.settings.deleting : t.settings.deleteForever}
 						</Button>
 					</div>
 				</form>

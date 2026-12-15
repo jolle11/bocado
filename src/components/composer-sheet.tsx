@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { EditMealEditor, NewMealEditor } from "#/components/meal-editors";
 import type { ComposerSearch } from "#/lib/composer";
+import { useT } from "#/lib/i18n";
 
 /** Panel lateral de escritorio para crear o editar sin salir de la vista. */
 export function ComposerSheet({
@@ -11,12 +12,13 @@ export function ComposerSheet({
 	search: ComposerSearch;
 	onClose: () => void;
 }) {
+	const t = useT();
 	const open = search.compose === "new" || Boolean(search.edit);
 	const title = search.edit
-		? "Editar entrada"
+		? t.meal.editEntry
 		: search.composeRepeat
-			? "Repetir entrada"
-			: "Nueva comida";
+			? t.meal.repeatEntry
+			: t.meal.newMeal;
 
 	return (
 		<Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
@@ -26,7 +28,8 @@ export function ComposerSheet({
 					className="fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l bg-background shadow-2xl outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
 					aria-describedby={undefined}
 					onInteractOutside={(event) => {
-						if (!window.confirm("¿Cerrar sin guardar?")) event.preventDefault();
+						if (!window.confirm(t.form.closeWithoutSaving))
+							event.preventDefault();
 					}}
 				>
 					<div className="flex items-center justify-between border-b px-6 py-4">
@@ -35,7 +38,7 @@ export function ComposerSheet({
 						</Dialog.Title>
 						<Dialog.Close
 							className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-							aria-label="Cerrar"
+							aria-label={t.common.close}
 						>
 							<X className="size-4" />
 						</Dialog.Close>

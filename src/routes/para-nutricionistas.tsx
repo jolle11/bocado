@@ -9,6 +9,7 @@ import {
 	MessageCircle,
 	UserX,
 } from "lucide-react";
+import { useT } from "#/lib/i18n";
 import { absoluteUrl, jsonLdScript, pageSeo } from "#/lib/seo";
 
 const TITLE =
@@ -51,77 +52,51 @@ export const Route = createFileRoute("/para-nutricionistas")({
 	component: NutritionistsPage,
 });
 
-const BENEFITS = [
-	{
-		icon: Camera,
-		title: "Comidas con foto y hora",
-		text: "Ves qué ha comido tu paciente, cuándo y cómo, en lugar de depender de lo que recuerda en consulta.",
-	},
-	{
-		icon: CalendarRange,
-		title: "Vista por día, semana o mes",
-		text: "Revisa las semanas entre consultas de un vistazo y detecta patrones y horarios.",
-	},
-	{
-		icon: UserX,
-		title: "Sin registrarte",
-		text: "El paciente te comparte un enlace y lo abres en el navegador. No necesitas cuenta ni instalar nada.",
-	},
-	{
-		icon: LockKeyhole,
-		title: "Privado por diseño",
-		text: "El enlace es de solo lectura, caduca cuando el paciente decide y puede revocarlo en cualquier momento.",
-	},
-	{
-		icon: MessageCircle,
-		title: "Consultas con más contexto",
-		text: "Llegas a la consulta sabiendo cómo han ido las semanas y dedicas el tiempo a lo importante.",
-	},
-	{
-		icon: Link2,
-		title: "Gratis para todos",
-		text: "Recomiéndalo a tus pacientes sin coste: solo tienen que crear su diario y compartirte el enlace.",
-	},
+const BENEFIT_ICONS = [
+	Camera,
+	CalendarRange,
+	UserX,
+	LockKeyhole,
+	MessageCircle,
+	Link2,
 ];
 
 function NutritionistsPage() {
+	const t = useT();
+	const l = t.landing;
+	const n = t.nutritionists;
 	return (
 		<div className="landing">
 			<header className="landing-nav">
-				<Link to="/" className="landing-brand" aria-label="Bocado, inicio">
+				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
 					<span className="landing-brand-logo">
 						<img src="/apple-touch-icon.png" alt="" width="40" height="40" />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
-				<nav aria-label="Navegación principal" className="landing-nav-links">
-					<Link to="/">Para pacientes</Link>
-					<a href="/#preguntas">Preguntas</a>
+				<nav aria-label={t.nav.mainNavigation} className="landing-nav-links">
+					<Link to="/">{n.forPatients}</Link>
+					<a href="/#preguntas">{l.navFaq}</a>
 				</nav>
 				<Link to="/login" className="landing-login">
-					Iniciar sesión <ArrowRight size={16} />
+					{l.login} <ArrowRight size={16} />
 				</Link>
 			</header>
 			<main>
 				<section className="landing-page-hero" aria-labelledby="hero-title">
 					<span className="landing-eyebrow">
-						<span className="landing-eyebrow-star">✳</span> PARA NUTRICIONISTAS
-						Y DIETISTAS
+						<span className="landing-eyebrow-star">✳</span> {n.heroEyebrow}
 					</span>
 					<h1 id="hero-title">
-						El diario de alimentación de tus pacientes, <em>en un enlace.</em>
+						{n.heroTitle} <em>{n.heroTitleEm}</em>
 					</h1>
-					<p>
-						Tus pacientes registran sus comidas con una foto o una nota y te
-						comparten su diario antes de la consulta. Tú lo abres en el
-						navegador, sin cuentas ni instalaciones.
-					</p>
+					<p>{n.heroText}</p>
 					<div className="landing-actions">
 						<Link to="/register" className="landing-button">
-							Probar Bocado gratis <ArrowRight size={19} />
+							{n.tryFree} <ArrowRight size={19} />
 						</Link>
 						<Link to="/" className="landing-text-link">
-							Ver cómo lo usan los pacientes <span aria-hidden="true">↗</span>
+							{n.seePatients} <span aria-hidden="true">↗</span>
 						</Link>
 					</div>
 				</section>
@@ -131,38 +106,38 @@ function NutritionistsPage() {
 					aria-labelledby="benefits-title"
 				>
 					<div className="landing-section-intro">
-						<span className="landing-eyebrow">POR QUÉ BOCADO</span>
+						<span className="landing-eyebrow">{n.whyEyebrow}</span>
 						<h2 id="benefits-title">
-							Menos memoria, <em>más contexto.</em>
+							{n.whyTitle} <em>{n.whyTitleEm}</em>
 						</h2>
-						<p>
-							Un registro de comidas sencillo hace que tus pacientes lo
-							mantengan, y a ti te da la información que necesitas.
-						</p>
+						<p>{n.whyText}</p>
 					</div>
 					<div className="landing-steps">
-						{BENEFITS.map(({ icon: Icon, title, text }) => (
-							<article key={title}>
-								<span className="landing-step-icon">
-									<Icon size={25} />
-								</span>
-								<h3>{title}</h3>
-								<p>{text}</p>
-							</article>
-						))}
+						{n.benefits.map(({ title, text }, index) => {
+							const Icon = BENEFIT_ICONS[index];
+							return (
+								<article key={title}>
+									<span className="landing-step-icon">
+										<Icon size={25} />
+									</span>
+									<h3>{title}</h3>
+									<p>{text}</p>
+								</article>
+							);
+						})}
 					</div>
 				</section>
 
 				<section className="landing-cta" aria-labelledby="cta-title">
-					<span className="landing-eyebrow">RECOMIÉNDALO</span>
+					<span className="landing-eyebrow">{n.ctaEyebrow}</span>
 					<h2 id="cta-title">
-						Comparte Bocado
+						{n.ctaTitle}
 						<br />
-						<em>con tus pacientes.</em>
+						<em>{n.ctaTitleEm}</em>
 					</h2>
-					<p>Es gratis y empiezan en menos de un minuto.</p>
+					<p>{n.ctaText}</p>
 					<Link to="/register" className="landing-button landing-button-light">
-						Crear cuenta gratis <ArrowRight size={19} />
+						{l.createFreeAccount} <ArrowRight size={19} />
 					</Link>
 				</section>
 			</main>
@@ -173,7 +148,7 @@ function NutritionistsPage() {
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
-				<span>Tu diario de comidas, a tu manera.</span>
+				<span>{l.footerTagline}</span>
 				<span>© {new Date().getFullYear()} Bocado</span>
 			</footer>
 		</div>

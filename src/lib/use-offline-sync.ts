@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { getMessages } from "./i18n";
 import { flushQueue, queuedMeals, subscribeQueue } from "./offline-queue";
 import { createMealRecord } from "./queries";
 import { toast } from "./toast";
@@ -13,11 +14,7 @@ export function useOfflineSync(userId: string | undefined) {
 		const sent = await flushQueue(userId, createMealRecord);
 		if (sent > 0) {
 			await queryClient.invalidateQueries({ queryKey: ["meals"] });
-			toast.success(
-				sent === 1
-					? "Se ha enviado 1 entrada guardada sin conexión."
-					: `Se han enviado ${sent} entradas guardadas sin conexión.`,
-			);
+			toast.success(getMessages().today.offlineSent(sent));
 		}
 	}, [userId, queryClient]);
 

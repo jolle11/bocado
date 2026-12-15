@@ -1,12 +1,12 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { Hash, Search, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { MealCard } from "#/components/meal-card";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { useDateLocale, useT } from "#/lib/i18n";
 import { useDeleteMeal, useMealHistory, useRecentMeals } from "#/lib/queries";
 import { type Meal, normalizeTags } from "#/lib/types";
 import { useToday } from "#/lib/use-today";
@@ -71,6 +71,8 @@ function HistoryPage() {
 	const search = useDebounced(text);
 	const tags = useKnownTags();
 	const filtering = Boolean(search.trim() || tag);
+	const t = useT();
+	const locale = useDateLocale();
 
 	useEffect(() => {
 		navigate({
@@ -98,8 +100,8 @@ function HistoryPage() {
 					<Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
 					<Input
 						type="search"
-						aria-label="Buscar en el historial"
-						placeholder="Buscar: lentejas, restaurante…"
+						aria-label={t.diary.searchLabel}
+						placeholder={t.diary.searchPlaceholder}
 						className="pl-9"
 						value={text}
 						onChange={(event) => setText(event.target.value)}
@@ -122,13 +124,13 @@ function HistoryPage() {
 				)}
 			</div>
 
-			{isLoading && <p className="text-muted-foreground text-sm">Cargando…</p>}
+			{isLoading && (
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+			)}
 
 			{!isLoading && meals.length === 0 && (
 				<p className="text-muted-foreground">
-					{filtering
-						? "No hay resultados para esta búsqueda."
-						: "Todavía no hay comidas registradas."}
+					{filtering ? t.diary.noResults : t.diary.noMealsYet}
 				</p>
 			)}
 
@@ -138,7 +140,7 @@ function HistoryPage() {
 					className="flex flex-col gap-3 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6 lg:border-border lg:border-t lg:pt-5"
 				>
 					<h2 className="font-medium text-muted-foreground text-sm capitalize lg:sticky lg:top-0 lg:pt-1">
-						{format(new Date(day), "EEEE, d 'de' MMMM", { locale: es })}
+						{format(new Date(day), t.dates.dayLong, { locale })}
 					</h2>
 					<div className="grid gap-3 xl:grid-cols-2">
 						{dayMeals.map((meal) => (
@@ -160,7 +162,7 @@ function HistoryPage() {
 					disabled={isFetchingNextPage}
 					onClick={() => fetchNextPage()}
 				>
-					{isFetchingNextPage ? "Cargando…" : "Cargar más"}
+					{isFetchingNextPage ? t.common.loading : t.common.loadMore}
 				</Button>
 			)}
 		</div>

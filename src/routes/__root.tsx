@@ -6,7 +6,12 @@ import {
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
 import { Toaster } from "#/components/toaster";
-import { applyTheme, readThemePreference } from "#/lib/preferences";
+import { useLanguage } from "#/lib/i18n";
+import {
+	applySavedLanguage,
+	applyTheme,
+	readThemePreference,
+} from "#/lib/preferences";
 import { OG_IMAGE, SITE_NAME } from "#/lib/seo";
 
 import appCss from "../styles.css?url";
@@ -146,6 +151,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		const syncTheme = () => applyTheme(readThemePreference());
 		const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
 		syncTheme();
+		applySavedLanguage();
 		systemTheme.addEventListener("change", syncTheme);
 		if ("serviceWorker" in navigator && import.meta.env.PROD) {
 			navigator.serviceWorker.register("/sw.js");
@@ -153,8 +159,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 		return () => systemTheme.removeEventListener("change", syncTheme);
 	}, []);
 
+	const language = useLanguage();
+
 	return (
-		<html lang="es">
+		<html lang={language} suppressHydrationWarning>
 			<head>
 				<HeadContent />
 				<link rel="preconnect" href="https://umamis.up.railway.app" />

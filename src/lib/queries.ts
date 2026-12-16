@@ -5,6 +5,7 @@ import {
 	useQueryClient,
 } from "@tanstack/react-query";
 import { endOfDay, startOfDay, subDays } from "date-fns";
+import { LANGUAGES, messagesFor } from "./i18n";
 import { enqueueMeal, isOffline } from "./offline-queue";
 import { pb } from "./pocketbase";
 import {
@@ -38,6 +39,18 @@ export function useMealsOfDay(day: Date) {
 	});
 }
 
+/**
+ * Water entries store no description (the app labels them), so searching for
+ * "water" in any of the app's languages matches them by type instead.
+ */
+export function matchesWaterLabel(text: string) {
+	const query = text.trim().toLocaleLowerCase();
+	if (query.length < 3) return false;
+	return LANGUAGES.some(({ code }) =>
+		messagesFor(code).entryTypes.water.toLocaleLowerCase().includes(query),
+	);
+}
+
 /** Filtro de PocketBase para buscar texto y/o etiqueta en el historial. */
 export function historyFilter({
 	search = "",
@@ -50,8 +63,9 @@ export function historyFilter({
 	const params: Record<string, string> = {};
 	const text = search.trim();
 	if (text) {
+		const water = matchesWaterLabel(text) ? " || entry_type = 'water'" : "";
 		parts.push(
-			"(description ~ {:q} || unfinished_note ~ {:q} || place ~ {:q} || company ~ {:q})",
+			`(description ~ {:q} || unfinished_note ~ {:q} || place ~ {:q} || company ~ {:q}${water})`,
 		);
 		params.q = text;
 	}

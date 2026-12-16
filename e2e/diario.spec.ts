@@ -13,7 +13,7 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 
 	await expect(page.getByText("Hola, E2E")).toBeVisible();
 	await page.reload();
-	await expect(page).toHaveURL("/");
+	await expect(page).toHaveURL("/app");
 	await expect(page.getByText("Hola, E2E")).toBeVisible();
 	await expect(
 		page.getByRole("button", { name: "Ocultar imágenes" }),
@@ -23,7 +23,7 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await page.getByRole("button", { name: "Activar tema claro" }).click();
 	await expect(page.locator("html")).not.toHaveClass(/dark/);
 	const addMealLink = page
-		.getByRole("link", { name: "Añadir comida" })
+		.getByRole("button", { name: "Añadir comida" })
 		.first();
 	await expect
 		.poll(async () => {
@@ -46,20 +46,20 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await page.getByLabel("¿Qué has comido?").fill("Tostada con aguacate");
 	await page.getByRole("button", { name: "Guardar comida" }).click();
 
-	await expect(page.getByText("Tostada con aguacate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate")).toBeVisible();
 
-	await page.getByRole("link", { name: "Editar comida" }).click();
+	await page.getByRole("link", { name: "Editar entrada" }).click();
 	await page
 		.getByLabel("¿Qué has comido?")
 		.fill("Tostada con aguacate y tomate");
 	await page.getByRole("button", { name: "Guardar cambios" }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 
 	await page.getByRole("link", { name: "Diario" }).click();
 	await page.getByRole("link", { name: "Semana" }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 	await page.getByRole("link", { name: "Calendario" }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 
 	await page.getByRole("link", { name: "Ajustes" }).click();
 	const defaultThemeButton = page.getByRole("button", {
@@ -68,6 +68,7 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	const themeButtons = page.getByRole("button", {
 		name: /^(Predeterminado|Bosque|Atardecer|Lavanda)$/,
 	});
+	await expect(themeButtons).toHaveCount(4);
 	const themeButtonPositions = await themeButtons.evaluateAll((buttons) =>
 		buttons.map((button) => {
 			const { x, y } = button.getBoundingClientRect();
@@ -138,33 +139,39 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await expect(page.getByText("Diario de E2E")).toBeVisible();
 	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
 	await page.getByRole("button", { name: "Semanal", exact: true }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 	await page.getByRole("button", { name: "Mensual", exact: true }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 	await page.getByRole("button", { name: "Diario", exact: true }).click();
-	await expect(page.getByText("Tostada con aguacate y tomate")).toBeVisible();
+	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 });
 
 test("la navegación inferior queda por encima de los registros", async ({
 	page,
 }, testInfo) => {
+	// The bottom navigation only exists below the lg breakpoint.
+	test.skip(testInfo.project.name !== "mobile", "mobile layout only");
 	const email = `e2e-nav-${testInfo.project.name}-${Date.now()}@test.local`;
 	await page.goto("/register");
+	await page.waitForLoadState("networkidle");
 	await page.getByLabel("Nombre").fill("E2E navegación");
 	await page.getByLabel("Email").fill(email);
 	await page.getByLabel("Contraseña").fill(password);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 
-	await page.getByRole("link", { name: "Añadir comida" }).first().click();
+	await page.getByRole("button", { name: "Añadir comida" }).first().click();
 	await page.getByLabel("¿Qué has comido?").fill("Comida bajo la navegación");
 	await page.getByRole("button", { name: "Guardar comida" }).click();
-	await expect(page.getByText("Comida bajo la navegación")).toBeVisible();
+	await expect(
+		page.locator("main").getByText("Comida bajo la navegación"),
+	).toBeVisible();
 
 	// The development-only TanStack launcher overlaps "Ajustes" on mobile.
 	await page
 		.getByRole("button", { name: "Open TanStack Devtools" })
 		.evaluateAll((buttons) => buttons.forEach((button) => button.remove()));
-	const bottomNavigationLinks = page.locator("nav").getByRole("link");
+	const bottomNavigation = page.locator("nav").last();
+	const bottomNavigationLinks = bottomNavigation.getByRole("link");
 	await expect
 		.poll(() =>
 			bottomNavigationLinks.evaluateAll((links) =>
@@ -182,7 +189,7 @@ test("la navegación inferior queda por encima de los registros", async ({
 
 	await page.getByRole("link", { name: "Ajustes" }).click();
 	const main = page.locator("main");
-	const navigation = page.locator("nav");
+	const navigation = bottomNavigation;
 	const initialNavigationBottom = await navigation.evaluate(
 		(element) => element.getBoundingClientRect().bottom,
 	);

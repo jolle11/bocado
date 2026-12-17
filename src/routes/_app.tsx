@@ -83,7 +83,7 @@ function AppLayout() {
 			<ComposerSheet search={search} onClose={composer.close} />
 			<main
 				ref={mainRef}
-				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible print:p-0 px-4 pt-4 pb-4 lg:px-10 lg:pt-8 lg:pb-10"
+				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible print:p-0 px-4 pt-4 pb-32 lg:px-10 lg:pt-8 lg:pb-10"
 				onScroll={(event) => {
 					if (isHistoryPage) {
 						setShowScrollToTop(event.currentTarget.scrollTop >= 600);
@@ -101,15 +101,15 @@ function AppLayout() {
 				<Button
 					type="button"
 					size="icon"
-					className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 rounded-full shadow-lg sm:hidden"
+					className="absolute right-4 bottom-[calc(env(safe-area-inset-bottom)+6rem)] z-20 rounded-full shadow-lg sm:hidden"
 					onClick={scrollToTop}
 					aria-label={t.nav.backToTop}
 				>
 					<ArrowUp className="size-5" />
 				</Button>
 			)}
-			<nav className="z-30 shrink-0 border-border print:hidden lg:hidden border-t bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
-				<div className="mx-auto grid max-w-lg grid-cols-4 items-center px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+			<nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] print:hidden lg:hidden">
+				<div className="glass pointer-events-auto mx-auto grid max-w-lg grid-cols-4 items-center rounded-full border px-2 py-1.5">
 					<NavItem
 						to="/app"
 						icon={<UtensilsCrossed className="size-5" />}
@@ -121,7 +121,7 @@ function AppLayout() {
 						className="justify-self-center"
 						aria-label={t.common.addMeal}
 					>
-						<span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg">
+						<span className="glass-primary flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
 							<Plus className="size-7" />
 						</span>
 					</Link>
@@ -161,7 +161,7 @@ function NavItem({
 	return (
 		<Link
 			to={to}
-			className="flex flex-col items-center gap-1 rounded-md py-1 text-muted-foreground text-xs [&.active]:text-primary"
+			className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-muted-foreground text-[11px] font-medium transition-colors [&.active]:bg-primary/12 [&.active]:text-primary"
 			activeProps={{ className: "active" }}
 			onClick={onClick}
 		>
@@ -194,8 +194,8 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 
 	return (
 		<aside
-			className={`hidden shrink-0 flex-col print:hidden! gap-6 border-border border-r bg-card/60 py-6 transition-[width] duration-200 lg:flex ${
-				collapsed ? "w-[4.5rem] items-center px-3" : "w-64 px-4"
+			className={`hidden shrink-0 flex-col print:hidden! glass m-3 gap-6 rounded-[1.75rem] border py-6 transition-[width] duration-200 lg:flex ${
+				collapsed ? "w-[4.5rem] items-center px-3" : "w-58 px-4"
 			}`}
 		>
 			<div
@@ -316,7 +316,7 @@ function SidebarItem({
 			to={to}
 			title={collapsed ? label : undefined}
 			aria-label={collapsed ? label : undefined}
-			className={`flex items-center gap-3 rounded-lg py-2 font-medium text-sm transition-colors ${
+			className={`flex items-center gap-3 rounded-full py-2 font-medium text-sm transition-colors ${
 				collapsed ? "justify-center px-0" : "px-3"
 			} ${
 				isActive

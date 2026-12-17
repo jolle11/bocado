@@ -32,8 +32,8 @@
   --card-foreground: oklch(0.141 0.005 285.823);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.56 0.105 195);
+  --primary-foreground: oklch(0.99 0.01 195);
   --secondary: oklch(0.967 0.001 286.375);
   --secondary-foreground: oklch(0.21 0.006 285.885);
   --muted: oklch(0.967 0.001 286.375);
@@ -44,13 +44,13 @@
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.871 0.006 286.286);
+  --ring: oklch(0.7 0.1 195);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --radius: 0.625rem;
+  --radius: 1.1rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.141 0.005 285.823);
   --sidebar-primary: oklch(0.21 0.006 285.885);
@@ -300,9 +300,9 @@
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-card: var(--card);
+  --color-card: color-mix(in oklab, var(--card) var(--glass-alpha), transparent);
   --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
+  --color-popover: color-mix(in oklab, var(--popover) 82%, transparent);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -532,4 +532,101 @@ a {
   --primary: oklch(0.82 0.16 80);
   --primary-foreground: oklch(0.2 0.03 80);
   --ring: oklch(0.82 0.16 80);
+}
+
+/* ───────────── Liquid glass ───────────── */
+:root {
+  --glass-alpha: 52%;
+  --glass-blur: 22px;
+  --glass-edge: rgba(255, 255, 255, 0.75);
+  --glass-edge-soft: rgba(255, 255, 255, 0.28);
+  --glass-shadow: 0 10px 34px -8px rgba(20, 40, 60, 0.16), 0 2px 6px rgba(20, 40, 60, 0.05);
+  --blob-1: #5fd4c8;
+  --blob-2: #ffb38a;
+  --blob-3: #9cc8ff;
+}
+.dark {
+  --glass-alpha: 48%;
+  --glass-edge: rgba(255, 255, 255, 0.22);
+  --glass-edge-soft: rgba(255, 255, 255, 0.06);
+  --glass-shadow: 0 14px 40px -10px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --blob-1: color-mix(in oklab, var(--primary) 70%, transparent);
+  --blob-2: #2a7f8f;
+  --blob-3: #6a4bd1;
+}
+.theme-forest { --blob-1: #6fcf8a; --blob-2: #e8d27a; --blob-3: #8fd6c9; }
+.theme-sunset { --blob-1: #ff8f6b; --blob-2: #ffc96b; --blob-3: #f58fb8; }
+.theme-lavender { --blob-1: #a58cf0; --blob-2: #f2a5d6; --blob-3: #8fb8ff; }
+.theme-forest.dark { --blob-1: #2f8a4d; --blob-2: #8a7a2a; --blob-3: #1f6f66; }
+.theme-sunset.dark { --blob-1: #b84a2e; --blob-2: #a8701f; --blob-3: #8a2f5c; }
+.theme-lavender.dark { --blob-1: #5b3fb0; --blob-2: #8f3f86; --blob-3: #2f4f9f; }
+
+/* Ambient color field the glass refracts */
+body::before {
+  opacity: 1;
+  background:
+    radial-gradient(42vmax 42vmax at 8% 12%, color-mix(in oklab, var(--blob-1) 55%, transparent), transparent 70%),
+    radial-gradient(38vmax 38vmax at 95% 30%, color-mix(in oklab, var(--blob-2) 45%, transparent), transparent 70%),
+    radial-gradient(46vmax 46vmax at 40% 105%, color-mix(in oklab, var(--blob-3) 45%, transparent), transparent 70%);
+  filter: blur(20px);
+}
+body::after { opacity: 0; }
+.dark body::before { opacity: 0.55; }
+
+.glass,
+.bg-card,
+[data-slot='card'] {
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border-color: var(--glass-edge-soft);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    inset 0 0 0 1px var(--glass-edge-soft),
+    var(--glass-shadow);
+}
+.glass {
+  background: color-mix(in oklab, var(--card) var(--glass-alpha), transparent);
+}
+/* Specular sheen on large surfaces */
+[data-slot='card'] {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.35), transparent 38%);
+}
+.dark [data-slot='card'] {
+  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.07), transparent 40%);
+}
+/* Glossy primary pills */
+[data-slot='button'][data-variant='default'],
+.glass-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.12),
+    0 6px 18px -4px color-mix(in oklab, var(--primary) 55%, transparent);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 55%);
+}
+.bg-muted, .bg-secondary {
+  background-color: color-mix(in oklab, var(--muted) 60%, transparent);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .dark { --glass-alpha: 94%; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root, .dark { --glass-alpha: 96%; }
+}
+/* Floating bars need more frost so text underneath doesn't compete */
+nav .glass {
+  --glass-blur: 30px;
+  background: color-mix(in oklab, var(--card) 72%, transparent);
+}
+
+/* Dialogs and sheets: denser glass so they read over the dimmed overlay */
+.glass-strong {
+  background-color: color-mix(in oklab, var(--card) 82%, transparent);
+  -webkit-backdrop-filter: blur(40px) saturate(180%);
+  backdrop-filter: blur(40px) saturate(180%);
+  border-color: var(--glass-edge-soft);
+  box-shadow:
+    inset 0 1px 0 var(--glass-edge),
+    inset 0 0 0 1px var(--glass-edge-soft),
+    0 30px 80px -20px rgba(0, 0, 0, 0.45);
 }

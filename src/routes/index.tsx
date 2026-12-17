@@ -4,10 +4,18 @@ import {
 	ArrowRight,
 	Camera,
 	Check,
+	ChevronDown,
+	Clock,
+	Droplets,
+	Hash,
 	Heart,
+	ImagePlus,
 	LockKeyhole,
+	MapPin,
 	Share2,
+	Smile,
 	Sparkles,
+	Star,
 	UtensilsCrossed,
 } from "lucide-react";
 import { messagesFor, useT } from "#/lib/i18n";
@@ -137,29 +145,61 @@ function LandingPage() {
 							</div>
 							<div className="landing-phone-content">
 								<span className="landing-phone-date">{l.phoneDate}</span>
-								<h2>
-									{l.phoneGreeting} <span>👋</span>
-								</h2>
-								<p>{l.phoneTagline}</p>
-								<div className="landing-meal-card">
-									<span className="landing-meal-emoji">🥑</span>
-									<div>
-										<small>{l.phoneBreakfast}</small>
-										<strong>{l.phoneBreakfastTitle}</strong>
-										<span>{l.phoneBreakfastNote}</span>
-									</div>
+								<h2>{t.meal.newMeal}</h2>
+								<div className="landing-composer-tabs">
+									<span className="is-active">
+										<UtensilsCrossed size={11} /> {t.entryTypes.meal}
+									</span>
+									<span>
+										<Droplets size={11} /> {t.entryTypes.water}
+									</span>
+									<span>
+										<Sparkles size={11} /> {t.entryTypes.extra}
+									</span>
 								</div>
-								<div className="landing-meal-card">
-									<span className="landing-meal-emoji">🥗</span>
-									<div>
-										<small>{l.phoneLunch}</small>
-										<strong>{l.phoneLunchTitle}</strong>
-										<span>{l.phoneLunchNote}</span>
-									</div>
+								<div className="landing-composer-chips">
+									<span>
+										{t.mealTypes.desayuno} <ChevronDown size={10} />
+									</span>
+									<span>
+										<Clock size={10} /> {t.nav.today}, 08:30{" "}
+										<ChevronDown size={10} />
+									</span>
 								</div>
-								<div className="landing-add">
-									<span>＋</span> {t.common.addMeal}
+								<div className="landing-composer-text">
+									{l.phoneBreakfastTitle}
+									<span className="landing-caret" />
 								</div>
+								<div className="landing-composer-photos">
+									<span>🥑</span>
+									<span>☕</span>
+									<span className="is-add">
+										<ImagePlus size={15} />
+									</span>
+								</div>
+								<div className="landing-composer-bar">
+									<span className="is-on">
+										<Smile size={14} />
+									</span>
+									<span>
+										<MapPin size={14} />
+									</span>
+									<span>
+										<Hash size={14} />
+									</span>
+									<span>
+										<Star size={14} />
+									</span>
+									<strong>{t.form.saveEntry.meal}</strong>
+								</div>
+							</div>
+						</div>
+						<div className="landing-floating-meal">
+							<span className="landing-meal-emoji">🥗</span>
+							<div>
+								<small>{l.phoneLunch}</small>
+								<strong>{l.phoneLunchTitle}</strong>
+								<span>{l.phoneLunchNote}</span>
 							</div>
 						</div>
 						<div className="landing-floating-note">

@@ -25,7 +25,7 @@ export function ComposerSheet({
 			<Dialog.Portal>
 				<Dialog.Overlay className="fixed inset-0 z-50 bg-black/25 backdrop-blur-[3px] data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
 				<Dialog.Content
-					className="glass-strong fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border sm:inset-y-3 sm:right-3 sm:rounded-[1.75rem] outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+					className="glass-strong composer-sheet fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border sm:inset-y-3 sm:right-3 sm:rounded-[1.75rem] outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
 					aria-describedby={undefined}
 					onInteractOutside={(event) => {
 						if (!window.confirm(t.form.closeWithoutSaving))
@@ -43,7 +43,7 @@ export function ComposerSheet({
 							<X className="size-4" />
 						</Dialog.Close>
 					</div>
-					<div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+					<div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-6 pt-5">
 						{search.edit ? (
 							<EditMealEditor
 								key={search.edit}

@@ -1,15 +1,29 @@
-import { useForm } from "@tanstack/react-form";
+import { useForm, useStore } from "@tanstack/react-form";
+import { format, isToday } from "date-fns";
+import {
+	ChevronDown,
+	Clock,
+	Hash,
+	MapPin,
+	PieChart,
+	Smile,
+	Star,
+} from "lucide-react";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
-import { useT } from "#/lib/i18n";
+import { useDateLocale, useLanguage, useT } from "#/lib/i18n";
 import { isOffline } from "#/lib/offline-queue";
 import { pb } from "#/lib/pocketbase";
 import { useCreateMealTemplate, useTrackTemplateUse } from "#/lib/queries";
 import { toast } from "#/lib/toast";
 import {
+	ENTRY_TYPES,
+	type EntryType,
+	MEAL_TYPES,
 	type MealForm as MealFormValues,
 	type MealPhoto,
 	type MealTemplate,
@@ -21,20 +35,18 @@ import {
 import { useUploadThing } from "#/lib/uploadthing";
 import { deleteUploadthingFiles } from "#/lib/uploadthing-files";
 import {
-	ContextSection,
 	MoodPicker,
 	ScalePicker,
 	TagsInput,
 	TextDetail,
 } from "./context-fields";
 import {
-	EntryTypePicker,
+	ENTRY_TYPE_ICONS,
 	FieldError,
-	MealTypePicker,
 	Switch,
 	WaterAmountField,
 } from "./fields";
-import { PhotoPicker, usePhotoDrafts } from "./photo-picker";
+import { PhotoStrip, usePhotoDrafts } from "./photo-picker";
 import { TemplatePicker } from "./template-picker";
 
 export function MealForm({
@@ -66,6 +78,8 @@ export function MealForm({
 	const [finished, setFinished] = useState(initialValues.finished);
 	const [saveAsTemplate, setSaveAsTemplate] = useState(false);
 	const [templateName, setTemplateName] = useState("");
+	const [panel, setPanel] = useState<Panel | null>(null);
+	const [timeOpen, setTimeOpen] = useState(false);
 
 	const form = useForm({
 		defaultValues: initialValues,
@@ -160,37 +174,115 @@ export function MealForm({
 	}
 
 	const busy = photos.isOptimizing || isUploading || isSaving;
+	const values = useStore(form.store, (state) => state.values);
+	const togglePanel = (next: Panel) =>
+		setPanel((current) => (current === next ? null : next));
+
+	const tools: {
+		id: Panel;
+		icon: typeof Smile;
+		label: string;
+		active: boolean;
+	}[] = [];
+	if (entryType !== "water") {
+		tools.push({
+			id: "feel",
+			icon: Smile,
+			label: t.form.howDidYouFeel,
+			active: Boolean(
+				values.mood || values.hunger_before || values.fullness_after,
+			),
+		});
+		tools.push({
+			id: "where",
+			icon: MapPin,
+			label: `${t.form.where} · ${t.form.withWhom}`,
+			active: Boolean(values.place || values.company),
+		});
+		tools.push({
+			id: "tags",
+			icon: Hash,
+			label: t.form.tags,
+			active: normalizeTags(values.tags).length > 0,
+		});
+	}
+	if (entryType === "meal") {
+		tools.push({
+			id: "finished",
+			icon: PieChart,
+			label: t.form.finished,
+			active: !finished,
+		});
+	}
+	tools.push({
+		id: "favorite",
+		icon: Star,
+		label: t.form.saveAsFavorite,
+		active: saveAsTemplate,
+	});
 
 	return (
 		<form
-			className="flex flex-col gap-6"
+			className="flex flex-col gap-4 pb-24 lg:min-h-[calc(100dvh-12rem)] lg:pb-0 in-[.composer-sheet]:min-h-0 in-[.composer-sheet]:flex-1 in-[.composer-sheet]:pb-0"
 			onSubmit={(event) => {
 				event.preventDefault();
 				form.handleSubmit();
 			}}
 		>
-			{showTemplates && <TemplatePicker onPick={applyTemplate} />}
-
 			<form.Field name="entry_type">
 				{(field) => (
-					<EntryTypePicker
+					<EntryTypeTabs
 						value={field.state.value}
 						onChange={(type) => {
 							field.handleChange(type);
 							setEntryType(type);
+							setPanel(null);
 						}}
 					/>
 				)}
 			</form.Field>
 
-			{entryType === "meal" && (
-				<PhotoPicker drafts={photos} disabled={busy} onError={setError} />
-			)}
-
-			{entryType === "meal" && (
-				<form.Field name="meal_type">
+			<div className="flex flex-wrap items-center gap-2">
+				{entryType === "meal" && (
+					<form.Field name="meal_type">
+						{(field) => (
+							<label className="glass relative flex items-center gap-1 rounded-full border py-1.5 pr-3 pl-3.5 font-medium text-sm">
+								<span className="sr-only">{t.form.type}</span>
+								<select
+									value={field.state.value}
+									onChange={(event) =>
+										field.handleChange(
+											event.target.value as typeof field.state.value,
+										)
+									}
+									className="appearance-none bg-transparent pr-4 outline-none"
+								>
+									{MEAL_TYPES.map((type) => (
+										<option key={type} value={type}>
+											{t.mealTypes[type]}
+										</option>
+									))}
+								</select>
+								<ChevronDown className="pointer-events-none absolute right-2.5 size-3.5 text-muted-foreground" />
+							</label>
+						)}
+					</form.Field>
+				)}
+				<form.Field name="eaten_at">
 					{(field) => (
-						<MealTypePicker
+						<WhenChip
+							value={field.state.value}
+							open={timeOpen}
+							onToggle={() => setTimeOpen(!timeOpen)}
+						/>
+					)}
+				</form.Field>
+			</div>
+
+			{timeOpen && (
+				<form.Field name="eaten_at">
+					{(field) => (
+						<WhenPanel
 							value={field.state.value}
 							onChange={field.handleChange}
 						/>
@@ -201,32 +293,52 @@ export function MealForm({
 			{entryType === "water" ? (
 				<form.Field name="water_ml">
 					{(field) => (
-						<WaterAmountField
-							value={field.state.value}
-							onChange={field.handleChange}
-							error={field.state.meta.errors[0]?.message}
-						/>
+						<div className="grid gap-3">
+							<WaterAmountField
+								value={field.state.value}
+								onChange={field.handleChange}
+								error={field.state.meta.errors[0]?.message}
+							/>
+							<div className="flex justify-center gap-2">
+								{[250, 500, 750].map((ml) => (
+									<button
+										key={ml}
+										type="button"
+										aria-pressed={field.state.value === ml}
+										onClick={() => field.handleChange(ml)}
+										className={`rounded-full border px-4 py-1.5 text-sm ${
+											field.state.value === ml
+												? "border-primary bg-primary text-primary-foreground"
+												: "text-muted-foreground hover:bg-accent"
+										}`}
+									>
+										{ml} ml
+									</button>
+								))}
+							</div>
+						</div>
 					)}
 				</form.Field>
 			) : (
 				<form.Field name="description">
 					{(field) => (
-						<div className="grid gap-2">
-							<Label htmlFor="description">
+						<div className="grid gap-1">
+							<Label htmlFor="description" className="sr-only">
 								{entryType === "meal"
 									? t.form.whatDidYouEat
 									: t.form.whatToNote}
 							</Label>
-							<Textarea
+							<textarea
 								id="description"
 								rows={4}
 								value={field.state.value}
 								onChange={(event) => field.handleChange(event.target.value)}
 								placeholder={
 									entryType === "meal"
-										? t.form.mealPlaceholder
-										: t.form.extraPlaceholder
+										? t.form.whatDidYouEat
+										: t.form.whatToNote
 								}
+								className="glass min-h-32 w-full resize-none rounded-3xl border px-5 py-4 text-lg leading-relaxed outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring/40"
 							/>
 							<FieldError message={field.state.meta.errors[0]?.message} />
 						</div>
@@ -235,203 +347,369 @@ export function MealForm({
 			)}
 
 			{entryType === "meal" && (
-				<div className="grid gap-3 rounded-xl border bg-card p-4">
-					<form.Field name="finished">
-						{(field) => (
-							<div className="flex items-center justify-between gap-4">
-								<div>
-									<Label htmlFor="finished">{t.form.finished}</Label>
-									<p className="mt-0.5 text-muted-foreground text-xs">
-										{t.form.finishedHint}
-									</p>
-								</div>
-								<Switch
-									id="finished"
-									checked={field.state.value}
-									onLabel={t.form.finishedOn}
-									offLabel={t.common.notFinished}
-									onChange={(next) => {
-										field.handleChange(next);
-										setFinished(next);
-									}}
-								/>
+				<PhotoStrip drafts={photos} disabled={busy} onError={setError} />
+			)}
+
+			{showTemplates && <TemplatePicker onPick={applyTemplate} />}
+
+			<div className="flex-1" />
+
+			<div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto grid max-w-2xl gap-2 lg:sticky lg:inset-x-auto lg:bottom-4 lg:-mx-1 lg:w-auto lg:max-w-none in-[.composer-sheet]:sticky in-[.composer-sheet]:inset-x-auto in-[.composer-sheet]:bottom-0 in-[.composer-sheet]:-mx-1 in-[.composer-sheet]:max-w-none in-[.composer-sheet]:pb-4">
+				{panel && (
+					<div className="glass-strong grid max-h-[50vh] gap-5 overflow-y-auto rounded-3xl border p-4">
+						{panel === "feel" && (
+							<>
+								{entryType === "meal" && (
+									<div className="grid gap-5 sm:grid-cols-2">
+										<form.Field name="hunger_before">
+											{(field) => (
+												<ScalePicker
+													label={t.context.hungerBefore}
+													value={field.state.value}
+													onChange={field.handleChange}
+												/>
+											)}
+										</form.Field>
+										<form.Field name="fullness_after">
+											{(field) => (
+												<ScalePicker
+													label={t.context.fullnessAfter}
+													value={field.state.value}
+													onChange={field.handleChange}
+												/>
+											)}
+										</form.Field>
+									</div>
+								)}
+								<form.Field name="mood">
+									{(field) => (
+										<MoodPicker
+											value={field.state.value}
+											onChange={field.handleChange}
+										/>
+									)}
+								</form.Field>
+							</>
+						)}
+						{panel === "where" && (
+							<div className="grid gap-4 sm:grid-cols-2">
+								<form.Field name="place">
+									{(field) => (
+										<TextDetail
+											id="place"
+											label={t.form.where}
+											placeholder={t.form.wherePlaceholder}
+											value={field.state.value}
+											onChange={field.handleChange}
+										/>
+									)}
+								</form.Field>
+								<form.Field name="company">
+									{(field) => (
+										<TextDetail
+											id="company"
+											label={t.form.withWhom}
+											placeholder={t.form.withWhomPlaceholder}
+											value={field.state.value}
+											onChange={field.handleChange}
+										/>
+									)}
+								</form.Field>
 							</div>
 						)}
-					</form.Field>
-
-					{!finished && (
-						<form.Field name="unfinished_note">
-							{(field) => (
-								<div className="grid gap-2 border-border border-t pt-3">
-									<Label htmlFor="unfinished_note">
-										{t.form.whyUnfinished}{" "}
-										<span className="font-normal text-muted-foreground">
-											{t.common.optional}
-										</span>
-									</Label>
-									<Textarea
-										id="unfinished_note"
-										rows={2}
-										value={field.state.value}
-										onChange={(event) => field.handleChange(event.target.value)}
-										placeholder={t.form.unfinishedPlaceholder}
-									/>
-									<FieldError message={field.state.meta.errors[0]?.message} />
-								</div>
-							)}
-						</form.Field>
-					)}
-				</div>
-			)}
-
-			{entryType !== "water" && (
-				<ContextSection
-					defaultOpen={Boolean(
-						initialValues.hunger_before ||
-							initialValues.fullness_after ||
-							initialValues.mood ||
-							initialValues.place ||
-							initialValues.company ||
-							normalizeTags(initialValues.tags).length,
-					)}
-				>
-					{entryType === "meal" && (
-						<div className="grid gap-5 sm:grid-cols-2">
-							<form.Field name="hunger_before">
+						{panel === "tags" && (
+							<form.Field name="tags">
 								{(field) => (
-									<ScalePicker
-										label={t.context.hungerBefore}
+									<TagsInput
 										value={field.state.value}
 										onChange={field.handleChange}
 									/>
 								)}
 							</form.Field>
-							<form.Field name="fullness_after">
-								{(field) => (
-									<ScalePicker
-										label={t.context.fullnessAfter}
-										value={field.state.value}
-										onChange={field.handleChange}
-									/>
+						)}
+						{panel === "finished" && (
+							<>
+								<form.Field name="finished">
+									{(field) => (
+										<ToggleRow
+											id="finished"
+											label={t.form.finished}
+											hint={t.form.finishedHint}
+										>
+											<Switch
+												id="finished"
+												checked={field.state.value}
+												onLabel={t.form.finishedOn}
+												offLabel={t.common.notFinished}
+												onChange={(next) => {
+													field.handleChange(next);
+													setFinished(next);
+												}}
+											/>
+										</ToggleRow>
+									)}
+								</form.Field>
+								{!finished && (
+									<form.Field name="unfinished_note">
+										{(field) => (
+											<div className="grid gap-2">
+												<Label htmlFor="unfinished_note">
+													{t.form.whyUnfinished}{" "}
+													<span className="font-normal text-muted-foreground">
+														{t.common.optional}
+													</span>
+												</Label>
+												<Textarea
+													id="unfinished_note"
+													rows={2}
+													value={field.state.value}
+													onChange={(event) =>
+														field.handleChange(event.target.value)
+													}
+													placeholder={t.form.unfinishedPlaceholder}
+												/>
+												<FieldError
+													message={field.state.meta.errors[0]?.message}
+												/>
+											</div>
+										)}
+									</form.Field>
 								)}
-							</form.Field>
-						</div>
-					)}
-					<form.Field name="mood">
-						{(field) => (
-							<MoodPicker
-								value={field.state.value}
-								onChange={field.handleChange}
-							/>
+							</>
 						)}
-					</form.Field>
-					<div className="grid gap-4 sm:grid-cols-2">
-						<form.Field name="place">
-							{(field) => (
-								<TextDetail
-									id="place"
-									label={t.form.where}
-									placeholder={t.form.wherePlaceholder}
-									value={field.state.value}
-									onChange={field.handleChange}
-								/>
-							)}
-						</form.Field>
-						<form.Field name="company">
-							{(field) => (
-								<TextDetail
-									id="company"
-									label={t.form.withWhom}
-									placeholder={t.form.withWhomPlaceholder}
-									value={field.state.value}
-									onChange={field.handleChange}
-								/>
-							)}
-						</form.Field>
-					</div>
-					<form.Field name="tags">
-						{(field) => (
-							<TagsInput
-								value={field.state.value}
-								onChange={field.handleChange}
-							/>
+						{panel === "favorite" && (
+							<>
+								<ToggleRow
+									id="save-template"
+									label={t.form.saveAsFavorite}
+									hint={t.form.saveAsFavoriteHint}
+								>
+									<Switch
+										id="save-template"
+										checked={saveAsTemplate}
+										onLabel={t.form.willSaveFavorite}
+										offLabel={t.form.wontSaveFavorite}
+										onChange={setSaveAsTemplate}
+									/>
+								</ToggleRow>
+								{saveAsTemplate && (
+									<div className="grid gap-2">
+										<Label htmlFor="template-name">
+											{t.form.name}{" "}
+											<span className="font-normal text-muted-foreground">
+												{t.common.optional}
+											</span>
+										</Label>
+										<Input
+											id="template-name"
+											maxLength={80}
+											value={templateName}
+											onChange={(event) => setTemplateName(event.target.value)}
+											placeholder={
+												values.entry_type === "water"
+													? t.entryTypes.water
+													: templateNameFrom(
+															values.description,
+															t.form.favoriteNamePlaceholder,
+														)
+											}
+										/>
+									</div>
+								)}
+							</>
 						)}
-					</form.Field>
-				</ContextSection>
-			)}
-
-			<form.Field name="eaten_at">
-				{(field) => (
-					<div className="grid gap-2">
-						<Label htmlFor="eaten_at">{t.form.when}</Label>
-						<input
-							id="eaten_at"
-							type="datetime-local"
-							className="h-10 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs"
-							value={field.state.value}
-							onChange={(event) => field.handleChange(event.target.value)}
-						/>
 					</div>
 				)}
-			</form.Field>
 
-			<div className="grid gap-3 rounded-xl border bg-card p-4">
-				<div className="flex items-center justify-between gap-4">
-					<div>
-						<Label htmlFor="save-template">{t.form.saveAsFavorite}</Label>
-						<p className="mt-0.5 text-muted-foreground text-xs">
-							{t.form.saveAsFavoriteHint}
-						</p>
+				{error && (
+					<p className="glass rounded-2xl border px-4 py-2 text-destructive text-sm">
+						{error}
+					</p>
+				)}
+
+				<div className="glass-strong flex items-center gap-1 rounded-full border p-1.5">
+					<div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+						{tools.map(({ id, icon: Icon, label, active }) => (
+							<button
+								key={id}
+								type="button"
+								title={label}
+								aria-label={label}
+								aria-expanded={panel === id}
+								onClick={() => togglePanel(id)}
+								className={`relative flex size-10 shrink-0 items-center justify-center rounded-full transition-colors ${
+									panel === id
+										? "bg-primary/15 text-primary"
+										: active
+											? "text-primary"
+											: "text-muted-foreground hover:bg-accent"
+								}`}
+							>
+								<Icon
+									className="size-5"
+									fill={id === "favorite" && active ? "currentColor" : "none"}
+								/>
+								{active && id !== "favorite" && (
+									<span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-primary" />
+								)}
+							</button>
+						))}
 					</div>
-					<Switch
-						id="save-template"
-						checked={saveAsTemplate}
-						onLabel={t.form.willSaveFavorite}
-						offLabel={t.form.wontSaveFavorite}
-						onChange={setSaveAsTemplate}
-					/>
+					<Button
+						type="submit"
+						disabled={busy}
+						className="glass-primary h-10 shrink-0 rounded-full px-5"
+					>
+						{busy
+							? t.form.saving
+							: isEdit
+								? t.form.saveChanges
+								: t.form.saveEntry[entryType]}
+					</Button>
 				</div>
-				{saveAsTemplate && (
-					<div className="grid gap-2 border-border border-t pt-3">
-						<Label htmlFor="template-name">
-							{t.form.name}{" "}
-							<span className="font-normal text-muted-foreground">
-								{t.common.optional}
-							</span>
-						</Label>
-						<form.Subscribe
-							selector={(state) =>
-								state.values.entry_type === "water"
-									? t.entryTypes.water
-									: templateNameFrom(
-											state.values.description,
-											t.form.favoriteNamePlaceholder,
-										)
-							}
-						>
-							{(defaultName) => (
-								<Input
-									id="template-name"
-									maxLength={80}
-									value={templateName}
-									onChange={(event) => setTemplateName(event.target.value)}
-									placeholder={defaultName}
-								/>
-							)}
-						</form.Subscribe>
-					</div>
-				)}
 			</div>
-
-			{error && <p className="text-destructive text-sm">{error}</p>}
-
-			<Button type="submit" size="lg" disabled={busy}>
-				{busy
-					? t.form.saving
-					: isEdit
-						? t.form.saveChanges
-						: t.form.saveEntry[entryType]}
-			</Button>
 		</form>
+	);
+}
+
+type Panel = "feel" | "where" | "tags" | "finished" | "favorite";
+
+function EntryTypeTabs({
+	value,
+	onChange,
+}: {
+	value: EntryType;
+	onChange: (type: EntryType) => void;
+}) {
+	const t = useT();
+	return (
+		<fieldset className="glass grid grid-cols-3 rounded-full border p-1">
+			<legend className="sr-only">{t.form.whatToAdd}</legend>
+			{ENTRY_TYPES.map((type) => {
+				const Icon = ENTRY_TYPE_ICONS[type];
+				return (
+					<button
+						key={type}
+						type="button"
+						aria-pressed={value === type}
+						onClick={() => onChange(type)}
+						className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm transition-colors ${
+							value === type
+								? "bg-card font-medium shadow-sm"
+								: "text-muted-foreground"
+						}`}
+					>
+						<Icon className="size-4" />
+						{t.entryTypes[type]}
+					</button>
+				);
+			})}
+		</fieldset>
+	);
+}
+
+function WhenChip({
+	value,
+	open,
+	onToggle,
+}: {
+	value: string;
+	open: boolean;
+	onToggle: () => void;
+}) {
+	const t = useT();
+	const locale = useDateLocale();
+	const date = new Date(value);
+	const valid = !Number.isNaN(date.getTime());
+	const label = !valid
+		? t.form.when
+		: isToday(date)
+			? `${t.nav.today}, ${format(date, "HH:mm")}`
+			: format(date, "EEE d MMM, HH:mm", { locale });
+	return (
+		<button
+			type="button"
+			aria-expanded={open}
+			aria-label={`${t.form.when}: ${label}`}
+			onClick={onToggle}
+			className={`glass flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm ${
+				open ? "text-primary" : ""
+			}`}
+		>
+			<Clock className="size-3.5 text-muted-foreground" />
+			{label}
+			<ChevronDown
+				className={`size-3.5 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+			/>
+		</button>
+	);
+}
+
+function WhenPanel({
+	value,
+	onChange,
+}: {
+	value: string;
+	onChange: (value: string) => void;
+}) {
+	const t = useT();
+	const language = useLanguage();
+	const rtf = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+	const quick: { label: string; minutes: number }[] = [
+		{ label: rtf.format(0, "second"), minutes: 0 },
+		{ label: rtf.format(-30, "minute"), minutes: 30 },
+		{ label: rtf.format(-1, "hour"), minutes: 60 },
+		{ label: rtf.format(-2, "hour"), minutes: 120 },
+	];
+	const toLocal = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm");
+	return (
+		<div className="glass grid gap-3 rounded-3xl border p-4">
+			<div className="flex flex-wrap gap-2">
+				{quick.map(({ label, minutes }) => (
+					<button
+						key={minutes}
+						type="button"
+						onClick={() =>
+							onChange(toLocal(new Date(Date.now() - minutes * 60_000)))
+						}
+						className="rounded-full border px-3 py-1.5 text-sm first-letter:uppercase hover:bg-accent"
+					>
+						{label}
+					</button>
+				))}
+			</div>
+			<label className="sr-only" htmlFor="eaten_at">
+				{t.form.when}
+			</label>
+			<input
+				id="eaten_at"
+				type="datetime-local"
+				className="h-10 rounded-xl border border-input bg-transparent px-3 py-1 text-sm"
+				value={value}
+				onChange={(event) => onChange(event.target.value)}
+			/>
+		</div>
+	);
+}
+
+function ToggleRow({
+	id,
+	label,
+	hint,
+	children,
+}: {
+	id: string;
+	label: string;
+	hint: string;
+	children: ReactNode;
+}) {
+	return (
+		<div className="flex items-center justify-between gap-4">
+			<div>
+				<Label htmlFor={id}>{label}</Label>
+				<p className="mt-0.5 text-muted-foreground text-xs">{hint}</p>
+			</div>
+			{children}
+		</div>
 	);
 }

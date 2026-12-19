@@ -145,6 +145,7 @@ export const ca: Messages = {
 		tabWeek: "Setmana",
 		tabCalendar: "Calendari",
 		searchLabel: "Cerca a l’historial",
+		clearSearch: "Esborra la cerca",
 		searchPlaceholder: "Cerca: llenties, restaurant…",
 		noResults: "No hi ha resultats per a aquesta cerca.",
 		noMealsYet: "Encara no hi ha àpats registrats.",

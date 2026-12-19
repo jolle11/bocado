@@ -143,6 +143,7 @@ export const pt: Messages = {
 		tabWeek: "Semana",
 		tabCalendar: "Calendário",
 		searchLabel: "Pesquisar no histórico",
+		clearSearch: "Limpar pesquisa",
 		searchPlaceholder: "Pesquisar: lentilhas, restaurante…",
 		noResults: "Não há resultados para esta pesquisa.",
 		noMealsYet: "Ainda não há refeições registadas.",

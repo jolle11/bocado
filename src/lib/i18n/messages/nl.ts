@@ -147,6 +147,7 @@ export const nl: Messages = {
 		tabWeek: "Week",
 		tabCalendar: "Kalender",
 		searchLabel: "Zoeken in geschiedenis",
+		clearSearch: "Zoekopdracht wissen",
 		searchPlaceholder: "Zoeken: linzen, restaurant…",
 		noResults: "Geen resultaten voor deze zoekopdracht.",
 		noMealsYet: "Nog geen maaltijden geregistreerd.",

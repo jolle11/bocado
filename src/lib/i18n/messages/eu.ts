@@ -143,6 +143,7 @@ export const eu: Messages = {
 		tabWeek: "Astea",
 		tabCalendar: "Egutegia",
 		searchLabel: "Bilatu historian",
+		clearSearch: "Garbitu bilaketa",
 		searchPlaceholder: "Bilatu: dilistak, jatetxea…",
 		noResults: "Ez dago emaitzarik bilaketa honetarako.",
 		noMealsYet: "Oraindik ez dago otordurik erregistratuta.",

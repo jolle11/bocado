@@ -145,6 +145,7 @@ export const gl: Messages = {
 		tabWeek: "Semana",
 		tabCalendar: "Calendario",
 		searchLabel: "Buscar no historial",
+		clearSearch: "Borrar busca",
 		searchPlaceholder: "Buscar: lentellas, restaurante…",
 		noResults: "Non hai resultados para esta busca.",
 		noMealsYet: "Aínda non hai comidas rexistradas.",

@@ -147,6 +147,7 @@ export const de: Messages = {
 		tabWeek: "Woche",
 		tabCalendar: "Kalender",
 		searchLabel: "Im Verlauf suchen",
+		clearSearch: "Suche löschen",
 		searchPlaceholder: "Suchen: Linsen, Restaurant…",
 		noResults: "Keine Ergebnisse für diese Suche.",
 		noMealsYet: "Noch keine Mahlzeiten eingetragen.",

@@ -102,10 +102,20 @@ function HistoryPage() {
 						type="search"
 						aria-label={t.diary.searchLabel}
 						placeholder={t.diary.searchPlaceholder}
-						className="pl-9"
+						className="pl-9 pr-10 [&::-webkit-search-cancel-button]:appearance-none"
 						value={text}
 						onChange={(event) => setText(event.target.value)}
 					/>
+					{text && (
+						<button
+							type="button"
+							aria-label={t.diary.clearSearch}
+							onClick={() => setText("")}
+							className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+						>
+							<X className="size-4" />
+						</button>
+					)}
 				</div>
 				{(tags.length > 0 || tag) && (
 					<div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">

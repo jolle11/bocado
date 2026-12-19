@@ -145,6 +145,7 @@ export const en: Messages = {
 		tabWeek: "Week",
 		tabCalendar: "Calendar",
 		searchLabel: "Search history",
+		clearSearch: "Clear search",
 		searchPlaceholder: "Search: lentils, restaurant…",
 		noResults: "No results for this search.",
 		noMealsYet: "No meals logged yet.",

@@ -150,6 +150,7 @@ export const es = {
 		tabWeek: "Semana",
 		tabCalendar: "Calendario",
 		searchLabel: "Buscar en el historial",
+		clearSearch: "Borrar búsqueda",
 		searchPlaceholder: "Buscar: lentejas, restaurante…",
 		noResults: "No hay resultados para esta búsqueda.",
 		noMealsYet: "Todavía no hay comidas registradas.",

@@ -145,6 +145,7 @@ export const it: Messages = {
 		tabWeek: "Settimana",
 		tabCalendar: "Calendario",
 		searchLabel: "Cerca nella cronologia",
+		clearSearch: "Cancella ricerca",
 		searchPlaceholder: "Cerca: lenticchie, ristorante…",
 		noResults: "Nessun risultato per questa ricerca.",
 		noMealsYet: "Non ci sono ancora pasti registrati.",

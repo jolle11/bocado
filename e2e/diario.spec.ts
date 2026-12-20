@@ -62,35 +62,9 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await expect(page.locator("main").getByText("Tostada con aguacate y tomate")).toBeVisible();
 
 	await page.getByRole("link", { name: "Ajustes" }).click();
-	const defaultThemeButton = page.getByRole("button", {
-		name: "Predeterminado",
-	});
-	const themeButtons = page.getByRole("button", {
-		name: /^(Predeterminado|Bosque|Atardecer|Lavanda)$/,
-	});
-	await expect(themeButtons).toHaveCount(4);
-	const themeButtonPositions = await themeButtons.evaluateAll((buttons) =>
-		buttons.map((button) => {
-			const { x, y } = button.getBoundingClientRect();
-			return { x, y };
-		}),
-	);
-	if ((page.viewportSize()?.width ?? 0) < 640) {
-		expect(themeButtonPositions[0].y).toBe(themeButtonPositions[1].y);
-		expect(themeButtonPositions[2].y).toBe(themeButtonPositions[3].y);
-		expect(themeButtonPositions[2].y).toBeGreaterThan(
-			themeButtonPositions[0].y,
-		);
-	} else {
-		expect(new Set(themeButtonPositions.map(({ y }) => y)).size).toBe(1);
-	}
-	await expect
-		.poll(() =>
-			defaultThemeButton.evaluate(
-				(button) => button.scrollWidth <= button.clientWidth,
-			),
-		)
-		.toBe(true);
+	const themeButtons = page.getByRole("group", { name: "Apariencia" }).getByRole("button");
+	await expect(themeButtons).toHaveCount(8);
+	await expect(page.getByRole("button", { name: "Predeterminado" })).toHaveAttribute("aria-pressed", "true");
 	await page.getByRole("button", { name: "Lavanda" }).click();
 	await expect(page.locator("html")).toHaveClass(/theme-lavender/);
 	await page.getByRole("button", { name: "Activar tema oscuro" }).click();

@@ -70,6 +70,10 @@ export const eu: Messages = {
 		forest: "Basoa",
 		sunset: "Ilunabarra",
 		lavender: "Izpilikua",
+		ocean: "Ozeanoa",
+		rose: "Arrosa",
+		honey: "Eztia",
+		graphite: "Grafitoa",
 	},
 	validation: {
 		maxChars: (max: number) => `Gehienez ${max} karaktere`,

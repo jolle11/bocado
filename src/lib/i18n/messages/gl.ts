@@ -70,6 +70,10 @@ export const gl: Messages = {
 		forest: "Bosque",
 		sunset: "Solpor",
 		lavender: "Lavanda",
+		ocean: "Océano",
+		rose: "Rosa",
+		honey: "Mel",
+		graphite: "Grafito",
 	},
 	validation: {
 		maxChars: (max: number) => `Máximo ${max} caracteres`,

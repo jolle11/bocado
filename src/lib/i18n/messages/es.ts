@@ -75,6 +75,10 @@ export const es = {
 		forest: "Bosque",
 		sunset: "Atardecer",
 		lavender: "Lavanda",
+		ocean: "Océano",
+		rose: "Rosa",
+		honey: "Miel",
+		graphite: "Grafito",
 	},
 	validation: {
 		maxChars: (max: number) => `Máximo ${max} caracteres`,

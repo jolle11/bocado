@@ -70,6 +70,10 @@ export const nl: Messages = {
 		forest: "Bos",
 		sunset: "Zonsondergang",
 		lavender: "Lavendel",
+		ocean: "Oceaan",
+		rose: "Roze",
+		honey: "Honing",
+		graphite: "Grafiet",
 	},
 	validation: {
 		maxChars: (max: number) => `Maximaal ${max} tekens`,

@@ -14,6 +14,10 @@ export const THEME_PALETTES = [
 	{ id: "forest", swatch: "#478455" },
 	{ id: "sunset", swatch: "#d36b52" },
 	{ id: "lavender", swatch: "#7469a8" },
+	{ id: "ocean", swatch: "#3b6fb6" },
+	{ id: "rose", swatch: "#c2577a" },
+	{ id: "honey", swatch: "#b8862a" },
+	{ id: "graphite", swatch: "#5b6270" },
 ] as const;
 
 export type ThemePalette = (typeof THEME_PALETTES)[number]["id"];
@@ -114,6 +118,10 @@ const THEME_COLORS: Record<ThemePalette, Record<ResolvedThemeMode, string>> = {
 	forest: { light: "#dcebdc", dark: "#0d1710" },
 	sunset: { light: "#f5ded0", dark: "#1c100d" },
 	lavender: { light: "#e6e0f2", dark: "#13101d" },
+	ocean: { light: "#dde7f4", dark: "#0b1220" },
+	rose: { light: "#f6dde4", dark: "#1c0f14" },
+	honey: { light: "#f5ead0", dark: "#1a150b" },
+	graphite: { light: "#e4e6ea", dark: "#111317" },
 };
 
 function isPalette(value: unknown): value is ThemePalette {
@@ -374,9 +382,7 @@ export function applyTheme({ palette, mode }: ThemePreference) {
 	const resolvedMode = resolveThemeMode(mode);
 	document.documentElement.classList.remove(
 		"dark",
-		"theme-forest",
-		"theme-sunset",
-		"theme-lavender",
+		...THEME_PALETTES.map((option) => `theme-${option.id}`),
 	);
 	if (palette !== "default") {
 		document.documentElement.classList.add(`theme-${palette}`);

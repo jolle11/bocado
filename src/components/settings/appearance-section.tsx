@@ -1,4 +1,4 @@
-import { Languages, Monitor, Moon, Palette, Sun } from "lucide-react";
+import { Check, Languages, Monitor, Moon, Palette, Sun } from "lucide-react";
 import { LANGUAGES, type Language, useLanguage, useT } from "#/lib/i18n";
 import { setLanguage, THEME_PALETTES, useTheme } from "#/lib/preferences";
 
@@ -15,27 +15,38 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 				<Palette className="size-4 text-muted-foreground" />
 				<h2 className="font-medium">{t.settings.appearance}</h2>
 			</div>
-			<div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-				{THEME_PALETTES.map((option) => (
-					<button
-						key={option.id}
-						type="button"
-						onClick={() => setPalette(option.id)}
-						className={`flex min-w-0 flex-col items-center gap-2 rounded-xl border p-2 text-xs ${
-							palette === option.id
-								? "border-primary bg-primary/10 text-primary"
-								: "border-border text-muted-foreground"
-						}`}
-					>
-						<span
-							className="size-7 rounded-full border border-black/10 shadow-sm"
-							style={{ backgroundColor: option.swatch }}
-						/>
-						<span className="w-full min-w-0 whitespace-nowrap text-center leading-tight">
-							{t.palettes[option.id]}
-						</span>
-					</button>
-				))}
+			<div className="flex items-center gap-3">
+				<fieldset
+					aria-label={t.settings.appearance}
+					className="-m-1 flex min-w-0 flex-1 flex-wrap gap-2 border-0 p-1"
+				>
+					{THEME_PALETTES.map((option) => {
+						const selected = palette === option.id;
+						return (
+							<button
+								key={option.id}
+								type="button"
+								aria-pressed={selected}
+								aria-label={t.palettes[option.id]}
+								title={t.palettes[option.id]}
+								onClick={() => setPalette(option.id)}
+								className={`grid size-8 place-items-center rounded-full border border-black/10 shadow-sm transition-transform active:scale-90 ${
+									selected
+										? "ring-2 ring-primary ring-offset-2 ring-offset-background"
+										: ""
+								}`}
+								style={{ backgroundColor: option.swatch }}
+							>
+								{selected && (
+									<Check className="size-4 text-white" strokeWidth={3} />
+								)}
+							</button>
+						);
+					})}
+				</fieldset>
+				<span className="shrink-0 text-muted-foreground text-sm">
+					{t.palettes[palette]}
+				</span>
 			</div>
 			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
 				<button

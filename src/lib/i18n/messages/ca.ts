@@ -70,6 +70,10 @@ export const ca: Messages = {
 		forest: "Bosc",
 		sunset: "Posta de sol",
 		lavender: "Lavanda",
+		ocean: "Oceà",
+		rose: "Rosa",
+		honey: "Mel",
+		graphite: "Grafit",
 	},
 	validation: {
 		maxChars: (max: number) => `Màxim ${max} caràcters`,

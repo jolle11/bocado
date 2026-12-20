@@ -16,7 +16,11 @@ function EditMealPage() {
 			<header className="pt-2">
 				<h1 className="font-semibold text-2xl">{t.meal.editEntry}</h1>
 			</header>
-			<EditMealEditor mealId={mealId} onDone={() => navigate({ to: "/app" })} />
+			<EditMealEditor
+				mealId={mealId}
+				externalSubmitOnMobile
+				onDone={() => navigate({ to: "/app" })}
+			/>
 		</div>
 	);
 }

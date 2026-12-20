@@ -22,7 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppLoadingShell } from "#/components/app-loading-shell";
 import { ComposerSheet } from "#/components/composer-sheet";
 import { DisplayControls } from "#/components/display-controls";
-import { NEW_MEAL_FORM_ID } from "#/components/meal-editors";
+import { EDIT_MEAL_FORM_ID, NEW_MEAL_FORM_ID } from "#/components/meal-editors";
 import { Kbd, ShortcutsDialog } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useAuth } from "#/lib/auth";
@@ -59,6 +59,7 @@ function AppLayout() {
 	useOfflineSync(user?.id);
 	useHotkey("n", () => composer.openNew(), isLoggedIn);
 	const isHistoryPage = pathname === "/history";
+	const isEditPage = pathname.startsWith("/edit/");
 
 	const scrollToTop = () => {
 		mainRef.current?.scrollTo({ top: 0, behavior: "smooth" });
@@ -117,12 +118,14 @@ function AppLayout() {
 						icon={<UtensilsCrossed className="size-5" />}
 						label={t.nav.today}
 					/>
-					{pathname === "/new" ? (
+					{pathname === "/new" || isEditPage ? (
 						<button
 							type="submit"
-							form={NEW_MEAL_FORM_ID}
+							form={isEditPage ? EDIT_MEAL_FORM_ID : NEW_MEAL_FORM_ID}
 							className="justify-self-center"
-							aria-label={t.form.saveEntry.meal}
+							aria-label={
+								isEditPage ? t.form.saveChanges : t.form.saveEntry.meal
+							}
 						>
 							<span className="glass-primary flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
 								<Check className="size-7" />

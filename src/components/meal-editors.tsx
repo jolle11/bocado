@@ -84,12 +84,17 @@ export function NewMealEditor({
 
 export const NEW_MEAL_FORM_ID = "new-meal-form";
 
+export const EDIT_MEAL_FORM_ID = "edit-meal-form";
+
 export function EditMealEditor({
 	mealId,
 	onDone,
+	externalSubmitOnMobile = false,
 }: {
 	mealId: string;
 	onDone: () => void;
+	/** En móvil se guarda con el botón central de la barra de navegación. */
+	externalSubmitOnMobile?: boolean;
 }) {
 	const { data: meal, isLoading, isError } = useMeal(mealId);
 	const updateMeal = useUpdateMeal();
@@ -129,6 +134,8 @@ export function EditMealEditor({
 				tags: normalizeTags(meal.tags),
 			}}
 			isEdit
+			formId={externalSubmitOnMobile ? EDIT_MEAL_FORM_ID : undefined}
+			externalSubmitOnMobile={externalSubmitOnMobile}
 			onSubmit={async (values) => {
 				await updateMeal.mutateAsync({ id: meal.id, data: values });
 				onDone();

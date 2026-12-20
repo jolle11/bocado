@@ -1,7 +1,7 @@
 import { Droplets } from "lucide-react";
-import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { Switch } from "#/components/ui/switch";
 import { useLanguage, useT } from "#/lib/i18n";
 import {
 	useWaterGoalPreference,
@@ -21,26 +21,22 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 			id="agua"
 			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
 		>
-			<div className="flex items-center gap-2">
-				<Droplets className="size-4 text-muted-foreground" />
-				<div>
-					<h2 className="font-medium">{t.settings.waterTitle}</h2>
+			<div className="flex items-center gap-3">
+				<Droplets className="size-4 shrink-0 text-muted-foreground" />
+				<div className="min-w-0 flex-1">
+					<h2 id="water-title" className="font-medium">
+						{t.settings.waterTitle}
+					</h2>
 					<p className="text-muted-foreground text-sm">
 						{t.settings.waterHint}
 					</p>
 				</div>
+				<Switch
+					aria-labelledby="water-title"
+					checked={waterGoal.enabled}
+					onCheckedChange={(enabled) => setWaterGoal({ ...waterGoal, enabled })}
+				/>
 			</div>
-			<Button
-				variant="outline"
-				className="justify-start"
-				aria-pressed={waterGoal.enabled}
-				onClick={() =>
-					setWaterGoal({ ...waterGoal, enabled: !waterGoal.enabled })
-				}
-			>
-				<Droplets className="size-4" />
-				{waterGoal.enabled ? t.settings.waterDisable : t.settings.waterEnable}
-			</Button>
 			{waterGoal.enabled && (
 				<div className="flex flex-col gap-2 rounded-xl border p-3">
 					<div className="grid grid-cols-4 gap-2">

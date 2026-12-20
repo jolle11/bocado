@@ -1,7 +1,7 @@
-import { Bell, BellOff } from "lucide-react";
+import { Bell } from "lucide-react";
 import { useState } from "react";
-import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { Switch } from "#/components/ui/switch";
 import { useT } from "#/lib/i18n";
 import { useReminderPreferences } from "#/lib/preferences";
 import {
@@ -45,32 +45,25 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 			id="recordatorios"
 			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
 		>
-			<div className="flex items-center gap-2">
-				<Bell className="size-4 text-muted-foreground" />
-				<div>
-					<h2 className="font-medium">{t.settings.remindersTitle}</h2>
+			<div className="flex items-center gap-3">
+				<Bell className="size-4 shrink-0 text-muted-foreground" />
+				<div className="min-w-0 flex-1">
+					<h2 id="reminders-title" className="font-medium">
+						{t.settings.remindersTitle}
+					</h2>
 					<p className="text-muted-foreground text-sm">
 						{t.settings.remindersHint}
 					</p>
 				</div>
+				<Switch
+					aria-labelledby="reminders-title"
+					checked={reminders.enabled}
+					onCheckedChange={toggleReminders}
+					disabled={
+						pushPending || (!reminders.enabled && !supportsPushNotifications())
+					}
+				/>
 			</div>
-			<Button
-				variant="outline"
-				className="justify-start"
-				onClick={toggleReminders}
-				disabled={
-					pushPending || (!reminders.enabled && !supportsPushNotifications())
-				}
-			>
-				{reminders.enabled ? (
-					<BellOff className="size-4" />
-				) : (
-					<Bell className="size-4" />
-				)}
-				{reminders.enabled
-					? t.settings.remindersDisable
-					: t.settings.remindersEnable}
-			</Button>
 			{!supportsPushNotifications() && (
 				<p className="text-muted-foreground text-xs">
 					{t.settings.remindersUnsupported}
@@ -83,28 +76,16 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 						const preference = reminders.meals[meal];
 						return (
 							<div key={meal} className="flex items-center gap-3">
-								<button
-									type="button"
-									className={`flex-1 rounded-lg border px-3 py-2 text-left text-sm ${preference.enabled ? "border-primary bg-primary/10 text-primary" : "text-muted-foreground"}`}
-									onClick={() =>
-										setReminders({
-											...reminders,
-											meals: {
-												...reminders.meals,
-												[meal]: {
-													...preference,
-													enabled: !preference.enabled,
-												},
-											},
-										})
-									}
+								<span
+									id={`reminder-${meal}`}
+									className={`flex-1 text-sm ${preference.enabled ? "" : "text-muted-foreground"}`}
 								>
 									{t.mealTypes[meal]}
-								</button>
+								</span>
 								<Input
 									type="time"
 									aria-label={t.settings.reminderTime(t.mealTypes[meal])}
-									className="w-32"
+									className="w-28"
 									value={preference.time}
 									disabled={!preference.enabled}
 									onChange={(event) =>
@@ -116,6 +97,19 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 													...preference,
 													time: event.target.value,
 												},
+											},
+										})
+									}
+								/>
+								<Switch
+									aria-labelledby={`reminder-${meal}`}
+									checked={preference.enabled}
+									onCheckedChange={(enabled) =>
+										setReminders({
+											...reminders,
+											meals: {
+												...reminders.meals,
+												[meal]: { ...preference, enabled },
 											},
 										})
 									}

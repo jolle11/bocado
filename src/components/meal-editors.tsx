@@ -69,6 +69,8 @@ export function NewMealEditor({
 				...prefill,
 			}}
 			showTemplates
+			formId={NEW_MEAL_FORM_ID}
+			externalSubmitOnMobile
 			onSubmit={async (values) => {
 				const result = await createMeal.mutateAsync(values);
 				if ("queued" in result) {
@@ -79,6 +81,8 @@ export function NewMealEditor({
 		/>
 	);
 }
+
+export const NEW_MEAL_FORM_ID = "new-meal-form";
 
 export function EditMealEditor({
 	mealId,

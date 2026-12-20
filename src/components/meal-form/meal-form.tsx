@@ -54,6 +54,8 @@ export function MealForm({
 	isEdit = false,
 	onSubmit,
 	showTemplates = false,
+	formId,
+	externalSubmitOnMobile = false,
 }: {
 	initialValues: MealFormValues;
 	/** Editing an existing entry: the button says "Save changes". */
@@ -61,6 +63,10 @@ export function MealForm({
 	onSubmit: (values: MealFormValues) => Promise<void>;
 	/** Muestra los favoritos para rellenar el formulario (solo al crear). */
 	showTemplates?: boolean;
+	/** id del <form>, para poder enviarlo desde un botón externo. */
+	formId?: string;
+	/** En móvil el envío lo hace un botón externo (p. ej. el + de la barra). */
+	externalSubmitOnMobile?: boolean;
 }) {
 	const { startUpload, isUploading } = useUploadThing("mealImage", {
 		headers: () => ({
@@ -223,9 +229,11 @@ export function MealForm({
 
 	return (
 		<form
+			id={formId}
 			className="flex flex-col gap-4 pb-24 lg:min-h-[calc(100dvh-12rem)] lg:pb-0 in-[.composer-sheet]:min-h-0 in-[.composer-sheet]:flex-1 in-[.composer-sheet]:pb-0"
 			onSubmit={(event) => {
 				event.preventDefault();
+				if (busy) return;
 				form.handleSubmit();
 			}}
 		>
@@ -528,7 +536,9 @@ export function MealForm({
 				)}
 
 				<div className="glass-strong flex items-center gap-1 rounded-full border p-1.5">
-					<div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">
+					<div
+						className={`flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto ${externalSubmitOnMobile ? "max-lg:justify-around" : ""}`}
+					>
 						{tools.map(({ id, icon: Icon, label, active }) => (
 							<button
 								key={id}
@@ -558,7 +568,7 @@ export function MealForm({
 					<Button
 						type="submit"
 						disabled={busy}
-						className="glass-primary h-10 shrink-0 rounded-full px-5"
+						className={`glass-primary h-10 shrink-0 rounded-full px-5 ${externalSubmitOnMobile ? "max-lg:hidden" : ""}`}
 					>
 						{busy
 							? t.form.saving

@@ -9,6 +9,7 @@ import {
 import {
 	ArrowUp,
 	CalendarDays,
+	Check,
 	Keyboard,
 	MessageCircle,
 	PanelLeftClose,
@@ -21,6 +22,7 @@ import { useEffect, useRef, useState } from "react";
 import { AppLoadingShell } from "#/components/app-loading-shell";
 import { ComposerSheet } from "#/components/composer-sheet";
 import { DisplayControls } from "#/components/display-controls";
+import { NEW_MEAL_FORM_ID } from "#/components/meal-editors";
 import { Kbd, ShortcutsDialog } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useAuth } from "#/lib/auth";
@@ -115,16 +117,29 @@ function AppLayout() {
 						icon={<UtensilsCrossed className="size-5" />}
 						label={t.nav.today}
 					/>
-					<Link
-						to="/new"
-						search={{ mealType: undefined }}
-						className="justify-self-center"
-						aria-label={t.common.addMeal}
-					>
-						<span className="glass-primary flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
-							<Plus className="size-7" />
-						</span>
-					</Link>
+					{pathname === "/new" ? (
+						<button
+							type="submit"
+							form={NEW_MEAL_FORM_ID}
+							className="justify-self-center"
+							aria-label={t.form.saveEntry.meal}
+						>
+							<span className="glass-primary flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+								<Check className="size-7" />
+							</span>
+						</button>
+					) : (
+						<Link
+							to="/new"
+							search={{ mealType: undefined }}
+							className="justify-self-center"
+							aria-label={t.common.addMeal}
+						>
+							<span className="glass-primary flex size-12 items-center justify-center rounded-full bg-primary text-primary-foreground">
+								<Plus className="size-7" />
+							</span>
+						</Link>
+					)}
 					<NavItem
 						to="/history"
 						icon={<CalendarDays className="size-5" />}

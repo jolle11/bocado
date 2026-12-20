@@ -73,12 +73,10 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await page.getByRole("button", { name: "Activar tema claro" }).click();
 	await expect(page.locator("html")).toHaveClass(/theme-lavender/);
 	await expect(page.locator("html")).not.toHaveClass(/dark/);
-	await page
-		.getByRole("button", { name: "Las fotos están visibles" })
-		.click();
-	await expect(
-		page.getByRole("button", { name: "Las fotos están ocultas" }),
-	).toBeVisible();
+	const photosSwitch = page.getByRole("switch", { name: "Fotos en el diario" });
+	await expect(photosSwitch).toHaveAttribute("aria-checked", "true");
+	await photosSwitch.click();
+	await expect(photosSwitch).toHaveAttribute("aria-checked", "false");
 	await page.getByRole("button", { name: "Elegir periodo" }).click();
 	const visibleDateInputs = page.locator(
 		"#share-visible-from, #share-visible-until",

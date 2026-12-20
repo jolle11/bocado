@@ -15,10 +15,10 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 				<Palette className="size-4 text-muted-foreground" />
 				<h2 className="font-medium">{t.settings.appearance}</h2>
 			</div>
-			<div className="flex items-center gap-3">
+			<div className="flex flex-col gap-1.5">
 				<fieldset
 					aria-label={t.settings.appearance}
-					className="-m-1 flex min-w-0 flex-1 flex-wrap gap-2 border-0 p-1"
+					className="-m-1 flex min-w-0 items-center justify-between gap-1 border-0 p-1"
 				>
 					{THEME_PALETTES.map((option) => {
 						const selected = palette === option.id;
@@ -30,7 +30,7 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 								aria-label={t.palettes[option.id]}
 								title={t.palettes[option.id]}
 								onClick={() => setPalette(option.id)}
-								className={`grid size-8 place-items-center rounded-full border border-black/10 shadow-sm transition-transform active:scale-90 ${
+								className={`grid size-8 shrink-0 place-items-center rounded-full border border-black/10 shadow-sm transition-transform active:scale-90 ${
 									selected
 										? "ring-2 ring-primary ring-offset-2 ring-offset-background"
 										: ""
@@ -44,9 +44,12 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 						);
 					})}
 				</fieldset>
-				<span className="shrink-0 text-muted-foreground text-sm">
+				<p
+					className="text-center text-muted-foreground text-sm"
+					aria-live="polite"
+				>
 					{t.palettes[palette]}
-				</span>
+				</p>
 			</div>
 			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
 				<button

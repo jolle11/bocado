@@ -9,7 +9,7 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import { serviceWorkerPlugin } from "./scripts/service-worker-plugin";
 
-const config = defineConfig({
+const config = defineConfig(({ command }) => ({
 	resolve: { tsconfigPaths: true },
 	test: {
 		environment: "jsdom",
@@ -22,7 +22,7 @@ const config = defineConfig({
 		teardownTimeout: 60_000,
 	},
 	plugins: [
-		devtools(),
+		...(command === "serve" ? [devtools()] : []),
 		nitro({
 			rollupConfig: { external: [/^@sentry\//] },
 			routeRules: {
@@ -41,6 +41,6 @@ const config = defineConfig({
 		viteReact(),
 		serviceWorkerPlugin(),
 	],
-});
+}));
 
 export default config;

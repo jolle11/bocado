@@ -4,6 +4,7 @@ import {
 	endOfWeek,
 	format,
 	isSameDay,
+	isSameWeek,
 	startOfWeek,
 	subWeeks,
 } from "date-fns";
@@ -34,6 +35,7 @@ function WeekPage() {
 	const waterGoalMl = waterGoal.enabled ? waterGoal.ml : null;
 	const weekStart = startOfWeek(anchor, { weekStartsOn: 1 });
 	const weekEnd = endOfWeek(anchor, { weekStartsOn: 1 });
+	const isCurrentWeek = isSameWeek(anchor, today, { weekStartsOn: 1 });
 	const { data: meals, isLoading } = useMealsInRange(weekStart, weekEnd);
 	const previousWeekStart = subWeeks(weekStart, 1);
 	const previousWeekEnd = endOfWeek(previousWeekStart, { weekStartsOn: 1 });
@@ -81,13 +83,15 @@ function WeekPage() {
 							{format(weekStart, t.dates.dayShort, { locale })} –{" "}
 							{format(weekEnd, t.dates.dateShort, { locale })}
 						</p>
-						<button
-							type="button"
-							onClick={() => setAnchor(today)}
-							className="text-primary text-xs"
-						>
-							{t.diary.backToThisWeek}
-						</button>
+						{!isCurrentWeek && (
+							<button
+								type="button"
+								onClick={() => setAnchor(today)}
+								className="mt-1.5 rounded-full bg-primary/15 px-3 py-1 font-medium text-primary text-xs transition-colors hover:bg-primary/25"
+							>
+								{t.diary.backToThisWeek}
+							</button>
+						)}
 						<p className="mt-1 hidden items-center justify-center gap-1 text-muted-foreground text-xs lg:flex">
 							<Kbd>←</Kbd>
 							<Kbd>→</Kbd> {t.diary.changeWeekHint}

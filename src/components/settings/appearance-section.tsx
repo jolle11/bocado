@@ -1,4 +1,12 @@
-import { Check, Languages, Monitor, Moon, Palette, Sun } from "lucide-react";
+import {
+	Check,
+	ChevronDown,
+	Languages,
+	Monitor,
+	Moon,
+	Palette,
+	Sun,
+} from "lucide-react";
 import { LANGUAGES, type Language, useLanguage, useT } from "#/lib/i18n";
 import { setLanguage, THEME_PALETTES, useTheme } from "#/lib/preferences";
 
@@ -110,18 +118,21 @@ export function LanguageSection({ className = "" }: { className?: string }) {
 					</p>
 				</div>
 			</div>
-			<select
-				id="language-select"
-				value={language}
-				onChange={(event) => setLanguage(event.target.value as Language)}
-				className="h-10 rounded-md border border-input bg-transparent px-3 text-sm shadow-xs dark:bg-input/30"
-			>
-				{LANGUAGES.map((option) => (
-					<option key={option.code} value={option.code} lang={option.code}>
-						{option.label}
-					</option>
-				))}
-			</select>
+			<div className="relative">
+				<select
+					id="language-select"
+					value={language}
+					onChange={(event) => setLanguage(event.target.value as Language)}
+					className="h-10 w-full appearance-none rounded-md border border-input bg-transparent pr-10 pl-3 text-sm shadow-xs dark:bg-input/30"
+				>
+					{LANGUAGES.map((option) => (
+						<option key={option.code} value={option.code} lang={option.code}>
+							{option.label}
+						</option>
+					))}
+				</select>
+				<ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground" />
+			</div>
 		</section>
 	);
 }

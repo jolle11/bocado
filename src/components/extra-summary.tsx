@@ -24,7 +24,7 @@ export function ExtraSummary({
 			aria-label={t.extras.summaryLabel(period)}
 		>
 			<div className="flex items-center gap-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
 					<Sparkles className="size-5" />
 				</div>
 				<div>

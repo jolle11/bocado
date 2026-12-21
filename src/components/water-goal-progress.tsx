@@ -16,7 +16,7 @@ export function WaterGoalProgress({
 	return (
 		<section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
 			<div className="flex items-center gap-3">
-				<div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600">
+				<div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
 					<Droplets className="size-5" />
 				</div>
 				<div className="flex-1">

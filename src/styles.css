@@ -774,6 +774,18 @@ a {
   --ring: oklch(0.82 0.16 80);
 }
 
+/* Popovers follow each palette's card color; destructive stays readable on dark surfaces */
+:root {
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+}
+.dark {
+  --popover: var(--card);
+  --popover-foreground: var(--card-foreground);
+  --destructive: oklch(0.7 0.18 25);
+  --destructive-foreground: oklch(0.7 0.18 25);
+}
+
 /* ───────────── Liquid glass ───────────── */
 :root {
   --glass-alpha: 52%;

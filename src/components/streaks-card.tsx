@@ -28,7 +28,7 @@ export function StreaksCard({ today }: { today: Date }) {
 		>
 			<Streak
 				icon={<Flame className="size-5" />}
-				tone="bg-orange-500/10 text-orange-600"
+				tone="bg-orange-500/10 text-orange-600 dark:text-orange-400"
 				value={streaks.logging}
 				label={t.streaks.logging}
 				best={streaks.bestLogging}
@@ -36,7 +36,7 @@ export function StreaksCard({ today }: { today: Date }) {
 			{streaks.water !== null ? (
 				<Streak
 					icon={<Droplets className="size-5" />}
-					tone="bg-sky-500/10 text-sky-600"
+					tone="bg-sky-500/10 text-sky-600 dark:text-sky-400"
 					value={streaks.water}
 					label={t.streaks.water}
 					best={streaks.bestWater ?? 0}

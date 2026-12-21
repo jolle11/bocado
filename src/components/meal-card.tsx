@@ -57,8 +57,8 @@ export function MealCard({
 						<div
 							className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
 								entryType === "water"
-									? "bg-sky-500/10 text-sky-600"
-									: "bg-amber-500/10 text-amber-600"
+									? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
+									: "bg-amber-500/10 text-amber-600 dark:text-amber-400"
 							}`}
 						>
 							{entryType === "water" ? (

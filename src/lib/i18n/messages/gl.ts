@@ -25,6 +25,8 @@ export const gl: Messages = {
 		sending: "Enviando…",
 		email: "Correo electrónico",
 		password: "Contrasinal",
+		showPassword: "Amosar contrasinal",
+		hidePassword: "Ocultar contrasinal",
 		start: "inicio",
 		today: "hoxe",
 		weekdayInitials: ["L", "M", "M", "X", "V", "S", "D"],

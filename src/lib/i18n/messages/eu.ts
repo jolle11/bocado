@@ -25,6 +25,8 @@ export const eu: Messages = {
 		sending: "Bidaltzen…",
 		email: "Helbide elektronikoa",
 		password: "Pasahitza",
+		showPassword: "Erakutsi pasahitza",
+		hidePassword: "Ezkutatu pasahitza",
 		start: "hasiera",
 		today: "gaur",
 		weekdayInitials: ["Al", "Ar", "Az", "Og", "Or", "Lr", "Ig"],

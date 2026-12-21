@@ -4,6 +4,7 @@ import { DisplayControls } from "#/components/display-controls";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { PasswordInput } from "#/components/ui/password-input";
 import { register } from "#/lib/auth";
 import { useT } from "#/lib/i18n";
 
@@ -71,10 +72,9 @@ function RegisterPage() {
 				</div>
 				<div className="grid gap-2">
 					<Label htmlFor="password">{t.common.password}</Label>
-					<Input
+					<PasswordInput
 						id="password"
 						name="password"
-						type="password"
 						required
 						autoComplete="new-password"
 					/>

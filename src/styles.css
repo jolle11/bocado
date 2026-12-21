@@ -878,3 +878,9 @@ nav .glass {
     inset 0 0 0 1px var(--glass-edge-soft),
     0 30px 80px -20px rgba(0, 0, 0, 0.45);
 }
+
+/* Hide native password reveal buttons; PasswordInput provides its own toggle. */
+input::-ms-reveal,
+input::-ms-clear {
+	display: none;
+}

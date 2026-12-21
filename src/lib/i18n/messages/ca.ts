@@ -25,6 +25,8 @@ export const ca: Messages = {
 		sending: "Enviant…",
 		email: "Correu electrònic",
 		password: "Contrasenya",
+		showPassword: "Mostra la contrasenya",
+		hidePassword: "Amaga la contrasenya",
 		start: "inici",
 		today: "avui",
 		weekdayInitials: ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"],

@@ -25,6 +25,8 @@ export const en: Messages = {
 		sending: "Sending…",
 		email: "Email",
 		password: "Password",
+		showPassword: "Show password",
+		hidePassword: "Hide password",
 		start: "start",
 		today: "today",
 		weekdayInitials: ["M", "T", "W", "T", "F", "S", "S"],

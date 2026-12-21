@@ -29,6 +29,8 @@ export const es = {
 		sending: "Enviando…",
 		email: "Email",
 		password: "Contraseña",
+		showPassword: "Mostrar contraseña",
+		hidePassword: "Ocultar contraseña",
 		start: "inicio",
 		today: "hoy",
 		weekdayInitials: ["L", "M", "X", "J", "V", "S", "D"],

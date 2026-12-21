@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { PasswordInput } from "#/components/ui/password-input";
 import { deleteAccount, exportAccountData } from "#/lib/account";
 import { useT } from "#/lib/i18n";
 import { toast } from "#/lib/toast";
@@ -110,9 +111,8 @@ export function DeleteAccountSection({
 				>
 					<div className="grid gap-1.5">
 						<Label htmlFor="delete-password">{t.settings.yourPassword}</Label>
-						<Input
+						<PasswordInput
 							id="delete-password"
-							type="password"
 							autoComplete="current-password"
 							required
 							value={password}

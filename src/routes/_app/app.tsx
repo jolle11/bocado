@@ -223,7 +223,8 @@ function RepeatYesterday({
 			<h2 className="flex items-center gap-1.5 font-medium text-muted-foreground text-sm">
 				<Repeat2 className="size-4" /> {t.today.repeatYesterday}
 			</h2>
-			<div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+			{/* A sangre hasta el borde de la pantalla, con margen vertical para no recortar las sombras. */}
+			<div className="-mx-4 -mt-4 -mb-10 flex scroll-px-4 gap-2 overflow-x-auto px-4 pt-4 pb-10 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden">
 				{candidates.map((meal) => (
 					<button
 						key={meal.id}

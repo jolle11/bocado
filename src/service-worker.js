@@ -51,7 +51,7 @@ self.addEventListener("push", (event) => {
 		self.registration.showNotification(data.title ?? "Bocado", {
 			body: data.body ?? "¿Quieres registrar lo que has comido?",
 			icon: "/logo192.png",
-			badge: "/favicon-32.png",
+			badge: "/badge-96.png",
 			data: { url: data.url ?? "/new" },
 			tag: data.tag ?? "meal-reminder",
 		}),

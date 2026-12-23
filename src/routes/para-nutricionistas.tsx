@@ -70,7 +70,7 @@ function NutritionistsPage() {
 			<header className="landing-nav">
 				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
 					<span className="landing-brand-logo">
-						<img src="/apple-touch-icon.png" alt="" width="40" height="40" />
+						<img src="/logo.svg" alt="" width="40" height="40" />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
@@ -144,7 +144,7 @@ function NutritionistsPage() {
 			<footer className="landing-footer">
 				<Link to="/" className="landing-brand">
 					<span className="landing-brand-logo">
-						<img src="/apple-touch-icon.png" alt="" width="40" height="40" />
+						<img src="/logo.svg" alt="" width="40" height="40" />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>

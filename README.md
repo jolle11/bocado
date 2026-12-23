@@ -80,8 +80,8 @@ e2e/               # tests de Playwright
 ```
 
 `GET /api/health` devuelve `{ ok: true }` sin tocar PocketBase (healthcheck de
-Railway). La imagen OG (`public/og-image.png`) se regenera con
-`python3 scripts/generate-og-image.py`.
+Railway). El logo, los iconos y la imagen OG de `public/` se
+regeneran con `node scripts/generate-brand-assets.mjs`.
 
 ## Tests
 

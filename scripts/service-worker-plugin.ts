@@ -13,6 +13,9 @@ const STATIC_URLS = [
 	"/favicon-16.png",
 	"/favicon-32.png",
 	"/apple-touch-icon.png",
+	"/badge-96.png",
+	"/logo.svg",
+	"/logo-maskable-512.png",
 	"/logo192.png",
 	"/logo512.png",
 ];

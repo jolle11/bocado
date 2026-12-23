@@ -38,9 +38,10 @@
 }
 .landing-brand-name {
 	color: #213b2d;
-	font-size: 26px;
-	font-weight: 800;
-	letter-spacing: -1.5px;
+	font-family: "Bricolage Grotesque", Manrope, system-ui, sans-serif;
+	font-size: 27px;
+	font-weight: 700;
+	letter-spacing: -0.05em;
 }
 .landing-nav-links {
 	display: flex;

@@ -2,7 +2,8 @@ export const SITE_URL = (
 	import.meta.env.VITE_SITE_URL ?? "https://bocado.up.railway.app"
 ).replace(/\/$/, "");
 export const SITE_NAME = "Bocado";
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
+// Bump the version when the image changes: social networks cache it by URL.
+export const OG_IMAGE = `${SITE_URL}/og-image.png?v=2`;
 
 import {
 	DEFAULT_LANGUAGE,

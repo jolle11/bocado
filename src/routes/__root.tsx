@@ -119,7 +119,7 @@ export const Route = createRootRouteWithContext<{
 				},
 				{
 					rel: "stylesheet",
-					href: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
+					href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
 				},
 				{
 					rel: "stylesheet",
@@ -133,6 +133,11 @@ export const Route = createRootRouteWithContext<{
 					rel: "apple-touch-icon",
 					sizes: "180x180",
 					href: "/apple-touch-icon.png",
+				},
+				{
+					rel: "icon",
+					type: "image/svg+xml",
+					href: "/logo.svg",
 				},
 				{
 					rel: "icon",

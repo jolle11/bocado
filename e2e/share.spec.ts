@@ -7,7 +7,8 @@ import PocketBase from "pocketbase";
  * comentario. Prepara los datos por API para ir rápido.
  */
 
-const PB_URL = process.env.VITE_POCKETBASE_URL ?? "http://127.0.0.1:8090";
+// Set by playwright.config.ts; no fallback, so it never seeds another database.
+const PB_URL = process.env.VITE_POCKETBASE_URL;
 const password = "supersegura123";
 
 function pbDate(date: Date) {

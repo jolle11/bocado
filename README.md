@@ -87,9 +87,13 @@ regeneran con `node scripts/generate-brand-assets.mjs`.
 
 ```bash
 pnpm test        # unitarios (Vitest)
-pnpm test:e2e    # Playwright (requiere PocketBase corriendo en :8090)
+pnpm test:e2e    # Playwright (requiere Docker)
 pnpm check       # Biome
 ```
+
+Los e2e arrancan su propia app (`:3100`) y un PocketBase temporal en Docker
+(`:8190`) que se borra al terminar; no usan el de desarrollo. Los puertos se
+cambian con `E2E_PORT` y `E2E_PB_PORT`.
 
 ## Modelo de datos (PocketBase)
 

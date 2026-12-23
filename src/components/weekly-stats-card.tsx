@@ -29,15 +29,15 @@ export function WeeklyStatsCard({
 
 	return (
 		<section
-			className="flex flex-col gap-4 rounded-xl border bg-card p-4 shadow-sm"
+			className="flex flex-col gap-4 rounded-3xl border bg-card p-5"
 			aria-label={t.weeklyStats.label}
 		>
 			<div className="flex items-center gap-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+				<div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
 					<BarChart3 className="size-5" />
 				</div>
 				<div>
-					<p className="font-semibold text-lg">
+					<p className="font-bold font-display text-xl leading-tight">
 						{t.weeklyStats.daysLogged(stats.daysLogged, stats.elapsedDays)}
 					</p>
 					<p className="text-muted-foreground text-xs">
@@ -104,7 +104,7 @@ export function WeeklyStatsCard({
 				{MAIN_MEALS.map((type) => (
 					<div key={type}>
 						<p className="text-muted-foreground text-xs">{t.mealTypes[type]}</p>
-						<p className="font-medium text-sm">
+						<p className="font-bold font-display text-lg">
 							{stats.typicalTimes[type] ?? "—"}
 						</p>
 					</div>

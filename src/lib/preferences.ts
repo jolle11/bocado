@@ -10,7 +10,7 @@ import {
 import { pb } from "./pocketbase";
 
 export const THEME_PALETTES = [
-	{ id: "default", swatch: "#328f97" },
+	{ id: "default", swatch: "#f4b93f" },
 	{ id: "forest", swatch: "#478455" },
 	{ id: "sunset", swatch: "#d36b52" },
 	{ id: "lavender", swatch: "#7469a8" },
@@ -114,7 +114,7 @@ const PREFERENCE_EVENT = "bocado-preferences";
 let localMutationGeneration = 0;
 
 const THEME_COLORS: Record<ThemePalette, Record<ResolvedThemeMode, string>> = {
-	default: { light: "#e7f3ec", dark: "#0a1418" },
+	default: { light: "#fdf6e4", dark: "#12201a" },
 	forest: { light: "#dcebdc", dark: "#0d1710" },
 	sunset: { light: "#f5ded0", dark: "#1c100d" },
 	lavender: { light: "#e6e0f2", dark: "#13101d" },

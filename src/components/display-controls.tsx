@@ -29,7 +29,7 @@ export function DisplayControls({
 
 	return (
 		<fieldset
-			className={`flex w-fit items-center gap-1 rounded-full border border-border bg-card/90 p-1 shadow-sm backdrop-blur ${vertical ? "flex-col" : ""}`}
+			className={`flex w-fit items-center gap-1 rounded-full border bg-card p-1 text-card-foreground ${vertical ? "flex-col" : ""}`}
 		>
 			<legend className="sr-only">{t.nav.displayControls}</legend>
 			{showImageToggle && (
@@ -61,7 +61,7 @@ export function DisplayControls({
 						align="end"
 						sideOffset={8}
 						collisionPadding={8}
-						className="z-50 min-w-40 rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg"
+						className="z-50 min-w-40 rounded-2xl border bg-popover p-1 text-popover-foreground shadow-lg"
 					>
 						<DropdownMenu.RadioGroup
 							value={mode}

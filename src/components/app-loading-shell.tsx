@@ -6,9 +6,9 @@ export function AppLoadingShell() {
 		<output
 			aria-label={t.nav.loadingApp}
 			aria-busy="true"
-			className="mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden lg:max-w-none lg:flex-row"
+			className="mx-auto flex h-dvh w-full max-w-lg flex-col overflow-hidden md:max-w-none md:flex-row"
 		>
-			<div className="hidden w-64 shrink-0 animate-pulse flex-col gap-6 border-border border-r bg-card/60 px-4 py-6 lg:flex">
+			<div className="hidden w-[4.5rem] shrink-0 lg:w-60 animate-pulse flex-col gap-6 border-border border-r bg-card/60 px-4 py-6 md:flex">
 				<div className="h-8 w-28 rounded bg-muted" />
 				<div className="h-10 rounded-md bg-muted" />
 				<div className="space-y-2">
@@ -17,9 +17,9 @@ export function AppLoadingShell() {
 					<div className="h-9 rounded-lg bg-muted" />
 				</div>
 			</div>
-			<main className="min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 lg:px-10 lg:pt-8">
-				<div className="mx-auto animate-pulse lg:max-w-6xl">
-					<div className="mb-6 flex justify-end lg:hidden">
+			<main className="min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 md:px-10 md:pt-8">
+				<div className="mx-auto animate-pulse md:max-w-6xl">
+					<div className="mb-6 flex justify-end md:hidden">
 						<div className="h-9 w-24 rounded-md bg-muted" />
 					</div>
 					<div className="mb-8 space-y-2">
@@ -32,7 +32,7 @@ export function AppLoadingShell() {
 					</div>
 				</div>
 			</main>
-			<div className="shrink-0 border-border border-t bg-card lg:hidden">
+			<div className="shrink-0 border-border border-t bg-card md:hidden">
 				<div className="mx-auto grid max-w-lg grid-cols-4 items-center px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
 					{["today", "new", "history", "settings"].map((item) => (
 						<div

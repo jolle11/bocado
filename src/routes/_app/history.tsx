@@ -92,7 +92,7 @@ function HistoryPage() {
 	const meals = data?.pages.flatMap((page) => page.items) ?? [];
 
 	return (
-		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-5xl">
+		<div className="flex flex-col gap-6 md:mx-auto md:w-full md:max-w-5xl">
 			<DiaryHeader />
 
 			<div className="flex flex-col gap-3">
@@ -147,12 +147,12 @@ function HistoryPage() {
 			{groupByDay(meals).map(([day, dayMeals]) => (
 				<section
 					key={day}
-					className="flex flex-col gap-3 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-6 lg:border-border lg:border-t lg:pt-5"
+					className="flex flex-col gap-3 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 md:border-border md:border-t md:pt-5"
 				>
-					<h2 className="font-medium text-muted-foreground text-sm capitalize lg:sticky lg:top-0 lg:pt-1">
+					<h2 className="font-bold text-lg leading-tight first-letter:uppercase md:sticky md:top-0 md:pt-1">
 						{format(new Date(day), t.dates.dayLong, { locale })}
 					</h2>
-					<div className="grid gap-3 xl:grid-cols-2">
+					<div className="-mb-3 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">
 						{dayMeals.map((meal) => (
 							<MealCard
 								key={meal.id}
@@ -168,7 +168,7 @@ function HistoryPage() {
 				<Button
 					type="button"
 					variant="outline"
-					className="lg:self-center lg:px-10"
+					className="md:self-center md:px-10"
 					disabled={isFetchingNextPage}
 					onClick={() => fetchNextPage()}
 				>

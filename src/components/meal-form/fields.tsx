@@ -31,7 +31,7 @@ export function EntryTypePicker({
 	return (
 		<div className="grid gap-2">
 			<Label>{t.form.whatToAdd}</Label>
-			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
+			<div className="grid grid-cols-3 rounded-full bg-muted p-1">
 				{ENTRY_TYPES.map((type) => {
 					const Icon = ENTRY_TYPE_ICONS[type];
 					return (
@@ -40,9 +40,9 @@ export function EntryTypePicker({
 							type="button"
 							aria-pressed={value === type}
 							onClick={() => onChange(type)}
-							className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-2.5 text-sm ${
+							className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-sm ${
 								value === type
-									? "bg-card font-medium shadow-sm"
+									? "bg-primary font-bold text-primary-foreground"
 									: "text-muted-foreground"
 							}`}
 						>

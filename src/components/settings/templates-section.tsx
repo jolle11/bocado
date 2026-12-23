@@ -44,7 +44,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="favoritos"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-2">
 				<Star className="size-4 text-muted-foreground" />
@@ -59,7 +59,7 @@ export function TemplatesSection({ className = "" }: { className?: string }) {
 				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			)}
 			{!isLoading && (templates?.length ?? 0) === 0 && (
-				<p className="rounded-xl border border-dashed p-3 text-muted-foreground text-sm">
+				<p className="rounded-3xl border border-input border-dashed p-3 text-muted-foreground text-sm">
 					{t.settings.noFavorites}
 				</p>
 			)}

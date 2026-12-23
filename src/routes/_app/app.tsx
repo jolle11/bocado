@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { endOfWeek, format, startOfWeek, subDays, subWeeks } from "date-fns";
-import { Check, CloudOff, MessageCircle, Plus, Repeat2 } from "lucide-react";
+import { CloudOff, MessageCircle, Plus, Repeat2 } from "lucide-react";
+import { Plate } from "#/components/brand";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
 import { StreaksCard } from "#/components/streaks-card";
@@ -31,67 +32,137 @@ function TodayPage() {
 	const composer = useComposer();
 	const { waterGoal } = useWaterGoalPreference();
 	const t = useT();
-	const locale = useDateLocale();
 
 	return (
-		<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-10">
-			<div className="flex flex-col gap-6">
-				<header className="pt-2">
-					<p className="text-muted-foreground text-sm capitalize">
-						{format(today, t.dates.dayLong, { locale })}
-					</p>
-					<h1 className="font-semibold text-2xl lg:text-3xl">
-						{t.today.greeting(user?.name ?? "")} 👋
-					</h1>
-				</header>
-
-				<UnreadCommentsBanner />
-				<PendingBanner userId={user?.id} />
-
-				{waterGoal.enabled && (
-					<div className="lg:hidden">
-						<WaterGoalProgress
-							waterMl={waterOf(meals ?? [])}
-							goalMl={waterGoal.ml}
-						/>
-					</div>
-				)}
-
-				{isLoading && (
-					<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-				)}
-
-				{!isLoading && (meals?.length ?? 0) === 0 && (
-					<div className="flex flex-col items-center gap-4 rounded-xl border border-border border-dashed py-16 text-center">
-						<p className="text-muted-foreground">{t.today.empty}</p>
-						<Button type="button" onClick={() => composer.openNew()}>
-							<Plus className="size-4" /> {t.common.addMeal}
-						</Button>
-					</div>
-				)}
-
-				<RepeatYesterday today={today} todayMeals={meals ?? []} />
-
-				<div className="lg:hidden">
-					<StreaksCard today={today} />
-				</div>
-
-				<div className="grid gap-4 xl:grid-cols-2">
-					{meals?.map((meal) => (
-						<MealCard
-							key={meal.id}
-							meal={meal}
-							onDelete={(id) => deleteMeal.mutate(id)}
-						/>
-					))}
-				</div>
-			</div>
-			<TodaySummary
-				meals={meals ?? []}
+		<div className="flex flex-col gap-6">
+			<DayPlates
 				today={today}
-				waterGoalMl={waterGoal.enabled ? waterGoal.ml : null}
+				meals={meals ?? []}
+				userName={user?.name ?? ""}
 			/>
+			<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
+				<div className="flex min-w-0 flex-col gap-6">
+					<UnreadCommentsBanner />
+					<PendingBanner userId={user?.id} />
+
+					{waterGoal.enabled && (
+						<div className="md:hidden">
+							<WaterGoalProgress
+								waterMl={waterOf(meals ?? [])}
+								goalMl={waterGoal.ml}
+							/>
+						</div>
+					)}
+
+					{isLoading && (
+						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+					)}
+
+					{!isLoading && (meals?.length ?? 0) === 0 && (
+						<div className="flex flex-col items-center gap-4 rounded-3xl border border-input border-dashed py-14 text-center">
+							<Plate className="size-16 text-secondary" />
+							<p className="text-muted-foreground">{t.today.empty}</p>
+							<Button
+								type="button"
+								variant="brand"
+								onClick={() => composer.openNew()}
+							>
+								<Plus className="size-4" /> {t.common.addMeal}
+							</Button>
+						</div>
+					)}
+
+					<RepeatYesterday today={today} todayMeals={meals ?? []} />
+
+					<div className="gap-4 md:columns-2 lg:columns-1 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
+						{meals?.map((meal) => (
+							<MealCard
+								key={meal.id}
+								meal={meal}
+								onDelete={(id) => deleteMeal.mutate(id)}
+							/>
+						))}
+					</div>
+
+					<div className="md:hidden">
+						<StreaksCard today={today} />
+					</div>
+				</div>
+				<TodaySummary
+					meals={meals ?? []}
+					today={today}
+					waterGoalMl={waterGoal.enabled ? waterGoal.ml : null}
+				/>
+			</div>
 		</div>
+	);
+}
+
+/** The day at a glance: one plate per meal, bitten once it is logged. */
+function DayPlates({
+	today,
+	meals,
+	userName,
+}: {
+	today: Date;
+	meals: Meal[];
+	userName: string;
+}) {
+	const composer = useComposer();
+	const t = useT();
+	const locale = useDateLocale();
+	const loggedAt = new Map(
+		meals
+			.filter((meal) => normalizeEntryType(meal.entry_type) === "meal")
+			.sort((a, b) => b.eaten_at.localeCompare(a.eaten_at))
+			.map((meal) => [
+				meal.meal_type,
+				format(new Date(meal.eaten_at), "HH:mm"),
+			]),
+	);
+
+	return (
+		<header className="rounded-[2rem] bg-hero p-5 text-hero-foreground md:p-8">
+			<p className="font-medium text-sm first-letter:uppercase">
+				{format(today, t.dates.dayLong, { locale })}
+			</p>
+			<h1 className="mt-1 break-words font-bold text-4xl leading-none md:text-5xl">
+				{t.today.greeting(userName)}
+			</h1>
+			<ul
+				className="mt-7 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-6"
+				aria-label={t.today.mealsOfToday}
+			>
+				{MEAL_TYPES.map((type) => {
+					const time = loggedAt.get(type);
+					return (
+						<li key={type}>
+							<button
+								type="button"
+								disabled={Boolean(time)}
+								onClick={() => composer.openNew({ mealType: type })}
+								className="group flex w-full flex-col items-center gap-2 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-hero-foreground"
+							>
+								<span className="relative grid size-18 place-items-center lg:size-22">
+									<Plate
+										bitten={Boolean(time)}
+										className={`absolute inset-0 size-full ${time ? "text-plate-done" : "text-plate"}`}
+									/>
+									{time ? (
+										<span className="relative font-bold font-display text-plate-done-foreground tabular-nums">
+											{time}
+										</span>
+									) : (
+										<Plus className="relative size-6 transition-transform group-hover:scale-125" />
+									)}
+								</span>
+								<span className="font-bold text-sm">{t.mealTypes[type]}</span>
+							</button>
+						</li>
+					);
+				})}
+			</ul>
+		</header>
 	);
 }
 
@@ -110,8 +181,6 @@ function TodaySummary({
 	today: Date;
 	waterGoalMl: number | null;
 }) {
-	const composer = useComposer();
-	const t = useT();
 	const weekStart = startOfWeek(today, { weekStartsOn: 1 });
 	const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
 	const previousStart = subWeeks(weekStart, 1);
@@ -121,41 +190,8 @@ function TodaySummary({
 		previousStart,
 		previousEnd,
 	);
-	const loggedTypes = new Set(
-		meals
-			.filter((meal) => normalizeEntryType(meal.entry_type) === "meal")
-			.map((meal) => meal.meal_type),
-	);
-
 	return (
-		<aside className="hidden flex-col gap-4 lg:sticky lg:top-0 lg:flex">
-			<section className="rounded-2xl border bg-card p-4 shadow-sm">
-				<h2 className="mb-3 font-medium text-sm">{t.today.mealsOfToday}</h2>
-				<ul className="flex flex-col gap-1">
-					{MEAL_TYPES.map((type) => {
-						const done = loggedTypes.has(type);
-						return (
-							<li key={type}>
-								<button
-									type="button"
-									disabled={done}
-									onClick={() => composer.openNew({ mealType: type })}
-									className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-sm hover:bg-accent disabled:hover:bg-transparent"
-								>
-									<span className={done ? "text-muted-foreground" : ""}>
-										{t.mealTypes[type]}
-									</span>
-									{done ? (
-										<Check className="size-4 text-primary" />
-									) : (
-										<Plus className="size-4 text-muted-foreground" />
-									)}
-								</button>
-							</li>
-						);
-					})}
-				</ul>
-			</section>
+		<aside className="hidden gap-4 md:grid md:grid-cols-2 lg:sticky lg:top-0 lg:grid-cols-1 md:max-lg:[&>:last-child:nth-child(odd)]:col-span-2">
 			<WaterGoalProgress waterMl={waterOf(meals)} goalMl={waterGoalMl} />
 			<StreaksCard today={today} />
 			<ExtraSummary
@@ -182,13 +218,15 @@ function UnreadCommentsBanner() {
 	return (
 		<Link
 			to="/comments"
-			className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm hover:bg-primary/10"
+			className="flex items-center gap-3 rounded-3xl bg-secondary p-4 text-secondary-foreground text-sm hover:bg-accent"
 		>
-			<MessageCircle className="size-5 shrink-0 text-primary" />
+			<MessageCircle className="size-5 shrink-0" />
 			<span className="flex-1">
 				{t.today.unreadComments} <strong>{t.today.newComments(unread)}</strong>
 			</span>
-			<span className="text-primary text-xs">{t.today.view}</span>
+			<span className="font-bold text-sm underline underline-offset-4">
+				{t.today.view}
+			</span>
 		</Link>
 	);
 }
@@ -220,17 +258,17 @@ function RepeatYesterday({
 
 	return (
 		<section className="flex flex-col gap-2">
-			<h2 className="flex items-center gap-1.5 font-medium text-muted-foreground text-sm">
+			<h2 className="flex items-center gap-2 font-bold text-lg">
 				<Repeat2 className="size-4" /> {t.today.repeatYesterday}
 			</h2>
-			{/* A sangre hasta el borde de la pantalla, con margen vertical para no recortar las sombras. */}
-			<div className="-mx-4 -mt-4 -mb-10 flex scroll-px-4 gap-2 overflow-x-auto px-4 pt-4 pb-10 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden">
+			{/* A sangre hasta el borde de la pantalla. */}
+			<div className="-mx-4  flex scroll-px-4 gap-2 overflow-x-auto px-4 [scrollbar-width:none] lg:flex-wrap [&::-webkit-scrollbar]:hidden">
 				{candidates.map((meal) => (
 					<button
 						key={meal.id}
 						type="button"
 						onClick={() => composer.openNew({ repeat: meal.id })}
-						className="flex max-w-56 shrink-0 flex-col items-start rounded-xl border bg-card px-3 py-2 text-left text-sm hover:bg-accent"
+						className="flex max-w-56 shrink-0 flex-col items-start rounded-2xl border bg-card px-4 py-3 text-left text-sm hover:bg-accent"
 					>
 						<span className="text-muted-foreground text-xs">
 							{t.mealTypes[meal.meal_type]}
@@ -248,7 +286,7 @@ function PendingBanner({ userId }: { userId: string | undefined }) {
 	const t = useT();
 	if (!pending) return null;
 	return (
-		<p className="flex items-center gap-3 rounded-xl border border-dashed p-3 text-muted-foreground text-sm">
+		<p className="flex items-center gap-3 rounded-3xl border border-input border-dashed p-3 text-muted-foreground text-sm">
 			<CloudOff className="size-5 shrink-0" />
 			{t.today.pending(pending)} {t.today.pendingHint}
 		</p>

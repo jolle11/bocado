@@ -26,7 +26,7 @@ function ReportPage() {
 	return (
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-3xl">
 			<header className="pt-2">
-				<h1 className="font-semibold text-2xl lg:text-3xl print:text-xl">
+				<h1 className="font-bold text-3xl lg:text-4xl print:text-xl">
 					{t.report.title(user?.name ?? "")}
 				</h1>
 				<p className="text-muted-foreground text-sm print:hidden">

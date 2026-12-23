@@ -9,7 +9,7 @@ export function PhotosSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="fotos"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-3">
 				<div className="min-w-0 flex-1">

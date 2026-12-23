@@ -20,6 +20,7 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { Plate, Wordmark } from "#/components/brand";
 import { DisplayControls } from "#/components/display-controls";
 import { MealCard } from "#/components/meal-card";
 import { CommentBubbles } from "#/components/meal-context";
@@ -70,7 +71,7 @@ function SharePage() {
 					<DisplayControls />
 				</div>
 				<div className="flex flex-1 flex-col items-center justify-center gap-2 px-2 text-center">
-					<h1 className="font-semibold text-2xl">
+					<h1 className="font-bold text-3xl">
 						{"rateLimited" in data
 							? t.share.tooManyVisits
 							: t.share.invalidLink}
@@ -150,19 +151,19 @@ function SharedDiary({
 			: t.share.wholeDiary;
 
 	return (
-		<main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-6 print:max-w-none">
-			<div className="flex justify-end print:hidden">
+		<main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col gap-5 px-4 py-5 md:max-w-3xl md:py-8 print:max-w-none">
+			<div className="flex items-center justify-between print:hidden">
+				<Wordmark />
 				<DisplayControls />
 			</div>
-			<header>
-				<p className="font-semibold text-primary text-sm">Bocado</p>
-				<h1 className="font-semibold text-2xl">
+			<header className="rounded-[2rem] bg-hero p-6 text-hero-foreground md:p-8 print:p-0">
+				<h1 className="font-bold text-3xl md:text-5xl">
 					{t.share.diaryOf(data.ownerName ?? "")}
 				</h1>
-				<p className="text-muted-foreground text-sm">{visiblePeriod}</p>
+				<p className="mt-1 text-sm">{visiblePeriod}</p>
 			</header>
 
-			<div className="grid grid-cols-4 rounded-xl bg-muted p-1 print:hidden">
+			<div className="grid grid-cols-4 rounded-full bg-muted p-1 print:hidden">
 				{[
 					{ value: "day", label: t.share.viewDay },
 					{ value: "week", label: t.share.viewWeek },
@@ -173,9 +174,9 @@ function SharedDiary({
 						key={option.value}
 						type="button"
 						onClick={() => setView(option.value as View)}
-						className={`rounded-lg px-2 py-2 text-center text-sm ${
+						className={`rounded-full px-2 py-2 text-center text-sm ${
 							view === option.value
-								? "bg-card font-medium text-foreground shadow-sm"
+								? "bg-primary font-bold text-primary-foreground"
 								: "text-muted-foreground"
 						}`}
 					>
@@ -278,7 +279,9 @@ function Navigator({
 			>
 				<ChevronLeft className="size-5" />
 			</Button>
-			<p className="font-medium text-sm capitalize">{title}</p>
+			<p className="font-bold font-display text-lg first-letter:uppercase">
+				{title}
+			</p>
 			<Button
 				variant="ghost"
 				size="icon"
@@ -304,7 +307,7 @@ function MealList({
 	const t = useT();
 	if (meals.length === 0) {
 		return (
-			<p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
+			<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">
 				{empty}
 			</p>
 		);
@@ -427,7 +430,7 @@ function WeekView({
 				return (
 					<section key={day.toISOString()} className="flex flex-col gap-3">
 						<div className="flex items-center justify-between border-border border-b pb-2">
-							<h2 className="font-medium text-sm capitalize">
+							<h2 className="font-bold text-lg first-letter:uppercase">
 								{format(day, t.dates.weekdayDay, { locale })}
 							</h2>
 							<span className="text-muted-foreground text-xs">
@@ -476,7 +479,7 @@ function MonthView({
 
 	return (
 		<>
-			<div className="rounded-2xl border bg-card p-3 shadow-sm">
+			<div className="rounded-3xl border bg-card p-3 md:p-5">
 				<Navigator
 					title={format(month, t.dates.monthYear, { locale })}
 					{...navigation}
@@ -501,9 +504,9 @@ function MonthView({
 								type="button"
 								onClick={() => onSelect(day)}
 								disabled={!available}
-								className={`relative flex aspect-square flex-col items-center justify-center rounded-xl text-sm ${
+								className={`relative flex aspect-square flex-col items-center justify-center rounded-full text-sm ${
 									selected
-										? "bg-primary text-primary-foreground"
+										? `text-primary-foreground ${count > 0 ? "" : "bg-primary"}`
 										: !available
 											? "text-muted-foreground/20"
 											: isSameMonth(day, month)
@@ -512,21 +515,26 @@ function MonthView({
 								}`}
 								aria-label={format(day, t.dates.dayMonth, { locale })}
 							>
-								{format(day, "d")}
 								{count > 0 && (
-									<span
-										className={`absolute bottom-1.5 size-1 rounded-full ${
-											selected ? "bg-primary-foreground" : "bg-primary"
-										}`}
+									<Plate
+										bitten
+										className={`absolute inset-0 m-auto size-[min(100%,2.75rem)] ${
+											selected ? "text-primary" : "text-brand"
+										} ${isSameMonth(day, month) ? "" : "opacity-40"}`}
 									/>
 								)}
+								<span
+									className={`relative ${count > 0 && !selected ? "font-bold text-brand-foreground" : ""}`}
+								>
+									{format(day, "d")}
+								</span>
 							</button>
 						);
 					})}
 				</div>
 			</div>
 			<section className="flex flex-col gap-3">
-				<h2 className="font-medium capitalize">
+				<h2 className="font-bold text-xl first-letter:uppercase">
 					{format(selectedDay, t.dates.dayLong, { locale })}
 				</h2>
 				<MealList

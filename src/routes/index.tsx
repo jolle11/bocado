@@ -18,6 +18,7 @@ import {
 	Star,
 	UtensilsCrossed,
 } from "lucide-react";
+import { BrandMark, Plate } from "#/components/brand";
 import { messagesFor, useT } from "#/lib/i18n";
 import { getInitialLanguage } from "#/lib/i18n/request";
 import { pb } from "#/lib/pocketbase";
@@ -83,7 +84,7 @@ function LandingPage() {
 			<header className="landing-nav">
 				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
 					<span className="landing-brand-logo">
-						<img src="/logo.svg" alt="" width="40" height="40" />
+						<BrandMark />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
@@ -102,9 +103,7 @@ function LandingPage() {
 				<section className="landing-hero" aria-labelledby="hero-title">
 					<div className="landing-hero-copy">
 						<h1 id="hero-title">
-							<span className="landing-eyebrow">
-								<span className="landing-eyebrow-star">✳</span> {l.heroEyebrow}
-							</span>
+							<span className="landing-eyebrow">{l.heroEyebrow}</span>
 							{l.heroLine1}
 							<br />
 							<em>{l.heroLine2}</em>
@@ -134,10 +133,8 @@ function LandingPage() {
 						</div>
 					</div>
 					<div className="landing-hero-art" role="img" aria-label={l.heroArt}>
-						<div className="landing-orbit landing-orbit-one" />
-						<div className="landing-orbit landing-orbit-two" />
-						<span className="landing-decoration landing-decoration-one">✳</span>
-						<span className="landing-decoration landing-decoration-two">✴</span>
+						<Plate bitten className="landing-hero-plate" />
+
 						<div className="landing-phone">
 							<div className="landing-phone-top">
 								<span>9:41</span>
@@ -270,7 +267,7 @@ function LandingPage() {
 						<div className="landing-benefit-sticker">
 							{l.madeFor}
 							<br />
-							<em>{l.dayToDay}</em> ✳
+							<em>{l.dayToDay}</em>
 						</div>
 					</div>
 					<div className="landing-benefit-copy">
@@ -319,9 +316,7 @@ function LandingPage() {
 				</section>
 
 				<section className="landing-cta" aria-labelledby="cta-title">
-					<span className="landing-cta-spark" aria-hidden="true">
-						{"\u2733\uFE0E"}
-					</span>
+					<BrandMark className="landing-cta-mark" />
 					<span className="landing-eyebrow">{l.ctaEyebrow}</span>
 					<h2 id="cta-title">
 						{l.ctaTitle}
@@ -338,7 +333,7 @@ function LandingPage() {
 			<footer className="landing-footer">
 				<Link to="/" className="landing-brand">
 					<span className="landing-brand-logo">
-						<img src="/logo.svg" alt="" width="40" height="40" />
+						<BrandMark />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>

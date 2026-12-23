@@ -9,6 +9,7 @@ import {
 	MessageCircle,
 	UserX,
 } from "lucide-react";
+import { BrandMark } from "#/components/brand";
 import { messagesFor, useT } from "#/lib/i18n";
 import { getInitialLanguage } from "#/lib/i18n/request";
 import { jsonLdScript, localizedUrl, pageSeo, routeLanguage } from "#/lib/seo";
@@ -70,7 +71,7 @@ function NutritionistsPage() {
 			<header className="landing-nav">
 				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
 					<span className="landing-brand-logo">
-						<img src="/logo.svg" alt="" width="40" height="40" />
+						<BrandMark />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>
@@ -83,23 +84,23 @@ function NutritionistsPage() {
 				</Link>
 			</header>
 			<main>
-				<section className="landing-page-hero" aria-labelledby="hero-title">
-					<span className="landing-eyebrow">
-						<span className="landing-eyebrow-star">✳</span> {n.heroEyebrow}
-					</span>
-					<h1 id="hero-title">
-						{n.heroTitle} <em>{n.heroTitleEm}</em>
-					</h1>
-					<p>{n.heroText}</p>
-					<div className="landing-actions">
-						<Link to="/register" className="landing-button">
-							{n.tryFree} <ArrowRight size={19} />
-						</Link>
-						<Link to="/" className="landing-text-link">
-							{n.seePatients} <span aria-hidden="true">↗</span>
-						</Link>
-					</div>
-				</section>
+				<div className="landing-page-hero-field">
+					<section className="landing-page-hero" aria-labelledby="hero-title">
+						<span className="landing-eyebrow">{n.heroEyebrow}</span>
+						<h1 id="hero-title">
+							{n.heroTitle} <em>{n.heroTitleEm}</em>
+						</h1>
+						<p>{n.heroText}</p>
+						<div className="landing-actions">
+							<Link to="/register" className="landing-button">
+								{n.tryFree} <ArrowRight size={19} />
+							</Link>
+							<Link to="/" className="landing-text-link">
+								{n.seePatients} <span aria-hidden="true">↗</span>
+							</Link>
+						</div>
+					</section>
+				</div>
 
 				<section
 					className="landing-section landing-how"
@@ -129,6 +130,7 @@ function NutritionistsPage() {
 				</section>
 
 				<section className="landing-cta" aria-labelledby="cta-title">
+					<BrandMark className="landing-cta-mark" />
 					<span className="landing-eyebrow">{n.ctaEyebrow}</span>
 					<h2 id="cta-title">
 						{n.ctaTitle}
@@ -144,7 +146,7 @@ function NutritionistsPage() {
 			<footer className="landing-footer">
 				<Link to="/" className="landing-brand">
 					<span className="landing-brand-logo">
-						<img src="/logo.svg" alt="" width="40" height="40" />
+						<BrandMark />
 					</span>
 					<span className="landing-brand-name">bocado</span>
 				</Link>

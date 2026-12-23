@@ -14,13 +14,13 @@ export function WaterGoalProgress({
 	const t = useT();
 
 	return (
-		<section className="flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+		<section className="flex flex-col gap-3 rounded-3xl border bg-card p-5">
 			<div className="flex items-center gap-3">
-				<div className="flex size-10 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400">
+				<div className="flex size-11 items-center justify-center rounded-full bg-sky-500/12 text-sky-700 dark:text-sky-300">
 					<Droplets className="size-5" />
 				</div>
 				<div className="flex-1">
-					<p className="font-medium">
+					<p className="font-bold font-display text-xl leading-tight">
 						{formatWater(waterMl)}
 						{goalMl !== null && (
 							<span className="font-normal text-muted-foreground">
@@ -45,7 +45,7 @@ export function WaterGoalProgress({
 					aria-valuemin={0}
 					aria-valuemax={goalMl}
 					aria-valuenow={waterMl}
-					className="h-2 overflow-hidden rounded-full bg-sky-500/15"
+					className="h-3 overflow-hidden rounded-full bg-sky-500/15"
 				>
 					<div
 						className="h-full rounded-full bg-sky-500 transition-[width]"

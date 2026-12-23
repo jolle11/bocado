@@ -14,21 +14,21 @@ export function ExtraSummary({
 	const t = useT();
 	if (isLoading) {
 		return (
-			<div className="h-[104px] animate-pulse rounded-xl border bg-muted/40" />
+			<div className="h-[104px] animate-pulse rounded-3xl border bg-muted/40" />
 		);
 	}
 
 	return (
 		<section
-			className="rounded-xl border bg-card p-4 shadow-sm"
+			className="rounded-3xl border bg-card p-5"
 			aria-label={t.extras.summaryLabel(period)}
 		>
 			<div className="flex items-center gap-3">
-				<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+				<div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-orange-500/12 text-orange-700 dark:text-orange-300">
 					<Sparkles className="size-5" />
 				</div>
 				<div>
-					<p className="font-semibold text-lg">
+					<p className="font-bold font-display text-xl leading-tight">
 						{t.extras.count(stats.extras)}
 					</p>
 					<p className="text-muted-foreground text-xs">

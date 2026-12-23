@@ -2,7 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { MEAL_TYPES, type MealType } from "#/lib/types";
 
-export const DESKTOP_QUERY = "(min-width: 1024px)";
+export const DESKTOP_QUERY = "(min-width: 768px)";
 
 export interface ComposerSearch {
 	compose?: "new";

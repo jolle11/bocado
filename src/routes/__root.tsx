@@ -74,7 +74,7 @@ export const Route = createRootRouteWithContext<{
 				},
 				{
 					name: "theme-color",
-					content: "#e7f3ec",
+					content: "#fdf6e4",
 				},
 				{
 					name: "apple-mobile-web-app-capable",
@@ -119,7 +119,7 @@ export const Route = createRootRouteWithContext<{
 				},
 				{
 					rel: "stylesheet",
-					href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap",
+					href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap",
 				},
 				{
 					rel: "stylesheet",

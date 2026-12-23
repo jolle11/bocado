@@ -11,10 +11,10 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { Plate } from "#/components/brand";
 import { MealContextLine } from "#/components/meal-context";
 import { formatWater } from "#/components/meal-form/fields";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
-import { Badge } from "#/components/ui/badge";
 import { Card, CardContent } from "#/components/ui/card";
 import { useComposer } from "#/lib/composer";
 import { useT } from "#/lib/i18n";
@@ -55,10 +55,10 @@ export function MealCard({
 				<Card className="relative gap-0 py-0 cursor-pointer transition-colors hover:bg-accent/40">
 					<CardContent className="flex items-center gap-3 p-4">
 						<div
-							className={`flex size-11 shrink-0 items-center justify-center rounded-xl ${
+							className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
 								entryType === "water"
-									? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
-									: "bg-amber-500/10 text-amber-600 dark:text-amber-400"
+									? "bg-sky-500/12 text-sky-700 dark:text-sky-300"
+									: "bg-orange-500/12 text-orange-700 dark:text-orange-300"
 							}`}
 						>
 							{entryType === "water" ? (
@@ -68,7 +68,7 @@ export function MealCard({
 							)}
 						</div>
 						<div className="min-w-0 flex-1">
-							<p className="font-medium text-sm">
+							<p className="font-bold text-base leading-snug">
 								{entryType === "water"
 									? t.water.ofWater(formatWater(meal.water_ml ?? 0))
 									: meal.description}
@@ -102,14 +102,12 @@ export function MealCard({
 
 	return (
 		<>
-			<Card className="relative cursor-pointer gap-3 overflow-hidden py-0 transition-colors hover:bg-accent/40">
+			<Card className="relative cursor-pointer gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40">
 				{showImages && photos.length > 0 && (
 					<div
-						className={
-							photos.length === 1
-								? "relative"
-								: "relative grid grid-cols-2 gap-0.5 bg-border"
-						}
+						className={`relative m-2 mb-0 overflow-hidden rounded-[1.1rem] ${
+							photos.length === 1 ? "" : "grid grid-cols-2 gap-1"
+						}`}
 					>
 						{photos.map((photo, index) => (
 							<div
@@ -130,20 +128,23 @@ export function MealCard({
 							</div>
 						))}
 						{meal.unfinished && (
-							<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-amber-50/95 px-2.5 py-1 font-semibold text-amber-900 text-xs shadow-sm ring-1 ring-amber-700/15 backdrop-blur">
+							<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-bold text-card-foreground text-xs">
 								<CircleAlert className="size-3.5" />
 								{t.common.notFinished}
 							</span>
 						)}
 					</div>
 				)}
-				<CardContent className="flex items-start gap-3 p-4">
-					<div className="min-w-0 flex-1">
-						<div className="flex items-center gap-2">
-							<Badge variant="secondary">
+				<CardContent className="relative p-4">
+					<div className="min-w-0">
+						<div
+							className={`flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 ${onDelete ? "pr-24" : ""}`}
+						>
+							<Plate bitten className="size-5 shrink-0 text-brand" />
+							<span className="font-bold text-sm">
 								{t.mealTypes[meal.meal_type] ?? meal.meal_type}
-							</Badge>
-							<span className="text-muted-foreground text-sm">
+							</span>
+							<span className="text-muted-foreground text-sm tabular-nums">
 								{format(new Date(meal.eaten_at), "HH:mm")}
 							</span>
 							{!showImages && photos.length > 0 && (
@@ -156,19 +157,23 @@ export function MealCard({
 								</span>
 							)}
 							{meal.unfinished && (!showImages || photos.length === 0) && (
-								<span className="flex items-center gap-1 font-medium text-amber-700 text-xs dark:text-amber-400">
+								<span className="flex items-center gap-1 font-medium text-orange-700 text-xs dark:text-orange-300">
 									<CircleAlert className="size-3.5" />
 									{t.common.notFinished}
 								</span>
 							)}
 							<CommentCount total={comments.length} unread={unread} />
 						</div>
-						<p className="mt-2 whitespace-pre-wrap text-sm">
+						<p className="mt-1.5 whitespace-pre-wrap font-medium text-base leading-snug">
 							{meal.description}
 						</p>
 						<MealContextLine meal={meal} />
 					</div>
-					{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
+					{onDelete && (
+						<div className="absolute top-3.5 right-3.5 z-20">
+							<EntryActions mealId={meal.id} onDelete={onDelete} />
+						</div>
+					)}
 				</CardContent>
 				<PreviewTrigger
 					label={t.meal.view(meal.description)}
@@ -214,13 +219,13 @@ function EntryActions({
 	const t = useT();
 
 	return (
-		<div className="relative z-20 flex shrink-0 gap-1">
+		<div className="relative z-20 -mt-1.5 -mr-2 flex shrink-0">
 			<button
 				type="button"
 				onClick={() => composer.openNew({ repeat: mealId })}
 				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
-				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
 				aria-label={t.meal.repeatEntry}
 				title={t.common.repeat}
 			>
@@ -229,7 +234,7 @@ function EntryActions({
 			<Link
 				to="/edit/$mealId"
 				params={{ mealId }}
-				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
+				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
 				aria-label={t.meal.editEntry}
 				title={t.common.edit}
 				onClick={(event) => {
@@ -246,7 +251,7 @@ function EntryActions({
 				onClick={() => onDelete(mealId)}
 				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
-				className="rounded-md p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
+				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
 				aria-label={t.meal.deleteEntry}
 				title={t.common.delete}
 			>

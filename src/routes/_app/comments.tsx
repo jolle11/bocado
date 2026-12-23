@@ -43,9 +43,7 @@ function CommentsPage() {
 	return (
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-3xl">
 			<header className="pt-2">
-				<h1 className="font-semibold text-2xl lg:text-3xl">
-					{t.comments.title}
-				</h1>
+				<h1 className="font-bold text-3xl lg:text-4xl">{t.comments.title}</h1>
 				<p className="text-muted-foreground text-sm">{t.comments.subtitle}</p>
 			</header>
 
@@ -54,7 +52,7 @@ function CommentsPage() {
 			)}
 
 			{!isLoading && (comments?.length ?? 0) === 0 && (
-				<div className="flex flex-col items-center gap-2 rounded-xl border border-dashed py-14 text-center">
+				<div className="flex flex-col items-center gap-2 rounded-3xl border border-input border-dashed py-14 text-center">
 					<MessageCircle className="size-6 text-muted-foreground" />
 					<p className="text-muted-foreground text-sm">{t.comments.empty}</p>
 				</div>
@@ -87,12 +85,12 @@ function CommentItem({
 
 	return (
 		<li
-			className={`flex flex-col gap-3 rounded-2xl border bg-card p-4 shadow-sm ${
-				comment.read ? "" : "border-primary/40"
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${
+				comment.read ? "" : "border-2 border-brand"
 			}`}
 		>
 			<div className="flex items-start gap-3">
-				<div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+				<div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
 					<MessageCircle className="size-4" />
 				</div>
 				<div className="min-w-0 flex-1">
@@ -111,7 +109,7 @@ function CommentItem({
 							</span>
 						)}
 					</p>
-					<p className="text-muted-foreground text-xs capitalize">
+					<p className="text-muted-foreground text-xs first-letter:uppercase">
 						{comment.meal ? t.comments.aboutMeal : t.comments.aboutDay}
 						{format(new Date(y, m - 1, d), t.dates.weekdayDayMonth, {
 							locale,

@@ -65,7 +65,7 @@ export function ShareSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="compartir"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div>
 				<h2 className="font-medium">{t.settings.shareTitle}</h2>

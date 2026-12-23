@@ -65,10 +65,10 @@ function WeekPage() {
 	const days = weeklyStats.days.map((day) => day.date);
 
 	return (
-		<div className="flex flex-col gap-5 lg:mx-auto lg:w-full lg:max-w-5xl lg:gap-6">
+		<div className="flex flex-col gap-5 md:mx-auto md:w-full md:max-w-5xl md:gap-6">
 			<DiaryHeader />
-			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-center lg:gap-6">
-				<div className="flex items-center justify-between lg:rounded-2xl lg:border lg:bg-card lg:p-3 lg:shadow-sm">
+			<div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:items-center md:gap-6">
+				<div className="flex items-center justify-between rounded-3xl border bg-card p-3">
 					<Button
 						variant="ghost"
 						size="icon"
@@ -79,7 +79,7 @@ function WeekPage() {
 						<ChevronLeft className="size-5" />
 					</Button>
 					<div className="text-center">
-						<p className="font-medium text-sm">
+						<p className="font-bold font-display text-xl">
 							{format(weekStart, t.dates.dayShort, { locale })} –{" "}
 							{format(weekEnd, t.dates.dateShort, { locale })}
 						</p>
@@ -87,12 +87,12 @@ function WeekPage() {
 							<button
 								type="button"
 								onClick={() => setAnchor(today)}
-								className="mt-1.5 rounded-full bg-primary/15 px-3 py-1 font-medium text-primary text-xs transition-colors hover:bg-primary/25"
+								className="mt-1.5 rounded-full bg-secondary px-3 py-1 font-bold text-secondary-foreground text-xs"
 							>
 								{t.diary.backToThisWeek}
 							</button>
 						)}
-						<p className="mt-1 hidden items-center justify-center gap-1 text-muted-foreground text-xs lg:flex">
+						<p className="mt-1 hidden items-center justify-center gap-1 text-muted-foreground text-xs md:flex">
 							<Kbd>←</Kbd>
 							<Kbd>→</Kbd> {t.diary.changeWeekHint}
 						</p>
@@ -124,7 +124,7 @@ function WeekPage() {
 			{isLoading && (
 				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			)}
-			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:gap-6">
+			<div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-6">
 				{days.map((day) => {
 					const dayMeals = (meals ?? []).filter((meal) =>
 						isSameDay(new Date(meal.eaten_at), day),
@@ -132,12 +132,14 @@ function WeekPage() {
 					return (
 						<section
 							key={day.toISOString()}
-							className="flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card/40 lg:p-4"
+							className="flex flex-col gap-3 min-w-0"
 						>
 							<div className="flex items-center justify-between border-border border-b pb-2">
 								<h2
-									className={`font-medium text-sm capitalize ${
-										isSameDay(day, today) ? "text-primary" : ""
+									className={`font-bold text-lg first-letter:uppercase ${
+										isSameDay(day, today)
+											? "underline decoration-4 decoration-brand underline-offset-4"
+											: ""
 									}`}
 								>
 									{format(day, t.dates.weekdayDay, { locale })}

@@ -24,11 +24,11 @@ export function StreaksCard({ today }: { today: Date }) {
 	return (
 		<section
 			aria-label={t.streaks.label}
-			className="grid grid-cols-2 gap-3 rounded-2xl border bg-card p-4 shadow-sm"
+			className="grid grid-cols-2 gap-3 rounded-3xl border bg-card p-5"
 		>
 			<Streak
 				icon={<Flame className="size-5" />}
-				tone="bg-orange-500/10 text-orange-600 dark:text-orange-400"
+				tone="bg-orange-500/12 text-orange-700 dark:text-orange-300"
 				value={streaks.logging}
 				label={t.streaks.logging}
 				best={streaks.bestLogging}
@@ -36,7 +36,7 @@ export function StreaksCard({ today }: { today: Date }) {
 			{streaks.water !== null ? (
 				<Streak
 					icon={<Droplets className="size-5" />}
-					tone="bg-sky-500/10 text-sky-600 dark:text-sky-400"
+					tone="bg-sky-500/12 text-sky-700 dark:text-sky-300"
 					value={streaks.water}
 					label={t.streaks.water}
 					best={streaks.bestWater ?? 0}
@@ -67,14 +67,14 @@ function Streak({
 	return (
 		<div className="flex items-center gap-3">
 			<div
-				className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tone}`}
+				className={`flex size-11 shrink-0 items-center justify-center rounded-full ${tone}`}
 			>
 				{icon}
 			</div>
 			<div className="min-w-0">
-				<p className="font-semibold text-lg leading-tight">
-					{value}{" "}
-					<span className="font-normal text-muted-foreground text-xs">
+				<p className="font-bold font-display text-2xl leading-tight">
+					{value}
+					<span className="block font-medium font-sans text-xs tracking-normal">
 						{label}
 					</span>
 				</p>

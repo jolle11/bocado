@@ -14,7 +14,7 @@ function EditMealPage() {
 	return (
 		<div className="flex flex-col gap-6 lg:max-w-2xl">
 			<header className="pt-2">
-				<h1 className="font-semibold text-2xl">{t.meal.editEntry}</h1>
+				<h1 className="font-bold text-3xl">{t.meal.editEntry}</h1>
 			</header>
 			<EditMealEditor
 				mealId={mealId}

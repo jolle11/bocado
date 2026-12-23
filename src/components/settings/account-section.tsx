@@ -15,7 +15,7 @@ export function DataSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="datos"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-2">
 				<FileText className="size-4 text-muted-foreground" />
@@ -73,7 +73,7 @@ export function DeleteAccountSection({
 	return (
 		<section
 			id="borrar-cuenta"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:border-destructive/30 lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border border-destructive/30 bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-2">
 				<UserX className="size-4 text-destructive" />

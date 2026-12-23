@@ -17,7 +17,7 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="apariencia"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-2">
 				<Palette className="size-4 text-muted-foreground" />
@@ -46,7 +46,7 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 								style={{ backgroundColor: option.swatch }}
 							>
 								{selected && (
-									<Check className="size-4 text-white" strokeWidth={3} />
+									<Check className="size-4 text-black/80" strokeWidth={3} />
 								)}
 							</button>
 						);
@@ -59,24 +59,24 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 					{t.palettes[palette]}
 				</p>
 			</div>
-			<div className="grid grid-cols-3 rounded-xl bg-muted p-1">
+			<div className="grid grid-cols-[1.35fr_1fr_1fr] rounded-full bg-muted p-1">
 				<button
 					type="button"
 					onClick={() => setMode("system")}
-					className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm ${
+					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
 						mode === "system"
-							? "bg-card font-medium text-foreground shadow-sm"
+							? "bg-primary font-bold text-primary-foreground"
 							: "text-muted-foreground"
 					}`}
 				>
-					<Monitor className="size-4" /> {t.settings.modeSystem}
+					<Monitor className="size-4 shrink-0" /> {t.settings.modeSystem}
 				</button>
 				<button
 					type="button"
 					onClick={() => setMode("light")}
-					className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm ${
+					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
 						mode === "light"
-							? "bg-card font-medium text-foreground shadow-sm"
+							? "bg-primary font-bold text-primary-foreground"
 							: "text-muted-foreground"
 					}`}
 				>
@@ -85,9 +85,9 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 				<button
 					type="button"
 					onClick={() => setMode("dark")}
-					className={`flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm ${
+					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
 						mode === "dark"
-							? "bg-card font-medium text-foreground shadow-sm"
+							? "bg-primary font-bold text-primary-foreground"
 							: "text-muted-foreground"
 					}`}
 				>
@@ -105,7 +105,7 @@ export function LanguageSection({ className = "" }: { className?: string }) {
 	return (
 		<section
 			id="idioma"
-			className={`flex flex-col gap-3 lg:rounded-2xl lg:border lg:bg-card lg:p-5 lg:shadow-sm ${className}`}
+			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
 		>
 			<div className="flex items-center gap-2">
 				<Languages className="size-4 text-muted-foreground" />

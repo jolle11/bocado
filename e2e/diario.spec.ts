@@ -34,7 +34,7 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 		.poll(async () => {
 			const colors = await addMealLink.evaluate((element) => {
 				const expected = document.createElement("span");
-				expected.style.color = "var(--primary-foreground)";
+				expected.style.color = "var(--brand-foreground)";
 				element.append(expected);
 				const values = {
 					actual: getComputedStyle(element).color,

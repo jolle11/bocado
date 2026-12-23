@@ -132,9 +132,11 @@ export function ReportDays({
 				);
 				return (
 					<section key={dayKey} className="break-inside-avoid">
-						<h2 className="flex items-baseline justify-between border-b pb-1 font-semibold text-sm capitalize">
-							{format(day, t.dates.dayLongYear, { locale })}
-							<span className="font-normal text-muted-foreground text-xs normal-case">
+						<h2 className="flex items-baseline justify-between border-b pb-1 font-bold text-lg">
+							<span className="block first-letter:uppercase">
+								{format(day, t.dates.dayLongYear, { locale })}
+							</span>
+							<span className="font-normal text-muted-foreground text-xs">
 								{water > 0
 									? t.report.water(formatWater(water))
 									: t.report.noWater}

@@ -230,7 +230,7 @@ export function MealForm({
 	return (
 		<form
 			id={formId}
-			className="flex flex-col gap-4 pb-24 lg:min-h-[calc(100dvh-12rem)] lg:pb-0 in-[.composer-sheet]:min-h-0 in-[.composer-sheet]:flex-1 in-[.composer-sheet]:pb-0"
+			className="flex flex-col gap-4 pb-24 md:min-h-[calc(100dvh-12rem)] md:pb-0 in-[.composer-sheet]:min-h-0 in-[.composer-sheet]:flex-1 in-[.composer-sheet]:pb-0"
 			onSubmit={(event) => {
 				event.preventDefault();
 				if (busy) return;
@@ -254,7 +254,7 @@ export function MealForm({
 				{entryType === "meal" && (
 					<form.Field name="meal_type">
 						{(field) => (
-							<label className="glass relative flex items-center gap-1 rounded-full border py-1.5 pr-3 pl-3.5 font-medium text-sm">
+							<label className="bg-card relative flex items-center gap-1 rounded-full border py-1.5 pr-3 pl-3.5 font-medium text-sm">
 								<span className="sr-only">{t.form.type}</span>
 								<select
 									value={field.state.value}
@@ -346,7 +346,7 @@ export function MealForm({
 										? t.form.whatDidYouEat
 										: t.form.whatToNote
 								}
-								className="glass min-h-32 w-full resize-none rounded-3xl border px-5 py-4 text-lg leading-relaxed outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring/40"
+								className="bg-card min-h-32 w-full resize-none rounded-3xl border border-input px-5 py-4 font-medium text-xl leading-relaxed outline-none placeholder:text-muted-foreground/70 focus-visible:ring-2 focus-visible:ring-ring/40"
 							/>
 							<FieldError message={field.state.meta.errors[0]?.message} />
 						</div>
@@ -362,9 +362,9 @@ export function MealForm({
 
 			<div className="flex-1" />
 
-			<div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto grid max-w-2xl gap-2 lg:sticky lg:inset-x-auto lg:bottom-4 lg:-mx-1 lg:w-auto lg:max-w-none in-[.composer-sheet]:sticky in-[.composer-sheet]:inset-x-auto in-[.composer-sheet]:bottom-0 in-[.composer-sheet]:-mx-1 in-[.composer-sheet]:max-w-none in-[.composer-sheet]:pb-4">
+			<div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto grid max-w-2xl gap-2 md:sticky md:inset-x-auto md:bottom-4 md:-mx-1 md:w-auto md:max-w-none in-[.composer-sheet]:sticky in-[.composer-sheet]:inset-x-auto in-[.composer-sheet]:bottom-0 in-[.composer-sheet]:-mx-1 in-[.composer-sheet]:max-w-none in-[.composer-sheet]:pb-4">
 				{panel && (
-					<div className="glass-strong grid max-h-[50vh] gap-5 overflow-y-auto rounded-3xl border p-4">
+					<div className="bg-popover grid max-h-[50vh] gap-5 overflow-y-auto rounded-3xl border p-4">
 						{panel === "feel" && (
 							<>
 								{entryType === "meal" && (
@@ -530,14 +530,14 @@ export function MealForm({
 				)}
 
 				{error && (
-					<p className="glass rounded-2xl border px-4 py-2 text-destructive text-sm">
+					<p className="bg-card rounded-2xl border px-4 py-2 text-destructive text-sm">
 						{error}
 					</p>
 				)}
 
-				<div className="glass-strong flex items-center gap-1 rounded-full border p-1.5">
+				<div className="bg-popover flex items-center gap-1 rounded-full border p-1.5">
 					<div
-						className={`flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto ${externalSubmitOnMobile ? "max-lg:justify-around" : ""}`}
+						className={`flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto ${externalSubmitOnMobile ? "max-md:justify-around" : ""}`}
 					>
 						{tools.map(({ id, icon: Icon, label, active }) => (
 							<button
@@ -567,8 +567,9 @@ export function MealForm({
 					</div>
 					<Button
 						type="submit"
+						variant="brand"
 						disabled={busy}
-						className={`glass-primary h-10 shrink-0 rounded-full px-5 ${externalSubmitOnMobile ? "max-lg:hidden" : ""}`}
+						className={`h-10 shrink-0 rounded-full px-5 ${externalSubmitOnMobile ? "max-md:hidden" : ""}`}
 					>
 						{busy
 							? t.form.saving
@@ -593,7 +594,7 @@ function EntryTypeTabs({
 }) {
 	const t = useT();
 	return (
-		<fieldset className="glass grid grid-cols-3 rounded-full border p-1">
+		<fieldset className="bg-card grid grid-cols-3 rounded-full border p-1">
 			<legend className="sr-only">{t.form.whatToAdd}</legend>
 			{ENTRY_TYPES.map((type) => {
 				const Icon = ENTRY_TYPE_ICONS[type];
@@ -605,7 +606,7 @@ function EntryTypeTabs({
 						onClick={() => onChange(type)}
 						className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm transition-colors ${
 							value === type
-								? "bg-card font-medium shadow-sm"
+								? "bg-primary font-bold text-primary-foreground"
 								: "text-muted-foreground"
 						}`}
 					>
@@ -642,7 +643,7 @@ function WhenChip({
 			aria-expanded={open}
 			aria-label={`${t.form.when}: ${label}`}
 			onClick={onToggle}
-			className={`glass flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm ${
+			className={`bg-card flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm ${
 				open ? "text-primary" : ""
 			}`}
 		>
@@ -673,7 +674,7 @@ function WhenPanel({
 	];
 	const toLocal = (date: Date) => format(date, "yyyy-MM-dd'T'HH:mm");
 	return (
-		<div className="glass grid gap-3 rounded-3xl border p-4">
+		<div className="bg-card grid gap-3 rounded-3xl border p-4">
 			<div className="flex flex-wrap gap-2">
 				{quick.map(({ label, minutes }) => (
 					<button

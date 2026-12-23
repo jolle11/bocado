@@ -13,6 +13,7 @@ import {
 } from "date-fns";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { useState } from "react";
+import { Plate } from "#/components/brand";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
@@ -69,7 +70,7 @@ function CalendarPage() {
 
 			<div className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:items-start lg:gap-8">
 				<div className="flex flex-col gap-5 lg:sticky lg:top-0">
-					<div className="rounded-2xl border bg-card p-3 shadow-sm lg:p-5">
+					<div className="rounded-3xl border bg-card p-3 lg:p-5">
 						<div className="mb-3 flex items-center justify-between">
 							<Button
 								variant="ghost"
@@ -82,7 +83,7 @@ function CalendarPage() {
 							</Button>
 							<button
 								type="button"
-								className="font-semibold capitalize"
+								className="inline-block font-bold font-display text-xl first-letter:uppercase"
 								onClick={() => {
 									setMonth(startOfMonth(new Date()));
 									setSelectedDay(new Date());
@@ -124,23 +125,28 @@ function CalendarPage() {
 										key={day.toISOString()}
 										type="button"
 										onClick={() => setSelectedDay(day)}
-										className={`relative flex aspect-square flex-col lg:aspect-auto lg:h-14 items-center justify-center rounded-xl text-sm ${
+										className={`relative flex aspect-square flex-col lg:aspect-auto lg:h-14 items-center justify-center rounded-full text-sm ${
 											selected
-												? "bg-primary text-primary-foreground"
+												? `text-primary-foreground ${count > 0 ? "" : "bg-primary"}`
 												: isSameMonth(day, month)
 													? "hover:bg-accent"
 													: "text-muted-foreground/40"
 										}`}
 										aria-label={format(day, t.dates.dayMonth, { locale })}
 									>
-										{format(day, "d")}
 										{count > 0 && (
-											<span
-												className={`absolute bottom-1.5 size-1 rounded-full ${
-													selected ? "bg-primary-foreground" : "bg-primary"
-												}`}
+											<Plate
+												bitten
+												className={`absolute inset-0 m-auto size-[min(100%,2.75rem)] ${
+													selected ? "text-primary" : "text-brand"
+												} ${isSameMonth(day, month) ? "" : "opacity-40"}`}
 											/>
 										)}
+										<span
+											className={`relative ${count > 0 && !selected ? "font-bold text-brand-foreground" : ""}`}
+										>
+											{format(day, "d")}
+										</span>
 									</button>
 								);
 							})}
@@ -156,7 +162,7 @@ function CalendarPage() {
 
 				<section className="flex flex-col gap-3">
 					<div className="flex items-center justify-between gap-2">
-						<h2 className="font-medium capitalize">
+						<h2 className="font-bold text-xl first-letter:uppercase">
 							{format(selectedDay, t.dates.dayLong, { locale })}
 						</h2>
 						<Button
@@ -174,7 +180,7 @@ function CalendarPage() {
 						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 					)}
 					{!isLoading && selectedMeals.length === 0 && (
-						<p className="rounded-xl border border-dashed py-8 text-center text-muted-foreground text-sm">
+						<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">
 							{t.common.noMealsThisDay}
 						</p>
 					)}

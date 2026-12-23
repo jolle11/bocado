@@ -35,9 +35,7 @@ function SettingsPage() {
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-5xl">
 			<header className="flex items-end justify-between gap-4 pt-2">
 				<div>
-					<h1 className="font-semibold text-2xl lg:text-3xl">
-						{t.settings.title}
-					</h1>
+					<h1 className="font-bold text-3xl lg:text-4xl">{t.settings.title}</h1>
 					<p className="text-muted-foreground text-sm">{user?.email}</p>
 				</div>
 				<Button

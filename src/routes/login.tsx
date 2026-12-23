@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { DisplayControls } from "#/components/display-controls";
+import { AuthLayout } from "#/components/auth-layout";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -35,18 +35,8 @@ function LoginPage() {
 	}
 
 	return (
-		<main className="flex min-h-dvh flex-col justify-center gap-8 px-6 pb-16">
-			<div className="absolute top-[calc(env(safe-area-inset-top)+1rem)] right-4">
-				<DisplayControls showImageToggle={false} />
-			</div>
-			<div className="text-center">
-				<p className="font-semibold text-5xl text-primary">Bocado</p>
-				<p className="mt-2 text-muted-foreground">{t.auth.tagline}</p>
-			</div>
-			<form
-				onSubmit={onSubmit}
-				className="mx-auto flex w-full max-w-sm flex-col gap-4"
-			>
+		<AuthLayout title={t.auth.login} tagline={t.auth.tagline}>
+			<form onSubmit={onSubmit} className="flex w-full flex-col gap-4">
 				<div className="grid gap-2">
 					<Label htmlFor="email">{t.common.email}</Label>
 					<Input
@@ -77,6 +67,6 @@ function LoginPage() {
 					</Link>
 				</p>
 			</form>
-		</main>
+		</AuthLayout>
 	);
 }

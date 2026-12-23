@@ -1,6 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const password = "supersegura123";
+
+async function chooseAppearance(page: Page, mode: "Claro" | "Oscuro") {
+	await page.getByRole("button", { name: /^Apariencia: / }).click();
+	await page.getByRole("menuitemradio", { name: mode }).click();
+}
 
 test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	const email = `e2e-${testInfo.project.name}-${Date.now()}@test.local`;
@@ -8,7 +13,7 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await page.waitForLoadState("networkidle");
 	await page.getByLabel("Nombre").fill("E2E");
 	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Contraseña").fill(password);
+	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 
 	await expect(page.getByText("Hola, E2E")).toBeVisible();
@@ -18,9 +23,9 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await expect(
 		page.getByRole("button", { name: "Ocultar imágenes" }),
 	).toBeVisible();
-	await page.getByRole("button", { name: "Activar tema oscuro" }).click();
+	await chooseAppearance(page, "Oscuro");
 	await expect(page.locator("html")).toHaveClass(/dark/);
-	await page.getByRole("button", { name: "Activar tema claro" }).click();
+	await chooseAppearance(page, "Claro");
 	await expect(page.locator("html")).not.toHaveClass(/dark/);
 	const addMealLink = page
 		.getByRole("button", { name: "Añadir comida" })
@@ -67,10 +72,10 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await expect(page.getByRole("button", { name: "Predeterminado" })).toHaveAttribute("aria-pressed", "true");
 	await page.getByRole("button", { name: "Lavanda" }).click();
 	await expect(page.locator("html")).toHaveClass(/theme-lavender/);
-	await page.getByRole("button", { name: "Activar tema oscuro" }).click();
+	await chooseAppearance(page, "Oscuro");
 	await expect(page.locator("html")).toHaveClass(/theme-lavender/);
 	await expect(page.locator("html")).toHaveClass(/dark/);
-	await page.getByRole("button", { name: "Activar tema claro" }).click();
+	await chooseAppearance(page, "Claro");
 	await expect(page.locator("html")).toHaveClass(/theme-lavender/);
 	await expect(page.locator("html")).not.toHaveClass(/dark/);
 	const photosSwitch = page.getByRole("switch", { name: "Fotos en el diario" });
@@ -128,7 +133,7 @@ test("la navegación inferior queda por encima de los registros", async ({
 	await page.waitForLoadState("networkidle");
 	await page.getByLabel("Nombre").fill("E2E navegación");
 	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Contraseña").fill(password);
+	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 
 	await page.getByRole("button", { name: "Añadir comida" }).first().click();

@@ -55,7 +55,7 @@ async function login(page: Page, email: string) {
 	await page.goto("/login");
 	await page.waitForLoadState("networkidle");
 	await page.getByLabel("Email").fill(email);
-	await page.getByLabel("Contraseña").fill(password);
+	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: /Entrar|Iniciar sesión/ }).click();
 	await expect(page.getByText("Hola, Paciente")).toBeVisible();
 }

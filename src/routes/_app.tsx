@@ -116,7 +116,7 @@ function AppLayout() {
 				</Button>
 			)}
 			<nav className="pointer-events-none absolute inset-x-0 bottom-0 z-30 px-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] print:hidden md:hidden">
-				<div className="bg-card pointer-events-auto mx-auto grid max-w-md grid-cols-4 items-center rounded-full bg-nav px-2 py-1.5 text-nav-foreground">
+				<div className="pointer-events-auto mx-auto grid max-w-md grid-cols-4 items-center rounded-full border border-nav-foreground/20 bg-nav px-2 py-1.5 shadow-lg text-nav-foreground">
 					<NavItem
 						to="/app"
 						icon={<UtensilsCrossed className="size-5" />}

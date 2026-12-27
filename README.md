@@ -24,6 +24,12 @@ Diario de comidas (PWA) para llevar un registro de lo que comes y compartirlo co
 - Registro **sin conexión**: las entradas sin fotos se guardan en el
   dispositivo y se envían al recuperar la conexión.
 - **Exportar todos los datos** (JSON) y **borrar la cuenta** desde Ajustes.
+- **Agua con un toque** desde Hoy, con la cantidad que elijas.
+- **Borradores**: lo que escribes se guarda en el dispositivo hasta que lo envías.
+- **Tendencias** mensuales de hambre, saciedad, ánimo y horarios.
+- **Panel del nutricionista** (`/patients`) con los diarios que comparten contigo.
+- **Responder** a los comentarios del nutricionista y aviso push cuando llegan.
+- **Recuperar y cambiar la contraseña** (requiere SMTP en PocketBase).
 - Recordatorios **Web Push** configurables por comida y zona horaria.
 - PWA instalable, con caché offline de consultas y atajos de teclado.
 - Landing y página `/para-nutricionistas` con SEO (canonical, Open Graph,
@@ -66,10 +72,12 @@ functions para los enlaces compartidos).
 ```
 src/
   routes/          # TanStack Router (file-based)
-    index.tsx, para-nutricionistas.tsx, login.tsx, register.tsx
+    index.tsx, para-nutricionistas.tsx, privacidad.tsx, login.tsx,
+    register.tsx, forgot-password.tsx, reset-password.tsx
     share.$token.tsx           # vista pública del nutricionista
     _app/                      # zona autenticada: app, week, calendar,
-                               # history, new, edit.$mealId, settings
+                               # history, trends, comments, patients, report,
+                               # new, edit.$mealId, settings
     api/                       # health, uploadthing, uploadthing-files
   components/      # UI (shadcn en components/ui)
   lib/             # queries, PocketBase, preferencias, stats, SEO, push…
@@ -95,6 +103,9 @@ Los e2e arrancan su propia app (`:3100`) y un PocketBase temporal en Docker
 (`:8190`) que se borra al terminar; no usan el de desarrollo. Los puertos se
 cambian con `E2E_PORT` y `E2E_PB_PORT`.
 
+GitHub Actions (`.github/workflows/ci.yml`) pasa tipos, Biome, unitarios, tests
+del worker y build en cada push a `main` y en cada pull request.
+
 ## Modelo de datos (PocketBase)
 
 - `users` — colección auth estándar (+ `name`).
@@ -111,10 +122,13 @@ cambian con `E2E_PORT` y `E2E_PB_PORT`.
 - `meal_templates` — favoritos: `user`, `name`, `entry_type`, `meal_type`,
   `description`, `water_ml`, `use_count`, `last_used_at`.
 - `share_comments` — comentarios del nutricionista: `user` (dueño del diario),
-  `share_link`, `meal` (opcional), `day`, `author_name`, `body`, `read`. Solo
-  se crean desde la server function del enlace (con límite de peticiones y
-  validando el rango visible); el dueño puede leerlos, marcarlos como leídos y
-  borrarlos.
+  `share_link`, `meal` (opcional), `day`, `author_name`, `body`, `read`,
+  `from_owner`, `parent`, `notified`. Los del nutricionista se crean desde la
+  server function del enlace (con límite de peticiones y validando el rango
+  visible); el dueño puede leerlos, marcarlos como leídos, borrarlos y crear
+  respuestas (`from_owner`).
+- `patients` — panel del nutricionista: `user`, `token` del enlace compartido,
+  `alias`, `last_seen_at`.
 - `user_preferences` — documento JSON con tema, fotos, objetivo de agua y
   recordatorios.
 - `push_subscriptions` — suscripciones Web Push por usuario.
@@ -127,7 +141,8 @@ cascada.
 
 Las migraciones viven en `pb/pb_migrations/` y se aplican solas al arrancar.
 Los hooks de `pb/pb_hooks/` validan que las fotos de `meals` estén alojadas en
-UploadThing.
+UploadThing, y envían el correo de recuperación en el idioma del usuario. La
+migración `1785153000` activa límites de intentos en el acceso y el registro.
 
 ## Despliegue en Railway
 
@@ -137,8 +152,14 @@ Proyecto `bocado` con tres servicios:
 - **PocketBase**: https://bocadobackend.up.railway.app (panel en `/_/`)
 - **Push worker**: proceso privado que envía recordatorios Web Push
 
-Para redesplegar desde la raíz: `railway up -s app -d`,
+Cada push a `main` despliega solo los servicios cuyos ficheros cambian (ver
+*Watch Paths* más abajo). Para redesplegar a mano desde la raíz: `railway up -s app -d`,
 `railway up -s pocketbase -d` o `railway up -s push-worker -d`.
+
+**Orden cuando cambian varios servicios:** primero PocketBase, luego el push
+worker y por último la app. Un worker antiguo no conoce las miniaturas y las
+trataría como fotos huérfanas. Como un único push los despliega a la vez, haz un
+push por servicio y espera a que termine cada uno.
 
 Configuración de referencia:
 
@@ -150,6 +171,10 @@ Configuración de referencia:
 - Crea el superusuario de producción:
   `pocketbase superuser upsert <email> <password>` (una vez, desde la shell del
   servicio) o desde el panel `/_/` en el primer arranque.
+- Variables para el correo de recuperación de contraseña (sin ellas no se envía):
+  `SMTP_HOST`, `SMTP_PORT` (por defecto `587`), `SMTP_USER`, `SMTP_PASSWORD`,
+  `SMTP_SENDER` (dirección remitente).
+- `APP_PUBLIC_URL` → opcional; URL de la app para los enlaces de los correos.
 
 **2. App (TanStack Start)**
 - Servicio desde la raíz del repo con builder **Railpack**, configurado en
@@ -164,6 +189,7 @@ Configuración de referencia:
   - `PB_SUPERUSER_EMAIL` / `PB_SUPERUSER_PASSWORD`
   - `UPLOADTHING_TOKEN`
   - `VITE_VAPID_PUBLIC_KEY` → clave pública VAPID
+  - `VITE_CONTACT_EMAIL` → opcional; contacto que se muestra en `/privacidad`
 
 **3. Push worker**
 
@@ -176,6 +202,10 @@ Configura estas variables:
 - `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`
 - `VAPID_SUBJECT` → por ejemplo `mailto:admin@tudominio.com`
 - `WORKER_INTERVAL_MS` → opcional; por defecto `300000` (5 minutos)
+- `WORKER_COMMENT_INTERVAL_MS` → opcional; cada cuánto busca comentarios nuevos
+  (por defecto `60000`)
+- `ORPHAN_CLEANUP_FORCE` → opcional; `1` permite una limpieza que borre más del
+  30 % de las fotos (o más de 20). Sin ella se detiene por seguridad
 - `UPLOADTHING_TOKEN` → opcional; activa la limpieza diaria de fotos huérfanas
   (subidas de hace más de 24 h que no están en ninguna comida)
 

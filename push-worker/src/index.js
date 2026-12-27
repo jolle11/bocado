@@ -1,7 +1,9 @@
 import PocketBase from "pocketbase";
 import { UTApi } from "uploadthing/server";
 import webpush from "web-push";
+import { notifyComments } from "./comments.js";
 import { cleanOrphanPhotos } from "./orphan-photos.js";
+import { isAllowedEndpoint, MAX_SUBSCRIPTIONS_PER_USER } from "./push.js";
 import {
 	isDuplicateDeliveryError,
 	isReminderDue,
@@ -10,6 +12,7 @@ import {
 	notificationFor,
 	REMINDER_TYPES,
 } from "./reminders.js";
+import { ensureSession } from "./session.js";
 
 const required = [
 	"POCKETBASE_URL",
@@ -32,14 +35,16 @@ webpush.setVapidDetails(
 	process.env.VAPID_PRIVATE_KEY,
 );
 
-async function authenticate() {
-	if (pb.authStore.isValid) return;
-	await pb
-		.collection("_superusers")
-		.authWithPassword(
-			process.env.PB_SUPERUSER_EMAIL,
-			process.env.PB_SUPERUSER_PASSWORD,
-		);
+const commentIntervalMs = Number(
+	process.env.WORKER_COMMENT_INTERVAL_MS ?? 60_000,
+);
+
+function authenticate() {
+	return ensureSession(
+		pb,
+		process.env.PB_SUPERUSER_EMAIL,
+		process.env.PB_SUPERUSER_PASSWORD,
+	);
 }
 
 async function claimDelivery(user, mealType, localDay) {
@@ -76,6 +81,7 @@ async function recentMealsByUser(users, now) {
 
 const USERS_PER_MEAL_QUERY = 50;
 const PUSH_TTL_SECONDS = 60 * 60;
+const PUSH_TIMEOUT_MS = 10_000;
 
 async function subscriptionsFor(users) {
 	const result = new Map();
@@ -88,10 +94,13 @@ async function subscriptionsFor(users) {
 			.getFullList({
 				filter: pb.filter(filter, params),
 				fields: "id,user,endpoint,p256dh,auth",
+				sort: "-updated",
 				batch: 1000,
 			});
 		for (const subscription of subscriptions) {
 			const list = result.get(subscription.user) ?? [];
+			if (list.length >= MAX_SUBSCRIPTIONS_PER_USER) continue;
+			if (!isAllowedEndpoint(subscription.endpoint)) continue;
 			list.push(subscription);
 			result.set(subscription.user, list);
 		}
@@ -111,7 +120,11 @@ async function sendToSubscriptions(subscriptions, payload) {
 				JSON.stringify(payload),
 				// Un recordatorio de desayuno no sirve horas después: que el
 				// servicio push lo descarte si el móvil sigue offline.
-				{ TTL: PUSH_TTL_SECONDS, urgency: "normal" },
+				{
+					TTL: PUSH_TTL_SECONDS,
+					urgency: "normal",
+					timeout: PUSH_TIMEOUT_MS,
+				},
 			);
 			delivered = true;
 		} catch (error) {
@@ -231,7 +244,11 @@ async function maybeCleanOrphanPhotos() {
 	lastCleanup = Date.now();
 	try {
 		await authenticate();
-		const deleted = await cleanOrphanPhotos({ pb, utapi });
+		const deleted = await cleanOrphanPhotos({
+			pb,
+			utapi,
+			force: process.env.ORPHAN_CLEANUP_FORCE === "1",
+		});
 		if (deleted > 0) console.info(`Deleted ${deleted} orphan photos`);
 	} catch (error) {
 		console.error("Orphan photo cleanup failed", error);
@@ -269,11 +286,34 @@ async function cycle() {
 	await maybeCleanDeliveries();
 }
 
+let notifying = false;
+async function commentCycle() {
+	if (notifying) return;
+	notifying = true;
+	try {
+		await authenticate();
+		const sent = await notifyComments({
+			pb,
+			subscriptionsFor,
+			send: sendToSubscriptions,
+		});
+		if (sent > 0) console.info(`Sent ${sent} comment notifications`);
+	} catch (error) {
+		console.error("Comment notifications failed", error);
+	} finally {
+		notifying = false;
+	}
+}
+
 await cycle();
-const timer = setInterval(cycle, intervalMs);
+await commentCycle();
+const timers = [
+	setInterval(cycle, intervalMs),
+	setInterval(commentCycle, commentIntervalMs),
+];
 for (const signal of ["SIGTERM", "SIGINT"]) {
 	process.on(signal, () => {
-		clearInterval(timer);
+		for (const timer of timers) clearInterval(timer);
 		process.exit(0);
 	});
 }

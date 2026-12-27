@@ -14,7 +14,10 @@ function assertUploadthingPhotos(e) {
 		throw new BadRequestError("Formato de fotos no válido");
 	}
 	const urls = [e.record.getString("photo_url")].concat(
-		photos.map((photo) => (photo && photo.url) || ""),
+		...photos.map((photo) => [
+			(photo && photo.url) || "",
+			(photo && photo.thumb_url) || "",
+		]),
 	);
 	for (const url of urls) {
 		if (url && !allowed.test(url)) {

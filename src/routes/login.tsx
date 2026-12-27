@@ -1,4 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	useHydrated,
+	useNavigate,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthLayout } from "#/components/auth-layout";
 import { Button } from "#/components/ui/button";
@@ -7,14 +12,19 @@ import { Label } from "#/components/ui/label";
 import { PasswordInput } from "#/components/ui/password-input";
 import { login } from "#/lib/auth";
 import { useT } from "#/lib/i18n";
+import { validateRedirect } from "#/lib/redirect";
 
 export const Route = createFileRoute("/login")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+	validateSearch: validateRedirect,
 	component: LoginPage,
 });
 
 function LoginPage() {
 	const navigate = useNavigate();
+	const { redirect } = Route.useSearch();
+	// Sin hidratar, el navegador enviaría la contraseña en la URL.
+	const hydrated = useHydrated();
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const t = useT();
@@ -26,7 +36,7 @@ function LoginPage() {
 		setError(null);
 		try {
 			await login(String(data.get("email")), String(data.get("password")));
-			navigate({ to: "/app" });
+			navigate({ to: redirect ?? "/app" });
 		} catch {
 			setError(t.auth.loginError);
 		} finally {
@@ -57,12 +67,21 @@ function LoginPage() {
 					/>
 				</div>
 				{error && <p className="text-destructive text-sm">{error}</p>}
-				<Button type="submit" size="lg" disabled={loading}>
+				<Button type="submit" size="lg" disabled={loading || !hydrated}>
 					{loading ? t.auth.loggingIn : t.auth.login}
 				</Button>
+				<p className="text-center text-sm">
+					<Link to="/forgot-password" className="text-primary underline">
+						{t.auth.forgotLink}
+					</Link>
+				</p>
 				<p className="text-center text-muted-foreground text-sm">
 					{t.auth.noAccount}{" "}
-					<Link to="/register" className="text-primary underline">
+					<Link
+						to="/register"
+						search={{ redirect }}
+						className="text-primary underline"
+					>
 						{t.auth.signUp}
 					</Link>
 				</p>

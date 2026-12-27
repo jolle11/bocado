@@ -101,4 +101,16 @@ describe("getWeeklyStats", () => {
 		expect(stats.typicalTimes.desayuno).toBeNull();
 		expect(stats.unfinished).toBe(1);
 	});
+
+	it("no cuenta los días que no se comparten", () => {
+		const weekStart = new Date(2026, 6, 20);
+		const stats = getWeeklyStats({
+			meals: [],
+			weekStart,
+			today: new Date(2026, 6, 30),
+			isVisible: (day) => day.getDate() >= 25,
+		});
+		expect(stats.elapsedDays).toBe(2);
+		expect(stats.skippedMainMeals.comida).toBe(2);
+	});
 });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
 	DEFAULT_LANGUAGE,
 	getLanguage,
@@ -49,9 +49,15 @@ export interface UserPreferences {
 		showImages: boolean;
 	};
 	waterGoal: WaterGoalPreference;
+	/** Cantidad del botón "añadir agua" de la pantalla de hoy, en ml. */
+	quickWaterMl: number;
 	reminders: ReminderPreferences;
+	/** Avisar por push de los comentarios nuevos del nutricionista. */
+	commentAlerts: boolean;
 	language: Language;
 }
+
+type PreferenceSection = Exclude<keyof UserPreferences, "version">;
 
 export interface WaterGoalPreference {
 	enabled: boolean;
@@ -61,6 +67,8 @@ export interface WaterGoalPreference {
 
 export const WATER_GOAL_MIN_ML = 250;
 export const WATER_GOAL_MAX_ML = 6000;
+export const QUICK_WATER_MIN_ML = 50;
+export const QUICK_WATER_MAX_ML = 2000;
 
 interface PreferenceRecord {
 	id: string;
@@ -78,6 +86,8 @@ const DEFAULT_PREFERENCES: UserPreferences = {
 	appearance: { palette: "default", mode: "system" },
 	diary: { showImages: true },
 	waterGoal: { enabled: false, ml: 2000 },
+	quickWaterMl: 250,
+	commentAlerts: false,
 	reminders: {
 		enabled: false,
 		timeZone: "Europe/Madrid",
@@ -135,7 +145,6 @@ function isMode(value: unknown): value is ThemeMode {
 	return value === "system" || value === "light" || value === "dark";
 }
 
-/** Normalises partial/old server documents and supplies defaults for new fields. */
 type UnknownRecord = Record<string, unknown>;
 
 function asRecord(value: unknown): UnknownRecord {
@@ -156,6 +165,12 @@ function boolOr(value: unknown, fallback: boolean) {
 	return typeof value === "boolean" ? value : fallback;
 }
 
+function mlOr(value: unknown, min: number, max: number, fallback: number) {
+	return typeof value === "number" && Number.isFinite(value)
+		? Math.round(Math.min(max, Math.max(min, value)))
+		: fallback;
+}
+
 /** Normalises partial/old server documents and supplies defaults for new fields. */
 export function normalizePreferences(value: unknown): UserPreferences {
 	const candidate = asRecord(value);
@@ -174,15 +189,12 @@ export function normalizePreferences(value: unknown): UserPreferences {
 			windowEnd: timeOr(value.windowEnd, fallback.windowEnd),
 		};
 	};
-	const waterMl =
-		typeof waterGoal.ml === "number" && Number.isFinite(waterGoal.ml)
-			? Math.round(
-					Math.min(
-						WATER_GOAL_MAX_ML,
-						Math.max(WATER_GOAL_MIN_ML, waterGoal.ml),
-					),
-				)
-			: DEFAULT_PREFERENCES.waterGoal.ml;
+	const waterMl = mlOr(
+		waterGoal.ml,
+		WATER_GOAL_MIN_ML,
+		WATER_GOAL_MAX_ML,
+		DEFAULT_PREFERENCES.waterGoal.ml,
+	);
 
 	return {
 		version: 1,
@@ -204,6 +216,16 @@ export function normalizePreferences(value: unknown): UserPreferences {
 			enabled: boolOr(waterGoal.enabled, DEFAULT_PREFERENCES.waterGoal.enabled),
 			ml: waterMl,
 		},
+		quickWaterMl: mlOr(
+			candidate.quickWaterMl,
+			QUICK_WATER_MIN_ML,
+			QUICK_WATER_MAX_ML,
+			DEFAULT_PREFERENCES.quickWaterMl,
+		),
+		commentAlerts: boolOr(
+			candidate.commentAlerts,
+			DEFAULT_PREFERENCES.commentAlerts,
+		),
 		reminders: {
 			enabled: boolOr(reminders.enabled, false),
 			timeZone:
@@ -287,69 +309,140 @@ async function findPreferenceRecord() {
 	return records[0] ?? null;
 }
 
-async function persistPreferences(preferences: UserPreferences) {
-	const userId = pb.authStore.record?.id;
-	if (!userId) return;
+// Secciones cambiadas en este dispositivo que aún no están en la nube. Se
+// guardan para que un cambio hecho sin conexión no se pierda al recargar, y
+// para no pisar lo que se cambió en otro dispositivo.
+function dirtyKey() {
+	return `bocado-preferences-dirty:${pb.authStore.record?.id ?? "guest"}`;
+}
 
-	const record = await findPreferenceRecord();
+function readDirty(): PreferenceSection[] {
+	try {
+		const parsed = JSON.parse(localStorage.getItem(dirtyKey()) ?? "[]");
+		return Array.isArray(parsed) ? parsed : [];
+	} catch {
+		return [];
+	}
+}
+
+function writeDirty(sections: PreferenceSection[]) {
+	if (sections.length === 0) localStorage.removeItem(dirtyKey());
+	else localStorage.setItem(dirtyKey(), JSON.stringify([...new Set(sections)]));
+}
+
+/** Lo de la nube, con las secciones pendientes de este dispositivo encima. */
+export function mergePreferences(
+	remote: UserPreferences,
+	local: UserPreferences,
+	dirty: PreferenceSection[],
+): UserPreferences {
+	return {
+		...remote,
+		...Object.fromEntries(dirty.map((section) => [section, local[section]])),
+	};
+}
+
+async function savePreferenceRecord(
+	record: PreferenceRecord | null,
+	preferences: UserPreferences,
+) {
+	const user = pb.authStore.record?.id;
+	if (!user) return;
 	if (record) {
 		await pb.collection("user_preferences").update(record.id, { preferences });
 		return;
 	}
-
 	try {
-		await pb
-			.collection("user_preferences")
-			.create({ user: userId, preferences });
-	} catch {
+		await pb.collection("user_preferences").create({ user, preferences });
+	} catch (error) {
 		// Another tab may have created the unique user record meanwhile.
 		const created = await findPreferenceRecord();
-		if (!created) throw new Error("No se pudieron guardar las preferencias");
+		if (!created) throw error;
 		await pb.collection("user_preferences").update(created.id, { preferences });
 	}
+}
+
+/** Junta nube y dispositivo, y sube lo pendiente. */
+async function syncPreferences() {
+	const userId = pb.authStore.record?.id;
+	if (!userId) return;
+	const record = await findPreferenceRecord();
+	if (pb.authStore.record?.id !== userId) return;
+
+	const dirty = readDirty();
+	const local = readPreferences();
+	const merged = record
+		? mergePreferences(normalizePreferences(record.preferences), local, dirty)
+		: local;
+	if (JSON.stringify(merged) !== JSON.stringify(local))
+		cachePreferences(merged);
+	if (record && dirty.length === 0) return;
+
+	const generation = localMutationGeneration;
+	await savePreferenceRecord(record, merged);
+	// Si mientras tanto hubo otro cambio, su propia subida limpiará la lista.
+	if (
+		generation === localMutationGeneration &&
+		pb.authStore.record?.id === userId
+	) {
+		writeDirty([]);
+	}
+}
+
+let syncQueue = Promise.resolve();
+
+function queueSync() {
+	syncQueue = syncQueue.then(syncPreferences).catch((error) => {
+		console.error("Could not sync user preferences", error);
+	});
+	return syncQueue;
+}
+
+// Agrupa cambios seguidos (p. ej. al escribir una hora) en una sola subida.
+let syncTimer: ReturnType<typeof setTimeout> | undefined;
+
+function scheduleSync() {
+	clearTimeout(syncTimer);
+	syncTimer = setTimeout(queueSync, 600);
 }
 
 function updatePreferences(
 	update: (current: UserPreferences) => UserPreferences,
 ) {
-	const next = normalizePreferences(update(readPreferences()));
+	const current = readPreferences();
+	const next = normalizePreferences(update(current));
+	const changed = (Object.keys(next) as (keyof UserPreferences)[]).filter(
+		(key): key is PreferenceSection =>
+			key !== "version" &&
+			JSON.stringify(next[key]) !== JSON.stringify(current[key]),
+	);
+	if (changed.length === 0) return;
 	localMutationGeneration += 1;
+	if (pb.authStore.record) writeDirty([...readDirty(), ...changed]);
 	cachePreferences(next);
-	void persistPreferences(next).catch((error) => {
-		console.error("Could not persist user preferences", error);
-	});
+	if (pb.authStore.record) scheduleSync();
 }
 
 /**
- * Loads cloud preferences once per authenticated layout. On a user's first load,
- * their existing local settings become the initial cloud document.
+ * Loads cloud preferences once per authenticated layout, and again when the
+ * connection returns. On a user's first load, their existing local settings
+ * become the initial cloud document.
  */
-export function usePreferencesSync() {
+export function usePreferencesSync(onSynced?: () => void) {
+	const onSyncedRef = useRef(onSynced);
+	onSyncedRef.current = onSynced;
+
 	useEffect(() => {
 		let cancelled = false;
-
-		async function sync() {
-			const generationAtStart = localMutationGeneration;
-			try {
-				const record = await findPreferenceRecord();
-				if (cancelled) return;
-				if (record) {
-					if (localMutationGeneration === generationAtStart) {
-						cachePreferences(normalizePreferences(record.preferences));
-					} else {
-						await persistPreferences(readPreferences());
-					}
-				} else {
-					await persistPreferences(readPreferences());
-				}
-			} catch (error) {
-				console.error("Could not sync user preferences", error);
-			}
-		}
-
+		const sync = () =>
+			queueSync().then(() => {
+				if (!cancelled) onSyncedRef.current?.();
+			});
 		void sync();
+		window.addEventListener("online", sync);
 		return () => {
 			cancelled = true;
+			window.removeEventListener("online", sync);
 		};
 	}, []);
 }
@@ -485,4 +578,36 @@ export function useReminderPreferences() {
 	}
 
 	return { reminders, setReminders };
+}
+
+/** Una preferencia suelta, sincronizada entre pestañas y componentes. */
+function usePreference<K extends "quickWaterMl" | "commentAlerts">(key: K) {
+	const [value, setValue] = useState<UserPreferences[K]>(
+		DEFAULT_PREFERENCES[key],
+	);
+	useEffect(() => {
+		const sync = () => setValue(readPreferences()[key]);
+		sync();
+		window.addEventListener(PREFERENCE_EVENT, sync);
+		return () => window.removeEventListener(PREFERENCE_EVENT, sync);
+	}, [key]);
+
+	const update = (next: UserPreferences[K]) =>
+		updatePreferences((current) => ({ ...current, [key]: next }));
+	return [value, update] as const;
+}
+
+export const useQuickWater = () => usePreference("quickWaterMl");
+export const useCommentAlerts = () => usePreference("commentAlerts");
+
+/** Los recordatorios siguen la zona horaria del último dispositivo usado. */
+export function updateReminderTimeZone() {
+	const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const { reminders } = readPreferences();
+	if (!reminders.enabled || !timeZone || reminders.timeZone === timeZone)
+		return;
+	updatePreferences((current) => ({
+		...current,
+		reminders: { ...current.reminders, timeZone },
+	}));
 }

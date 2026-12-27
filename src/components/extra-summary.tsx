@@ -54,6 +54,11 @@ export function ExtraSummary({
 							)}
 				</p>
 			</div>
+			{stats.partial && (
+				<p className="mt-2 text-muted-foreground text-xs">
+					{t.extras.sameDays}
+				</p>
+			)}
 		</section>
 	);
 }

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import type PocketBase from "pocketbase";
 import { z } from "zod";
 import { superuserClient } from "./pocketbase-admin.server";
 import { clientIp, createRateLimiter } from "./rate-limit";
@@ -13,20 +14,25 @@ type LinkWithOwner = ShareLink & { expand?: { user?: { name?: string } } };
 
 /** Enlace activo y sin caducar, o el motivo por el que no vale. */
 async function findActiveLink(
-	pb: Awaited<ReturnType<typeof superuserClient>>,
 	token: string,
 ): Promise<{ link: LinkWithOwner } | { link: null; expired?: true }> {
-	let link: LinkWithOwner;
-	try {
-		link = await pb
+	const find = async (pb: PocketBase) => {
+		const links = await pb
 			.collection("share_links")
-			.getFirstListItem<LinkWithOwner>(
-				pb.filter("token = {:token} && active = true", { token }),
-				{ expand: "user", fields: "*,expand.user.name" },
-			);
-	} catch {
-		return { link: null };
-	}
+			.getList<LinkWithOwner>(1, 1, {
+				filter: pb.filter("token = {:token} && active = true", { token }),
+				expand: "user",
+				fields: "*,expand.user.name",
+				skipTotal: true,
+			});
+		return links.items[0];
+	};
+	const link =
+		(await find(await superuserClient())) ??
+		// PocketBase pudo reiniciarse e invalidar el token: antes de decir que el
+		// enlace no existe, se repite con uno comprobado.
+		(await find(await superuserClient({ verify: true })));
+	if (!link) return { link: null };
 	if (link.expires_at && new Date(link.expires_at).getTime() <= Date.now()) {
 		return { link: null, expired: true };
 	}
@@ -50,17 +56,19 @@ export interface PublicComment {
 	body: string;
 	created: string;
 	read: boolean;
+	from_owner: boolean;
 }
 
-function publicComment(comment: ShareComment): PublicComment {
+function publicComment(comment: ShareComment, ownerName = ""): PublicComment {
 	return {
 		id: comment.id,
 		meal: comment.meal,
 		day: comment.day,
-		author_name: comment.author_name,
+		author_name: comment.from_owner ? ownerName : comment.author_name,
 		body: comment.body,
 		created: comment.created,
 		read: true,
+		from_owner: Boolean(comment.from_owner),
 	};
 }
 
@@ -83,41 +91,58 @@ const PUBLIC_FIELDS = [
 	"eaten_at",
 ].join(",");
 
-export const getSharedMeals = createServerFn({ method: "GET" })
-	.validator(z.object({ token: z.string().min(8).max(64) }))
+const tokenSchema = z.string().min(8).max(64);
+const MAX_RANGE_MS = 400 * 24 * 60 * 60 * 1000;
+
+function toPocketBaseDate(date: Date) {
+	return date.toISOString().replace("T", " ");
+}
+
+async function sharedMeals(link: ShareLink, from: Date, to: Date) {
+	const pb = await superuserClient();
+	const filters = [
+		"user = {:user}",
+		"eaten_at >= {:from}",
+		"eaten_at <= {:to}",
+	];
+	const params: Record<string, string> = {
+		user: link.user,
+		from: toPocketBaseDate(from),
+		to: toPocketBaseDate(to),
+	};
+	if (link.visible_from) {
+		filters.push("eaten_at >= {:visibleFrom}");
+		params.visibleFrom = link.visible_from;
+	}
+	if (link.visible_until) {
+		filters.push("eaten_at <= {:visibleUntil}");
+		params.visibleUntil = link.visible_until;
+	}
+	const meals = await pb.collection("meals").getFullList<Meal>({
+		filter: pb.filter(filters.join(" && "), params),
+		sort: "-eaten_at",
+		fields: PUBLIC_FIELDS,
+		batch: 500,
+	});
+	return meals.map(publicSharedMeal);
+}
+
+/** Datos del enlace y sus comentarios. Las comidas se piden aparte, por fechas. */
+export const getSharedDiary = createServerFn({ method: "GET" })
+	.validator(z.object({ token: tokenSchema }))
 	.handler(async ({ data }) => {
 		if (!isAllowed(clientIp(getRequest()))) {
 			return { found: false as const, rateLimited: true as const };
 		}
-
-		const pb = await superuserClient();
-
-		const found = await findActiveLink(pb, data.token);
+		const found = await findActiveLink(data.token);
 		if (!found.link) {
 			return found.expired
 				? { found: false as const, expired: true as const }
 				: { found: false as const };
 		}
 		const link = found.link;
-
-		const filters = ["user = {:user}"];
-		const filterParams: Record<string, string> = { user: link.user };
-		if (link.visible_from) {
-			filters.push("eaten_at >= {:visibleFrom}");
-			filterParams.visibleFrom = link.visible_from;
-		}
-		if (link.visible_until) {
-			filters.push("eaten_at <= {:visibleUntil}");
-			filterParams.visibleUntil = link.visible_until;
-		}
-
-		const meals = await pb.collection("meals").getFullList<Meal>({
-			filter: pb.filter(filters.join(" && "), filterParams),
-			sort: "-eaten_at",
-			fields: PUBLIC_FIELDS,
-			batch: 500,
-		});
-
+		const ownerName = link.expand?.user?.name ?? "";
+		const pb = await superuserClient();
 		const comments = await pb
 			.collection("share_comments")
 			.getFullList<ShareComment>({
@@ -128,12 +153,126 @@ export const getSharedMeals = createServerFn({ method: "GET" })
 
 		return {
 			found: true as const,
-			ownerName: link.expand?.user?.name ?? "",
-			meals: meals.map(publicSharedMeal),
-			comments: comments.map(publicComment),
+			ownerName,
+			comments: comments.map((comment) => publicComment(comment, ownerName)),
 			visibleFrom: link.visible_from || null,
 			visibleUntil: link.visible_until || null,
 		};
+	});
+
+export const getSharedMeals = createServerFn({ method: "GET" })
+	.validator(
+		z
+			.object({
+				token: tokenSchema,
+				from: z.iso.datetime(),
+				to: z.iso.datetime(),
+			})
+			.refine(({ from, to }) => {
+				const length = Date.parse(to) - Date.parse(from);
+				return length >= 0 && length <= MAX_RANGE_MS;
+			}),
+	)
+	.handler(async ({ data }) => {
+		if (!isAllowed(clientIp(getRequest()))) throw new Error("Rate limited");
+		const { link } = await findActiveLink(data.token);
+		if (!link) throw new Error("Invalid link");
+		return sharedMeals(link, new Date(data.from), new Date(data.to));
+	});
+
+const MAX_PATIENTS = 100;
+
+export interface PatientOverview {
+	token: string;
+	status: "active" | "expired" | "invalid";
+	ownerName: string;
+	/** Horas de las comidas de los últimos 7 días, para contar días en local. */
+	recentMeals: string[];
+	lastEntry: string | null;
+	/** Fechas de las respuestas del paciente a los comentarios. */
+	replies: string[];
+}
+
+async function patientOverview(token: string): Promise<PatientOverview> {
+	const found = await findActiveLink(token);
+	const empty = {
+		token,
+		ownerName: "",
+		recentMeals: [],
+		lastEntry: null,
+		replies: [],
+	};
+	if (!found.link) {
+		return { ...empty, status: found.expired ? "expired" : "invalid" };
+	}
+	const link = found.link;
+	const pb = await superuserClient();
+	const visible = [
+		"user = {:user}",
+		"entry_type != 'water'",
+		"entry_type != 'extra'",
+		link.visible_from ? "eaten_at >= {:from}" : "",
+		link.visible_until ? "eaten_at <= {:until}" : "",
+	].filter(Boolean);
+	const params = {
+		user: link.user,
+		from: link.visible_from ?? "",
+		until: link.visible_until ?? "",
+		// Un día de margen: el navegador recorta según su zona horaria.
+		since: toPocketBaseDate(new Date(Date.now() - 8 * 24 * 60 * 60 * 1000)),
+	};
+	const [recent, last, replies] = await Promise.all([
+		pb.collection("meals").getFullList<Meal>({
+			filter: pb.filter(
+				[...visible, "eaten_at >= {:since}"].join(" && "),
+				params,
+			),
+			fields: "eaten_at",
+			batch: 500,
+		}),
+		pb.collection("meals").getList<Meal>(1, 1, {
+			filter: pb.filter(visible.join(" && "), params),
+			sort: "-eaten_at",
+			fields: "eaten_at",
+			skipTotal: true,
+		}),
+		pb.collection("share_comments").getList<ShareComment>(1, 50, {
+			filter: pb.filter("share_link = {:link} && from_owner = true", {
+				link: link.id,
+			}),
+			sort: "-created",
+			fields: "created",
+			skipTotal: true,
+		}),
+	]);
+	return {
+		token,
+		status: "active",
+		ownerName: link.expand?.user?.name ?? "",
+		recentMeals: recent.map((meal) => meal.eaten_at),
+		lastEntry: last.items[0]?.eaten_at ?? null,
+		replies: replies.items.map((reply) => reply.created),
+	};
+}
+
+/**
+ * Resumen de varios diarios para el panel del nutricionista. No da más acceso
+ * que abrir cada enlace: hay que conocer su token.
+ */
+export const getPatientsOverview = createServerFn({ method: "POST" })
+	.validator(z.object({ tokens: z.array(tokenSchema).max(MAX_PATIENTS) }))
+	.handler(async ({ data }) => {
+		if (!isAllowed(clientIp(getRequest()))) throw new Error("Rate limited");
+		const result: PatientOverview[] = [];
+		// De diez en diez para no saturar PocketBase.
+		for (let i = 0; i < data.tokens.length; i += 10) {
+			result.push(
+				...(await Promise.all(
+					data.tokens.slice(i, i + 10).map(patientOverview),
+				)),
+			);
+		}
+		return result;
 	});
 
 export const addSharedComment = createServerFn({ method: "POST" })
@@ -158,12 +297,12 @@ export const addSharedComment = createServerFn({ method: "POST" })
 				error: "rate_limited" as const,
 			};
 		}
-		const pb = await superuserClient();
-		const found = await findActiveLink(pb, data.token);
+		const found = await findActiveLink(data.token);
 		if (!found.link) {
 			return { ok: false as const, error: "invalid_link" as const };
 		}
 		const link = found.link;
+		const pb = await superuserClient();
 
 		if (data.meal) {
 			let meal: Meal;

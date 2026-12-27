@@ -5,7 +5,7 @@ import { WaterGoalProgress } from "./water-goal-progress";
 describe("WaterGoalProgress", () => {
 	it("muestra lo que falta para el objetivo", () => {
 		render(<WaterGoalProgress waterMl={500} goalMl={2000} />);
-		expect(screen.getByText("Te faltan 1.50 l")).toBeTruthy();
+		expect(screen.getByText("Te faltan 1,5 l")).toBeTruthy();
 		expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe(
 			"500",
 		);

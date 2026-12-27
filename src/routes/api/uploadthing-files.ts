@@ -5,12 +5,13 @@ import { keysOwnedByOthers } from "#/lib/photo-ownership";
 import { authenticateRequest } from "#/lib/pocketbase.server";
 import { superuserClient } from "#/lib/pocketbase-admin.server";
 import { clientIp, createRateLimiter } from "#/lib/rate-limit";
+import { MAX_KEYS_PER_REQUEST } from "#/lib/uploadthing-files";
 
 const requestSchema = z.object({
 	keys: z
 		.array(z.string().regex(/^[\w.-]{1,200}$/))
 		.min(1)
-		.max(10),
+		.max(MAX_KEYS_PER_REQUEST),
 });
 
 const isAllowed = createRateLimiter({ limit: 30, windowMs: 60_000 });
@@ -42,7 +43,8 @@ export const Route = createFileRoute("/api/uploadthing-files")({
 
 				const keys = [...new Set(parsed.data.keys)];
 				const foreign = await keysOwnedByOthers(
-					await superuserClient(),
+					// Sin un token comprobado, "nadie más usa la foto" podría ser falso.
+					await superuserClient({ verify: true }),
 					user.id,
 					keys,
 				);

@@ -97,15 +97,14 @@ async function decodeImage(file: File): Promise<DecodedImage> {
 }
 
 /**
- * Reduces photos before uploading them. If the browser cannot decode a camera
+ * Reduces photos before uploading them and drops their metadata. If the browser cannot decode a camera
  * format, the original is returned and the server-side safeguard processes it.
  */
 export async function optimizeImage(file: File): Promise<File> {
 	if (
 		!file.type.startsWith("image/") ||
 		file.type === "image/gif" ||
-		file.type === "image/svg+xml" ||
-		file.size <= IMAGE_TARGET_SIZE
+		file.type === "image/svg+xml"
 	) {
 		return file;
 	}
@@ -131,7 +130,9 @@ export async function optimizeImage(file: File): Promise<File> {
 			if (optimized && optimized.size <= IMAGE_TARGET_SIZE) break;
 		}
 
-		if (!optimized || optimized.size >= file.size) return file;
+		// Aunque la foto ya fuera pequeña se sube la recodificada: el original
+		// puede llevar dentro la ubicación GPS y la foto es pública.
+		if (!optimized) return file;
 
 		const baseName = file.name.replace(/\.[^.]+$/, "");
 		const extension = optimized.type === "image/webp" ? "webp" : "jpg";

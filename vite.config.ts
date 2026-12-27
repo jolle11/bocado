@@ -7,7 +7,10 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
-import { serviceWorkerPlugin } from "./scripts/service-worker-plugin";
+import { serviceWorkerPlugin } from "./scripts/service-worker-plugin.ts";
+
+// Los tests unitarios no necesitan el servidor ni las rutas generadas.
+const isUnitTest = Boolean(process.env.VITEST);
 
 const config = defineConfig(({ command }) => ({
 	resolve: { tsconfigPaths: true },
@@ -22,7 +25,16 @@ const config = defineConfig(({ command }) => ({
 		teardownTimeout: 60_000,
 	},
 	plugins: [
-		...(command === "serve" ? [devtools()] : []),
+		...(command === "serve" && !isUnitTest ? [devtools()] : []),
+		...(isUnitTest ? [] : serverPlugins()),
+		tailwindcss(),
+		viteReact(),
+		serviceWorkerPlugin(),
+	],
+}));
+
+function serverPlugins() {
+	return [
 		nitro({
 			rollupConfig: { external: [/^@sentry\//] },
 			routeRules: {
@@ -36,11 +48,8 @@ const config = defineConfig(({ command }) => ({
 				},
 			},
 		}),
-		tailwindcss(),
 		tanstackStart(),
-		viteReact(),
-		serviceWorkerPlugin(),
-	],
-}));
+	];
+}
 
 export default config;

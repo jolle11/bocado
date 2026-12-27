@@ -1,9 +1,11 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, useHydrated } from "@tanstack/react-router";
 import {
 	addDays,
 	addMonths,
 	addWeeks,
 	eachDayOfInterval,
+	endOfDay,
 	endOfMonth,
 	endOfWeek,
 	format,
@@ -24,18 +26,24 @@ import { Plate, Wordmark } from "#/components/brand";
 import { DisplayControls } from "#/components/display-controls";
 import { MealCard } from "#/components/meal-card";
 import { CommentBubbles } from "#/components/meal-context";
+import { QueryError } from "#/components/query-error";
 import { ReportControls, ReportDays } from "#/components/report-view";
+import { SaveToPanel } from "#/components/save-to-panel";
 import { ShareCommentForm } from "#/components/share-comment-form";
 import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
 import { useDateLocale, useT } from "#/lib/i18n";
-import { getSharedMeals, type PublicComment } from "#/lib/share-fn";
+import {
+	getSharedDiary,
+	getSharedMeals,
+	type PublicComment,
+} from "#/lib/share-fn";
 import type { Meal, ShareComment } from "#/lib/types";
 import { getWeeklyStats } from "#/lib/weekly-stats";
 
 export const Route = createFileRoute("/share/$token")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
-	loader: ({ params }) => getSharedMeals({ data: { token: params.token } }),
+	loader: ({ params }) => getSharedDiary({ data: { token: params.token } }),
 	component: SharePage,
 });
 
@@ -44,6 +52,8 @@ type View = "day" | "week" | "month" | "report";
 interface ShareContext {
 	token: string;
 	comments: PublicComment[];
+	/** Ya se sabe qué comidas hay (y qué días están vacíos). */
+	isLoaded: boolean;
 	addComment: (comment: PublicComment) => void;
 }
 
@@ -63,6 +73,8 @@ function SharePage() {
 	const data = Route.useLoaderData();
 	const { token } = Route.useParams();
 	const t = useT();
+	// Los días dependen de la zona horaria de quien mira, no de la del servidor.
+	const hydrated = useHydrated();
 
 	if (!data.found) {
 		return (
@@ -88,24 +100,41 @@ function SharePage() {
 		);
 	}
 
-	return <SharedDiary data={data} token={token} />;
+	if (!hydrated) {
+		return (
+			<main className="mx-auto w-full max-w-lg px-4 py-5 md:max-w-3xl md:py-8">
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+			</main>
+		);
+	}
+
+	return <SharedDiary key={token} data={data} token={token} />;
+}
+
+/** Comidas compartidas entre dos días, según la zona horaria de quien mira. */
+function useSharedMeals(token: string, from: Date, to: Date, enabled: boolean) {
+	const range = {
+		from: startOfDay(from).toISOString(),
+		to: endOfDay(to).toISOString(),
+	};
+	return useQuery({
+		queryKey: ["shared_meals", token, range],
+		queryFn: () => getSharedMeals({ data: { token, ...range } }),
+		enabled,
+		staleTime: 60_000,
+	});
 }
 
 function SharedDiary({
 	data,
 	token,
 }: {
-	data: Extract<Awaited<ReturnType<typeof getSharedMeals>>, { found: true }>;
+	data: Extract<Awaited<ReturnType<typeof getSharedDiary>>, { found: true }>;
 	token: string;
 }) {
 	const [comments, setComments] = useState(data.comments);
 	const t = useT();
 	const locale = useDateLocale();
-	const share: ShareContext = {
-		token,
-		comments,
-		addComment: (comment) => setComments((current) => [...current, comment]),
-	};
 	const from = data.visibleFrom ? startOfDay(new Date(data.visibleFrom)) : null;
 	const until = data.visibleUntil
 		? startOfDay(new Date(data.visibleUntil))
@@ -123,6 +152,32 @@ function SharedDiary({
 		from: startOfWeek(initialDay, { weekStartsOn: 1 }),
 		to: endOfWeek(initialDay, { weekStartsOn: 1 }),
 	}));
+
+	// El calendario del mes incluye también la semana y el día elegidos.
+	const diary = useSharedMeals(
+		token,
+		startOfWeek(startOfMonth(anchor), { weekStartsOn: 1 }),
+		endOfWeek(endOfMonth(anchor), { weekStartsOn: 1 }),
+		view !== "report",
+	);
+	const reportFrom =
+		from && isBefore(reportRange.from, from) ? from : reportRange.from;
+	const reportTo =
+		until && isAfter(reportRange.to, until) ? until : reportRange.to;
+	const report = useSharedMeals(
+		token,
+		reportFrom,
+		reportTo,
+		view === "report" && !isAfter(reportFrom, reportTo),
+	);
+	const active = view === "report" ? report : diary;
+	const meals = diary.data ?? [];
+	const share: ShareContext = {
+		token,
+		comments,
+		isLoaded: Boolean(diary.data),
+		addComment: (comment) => setComments((current) => [...current, comment]),
+	};
 
 	function inVisiblePeriod(day: Date) {
 		const date = startOfDay(day);
@@ -162,6 +217,9 @@ function SharedDiary({
 				</h1>
 				<p className="mt-1 text-sm">{visiblePeriod}</p>
 			</header>
+			<div className="flex justify-end">
+				<SaveToPanel token={token} ownerName={data.ownerName ?? ""} />
+			</div>
 
 			<div className="grid grid-cols-4 rounded-full bg-muted p-1 print:hidden">
 				{[
@@ -185,10 +243,17 @@ function SharedDiary({
 				))}
 			</div>
 
+			{active.isError && !active.data && (
+				<QueryError onRetry={() => active.refetch()} />
+			)}
+			{active.isLoading && (
+				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+			)}
+
 			{view === "day" && (
 				<DayView
 					share={share}
-					meals={data.meals}
+					meals={meals}
 					day={anchor}
 					onPrevious={() => move(subDays(anchor, 1))}
 					onNext={() => move(addDays(anchor, 1))}
@@ -199,7 +264,7 @@ function SharedDiary({
 			{view === "week" && (
 				<WeekView
 					share={share}
-					meals={data.meals}
+					meals={meals}
 					anchor={anchor}
 					onPrevious={() => move(subWeeks(anchor, 1))}
 					onNext={() => move(addWeeks(anchor, 1))}
@@ -215,7 +280,7 @@ function SharedDiary({
 			{view === "month" && (
 				<MonthView
 					share={share}
-					meals={data.meals}
+					meals={meals}
 					selectedDay={anchor}
 					onSelect={move}
 					onPrevious={() => move(subMonths(anchor, 1))}
@@ -238,16 +303,14 @@ function SharedDiary({
 						max={until}
 						onChange={setReportRange}
 					/>
-					<ReportDays
-						meals={data.meals}
-						comments={comments}
-						from={
-							from && isBefore(reportRange.from, from) ? from : reportRange.from
-						}
-						to={
-							until && isAfter(reportRange.to, until) ? until : reportRange.to
-						}
-					/>
+					{report.data && (
+						<ReportDays
+							meals={report.data}
+							comments={comments}
+							from={reportFrom}
+							to={reportTo}
+						/>
+					)}
 				</>
 			)}
 		</main>
@@ -306,6 +369,7 @@ function MealList({
 }) {
 	const t = useT();
 	if (meals.length === 0) {
+		if (!share.isLoaded) return null;
 		return (
 			<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">
 				{empty}
@@ -347,6 +411,8 @@ function DayComments({ share, day }: { share: ShareContext; day: Date }) {
 				)}
 			/>
 			<ShareCommentForm
+				// Al cambiar de día no se arrastra lo escrito para otro.
+				key={dayKey}
 				token={share.token}
 				day={dayKey}
 				label={t.share.commentDay}
@@ -416,6 +482,7 @@ function WeekView({
 		}),
 		weekStart: start,
 		today: startOfDay(new Date()),
+		isVisible: inVisiblePeriod,
 	});
 
 	return (
@@ -441,7 +508,7 @@ function WeekView({
 							<MealList share={share} meals={dayMeals} empty="" />
 						) : (
 							<p className="py-1 text-muted-foreground text-xs">
-								{t.common.noMeals}
+								{share.isLoaded && t.common.noMeals}
 							</p>
 						)}
 						<DayComments share={share} day={day} />

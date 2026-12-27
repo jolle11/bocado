@@ -15,7 +15,12 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { useComposer } from "#/lib/composer";
 import { useDateLocale, useT } from "#/lib/i18n";
-import { type Meal, normalizeEntryType, type ShareComment } from "#/lib/types";
+import {
+	type Meal,
+	mealPhotos,
+	normalizeEntryType,
+	type ShareComment,
+} from "#/lib/types";
 
 export function MealPreviewDialog({
 	meal,
@@ -35,11 +40,7 @@ export function MealPreviewDialog({
 	const t = useT();
 	const locale = useDateLocale();
 	const entryType = normalizeEntryType(meal.entry_type);
-	const photos = meal.photos?.length
-		? meal.photos
-		: meal.photo_url
-			? [{ url: meal.photo_url, key: meal.photo_key }]
-			: [];
+	const photos = mealPhotos(meal);
 
 	return (
 		<Dialog.Root open={open} onOpenChange={onOpenChange}>

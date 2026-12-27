@@ -62,7 +62,14 @@ export const mealFormSchema = z
 		photo_url: z.string(),
 		photo_key: z.string(),
 		photos: z
-			.array(z.object({ url: z.string().url(), key: z.string() }))
+			.array(
+				z.object({
+					url: z.string().url(),
+					key: z.string(),
+					thumb_url: z.string().url().optional(),
+					thumb_key: z.string().optional(),
+				}),
+			)
 			.max(5, { error: () => getMessages().validation.maxPhotos(5) }),
 		hunger_before: z.number().int().min(0).max(5),
 		fullness_after: z.number().int().min(0).max(5),
@@ -97,9 +104,33 @@ export const mealFormSchema = z
 
 export type MealForm = z.infer<typeof mealFormSchema>;
 
-export interface MealPhoto {
+// `type` y no `interface`: UploadThing exige que sea serializable a JSON.
+export type MealPhoto = {
 	url: string;
 	key: string;
+	/** Miniatura para las tarjetas; las fotos antiguas no tienen. */
+	thumb_url?: string;
+	thumb_key?: string;
+};
+
+/** Todas las fotos de una entrada, incluidas las del formato antiguo. */
+export function mealPhotos(
+	meal: Pick<Meal, "photo_url" | "photo_key" | "photos">,
+): MealPhoto[] {
+	if (meal.photos?.length) return meal.photos;
+	return meal.photo_url ? [{ url: meal.photo_url, key: meal.photo_key }] : [];
+}
+
+/** Ficheros de UploadThing de una entrada: fotos y miniaturas. */
+export function photoKeys(meal: {
+	photo_key?: string;
+	photos?: MealPhoto[] | null;
+}) {
+	const keys = [
+		meal.photo_key,
+		...(meal.photos ?? []).flatMap((photo) => [photo.key, photo.thumb_key]),
+	];
+	return [...new Set(keys.filter((key): key is string => Boolean(key)))];
 }
 
 export interface Meal {
@@ -161,6 +192,20 @@ export interface ShareComment {
 	author_name: string;
 	body: string;
 	read: boolean;
+	created: string;
+	/** Respuesta del dueño del diario a un comentario. */
+	from_owner?: boolean;
+	/** Id del comentario al que responde. */
+	parent?: string;
+}
+
+/** Diario de un paciente guardado en el panel del nutricionista. */
+export interface Patient {
+	id: string;
+	user: string;
+	token: string;
+	alias: string;
+	last_seen_at?: string;
 	created: string;
 }
 

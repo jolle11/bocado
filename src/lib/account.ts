@@ -1,6 +1,7 @@
+import { clearDrafts } from "./drafts";
 import { getMessages } from "./i18n";
 import { pb } from "./pocketbase";
-import type { Meal } from "./types";
+import { type Meal, photoKeys } from "./types";
 import { deleteUploadthingFiles } from "./uploadthing-files";
 
 const EXPORT_COLLECTIONS = [
@@ -9,6 +10,7 @@ const EXPORT_COLLECTIONS = [
 	"share_links",
 	"share_comments",
 	"user_preferences",
+	"patients",
 ] as const;
 
 /** Descarga todos los datos del usuario como JSON (derecho de portabilidad). */
@@ -59,14 +61,12 @@ export async function deleteAccount(password: string) {
 	const meals = await pb
 		.collection("meals")
 		.getFullList<Meal>({ batch: 500, fields: "photo_key,photos" });
-	const keys = meals.flatMap((meal) => [
-		meal.photo_key,
-		...(meal.photos ?? []).map((photo) => photo.key),
-	]);
+	const keys = meals.flatMap(photoKeys);
 	await deleteUploadthingFiles(keys).catch((error) => {
 		console.error("Could not delete photos before account deletion", error);
 	});
 
 	await pb.collection("users").delete(user.id);
+	clearDrafts(user.id);
 	pb.authStore.clear();
 }

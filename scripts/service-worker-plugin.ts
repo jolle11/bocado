@@ -49,7 +49,7 @@ export function serviceWorkerPlugin(): Plugin {
 			for (const content of staticContents) buildHash.update(content);
 			const buildId = buildHash.digest("hex").slice(0, 12);
 			const serviceWorker = template
-				.replace("__BUILD_ID__", buildId)
+				.replaceAll("__BUILD_ID__", buildId)
 				.replace("__PRECACHE_URLS__", JSON.stringify(precacheUrls));
 
 			await writeFile(join(options.dir, "sw.js"), serviceWorker);

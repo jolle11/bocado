@@ -3,39 +3,58 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { getMessages } from "./i18n";
 import { flushQueue, queuedMeals, subscribeQueue } from "./offline-queue";
 import { createMealRecord } from "./queries";
+import { refreshSession } from "./session";
 import { toast } from "./toast";
 
-/** Envía la cola offline al arrancar y cada vez que vuelve la conexión. */
-export function useOfflineSync(userId: string | undefined) {
+/** Función que envía ahora la cola offline. */
+export function useFlushQueue(userId: string | undefined) {
 	const queryClient = useQueryClient();
 
-	const flush = useCallback(async () => {
-		if (!userId) return;
+	return useCallback(async () => {
+		if (!userId || !queuedMeals(userId).some((item) => !item.failed)) return;
+		// Con la sesión caducada el servidor rechazaría entradas correctas.
+		if ((await refreshSession({ force: true })) !== "valid") return;
 		const sent = await flushQueue(userId, createMealRecord);
 		if (sent > 0) {
 			await queryClient.invalidateQueries({ queryKey: ["meals"] });
+			await queryClient.invalidateQueries({ queryKey: ["meal_stats"] });
 			toast.success(getMessages().today.offlineSent(sent));
 		}
 	}, [userId, queryClient]);
+}
+
+/** Envía la cola offline al arrancar y cada vez que vuelve la conexión. */
+export function useOfflineSync(userId: string | undefined) {
+	const flush = useFlushQueue(userId);
 
 	useEffect(() => {
 		flush();
+		const onVisible = () => document.visibilityState === "visible" && flush();
+		// `online` no siempre llega (wifi sin salida a internet): también al volver
+		// a la app y cada minuto mientras quede algo por enviar.
+		const timer = window.setInterval(flush, 60_000);
 		window.addEventListener("online", flush);
-		return () => window.removeEventListener("online", flush);
+		document.addEventListener("visibilitychange", onVisible);
+		return () => {
+			window.clearInterval(timer);
+			window.removeEventListener("online", flush);
+			document.removeEventListener("visibilitychange", onVisible);
+		};
 	}, [flush]);
 }
 
-let cache: { key: string; value: number } = { key: "", value: 0 };
-
-export function usePendingCount(userId: string | undefined) {
-	return useSyncExternalStore(
+/** Entradas por enviar y entradas que el servidor ha rechazado. */
+export function useQueueCounts(userId: string | undefined) {
+	// Un texto como snapshot: es estable entre lecturas.
+	const snapshot = useSyncExternalStore(
 		subscribeQueue,
 		() => {
-			const count = queuedMeals(userId).length;
-			const key = `${userId}:${count}`;
-			if (cache.key !== key) cache = { key, value: count };
-			return cache.value;
+			const items = queuedMeals(userId);
+			const failed = items.filter((item) => item.failed).length;
+			return `${items.length - failed}:${failed}`;
 		},
-		() => 0,
+		() => "0:0",
 	);
+	const [pending, failed] = snapshot.split(":").map(Number);
+	return { pending, failed };
 }

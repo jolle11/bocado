@@ -41,3 +41,20 @@ export async function optimizeImageOnServer(input: Buffer) {
 	}
 	return smallest;
 }
+
+const THUMBNAIL_WIDTH = 800;
+
+/** Miniatura para las tarjetas del diario. */
+export function createThumbnail(input: Buffer) {
+	return sharp(input, { failOn: "error" })
+		.rotate()
+		.resize({ width: THUMBNAIL_WIDTH, withoutEnlargement: true })
+		.webp({ quality: 70, effort: 4 })
+		.toBuffer();
+}
+
+/** Metadatos que pueden contener ubicación, autor o modelo de cámara. */
+export async function hasPrivateMetadata(input: Buffer) {
+	const metadata = await sharp(input).metadata();
+	return Boolean(metadata.exif || metadata.xmp || metadata.iptc);
+}

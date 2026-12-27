@@ -1,49 +1,11 @@
-import { ChevronDown, Hash, X } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { Hash, X } from "lucide-react";
+import { useState } from "react";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useT } from "#/lib/i18n";
-import { useRecentMeals } from "#/lib/queries";
+import { useKnownTags } from "#/lib/queries";
 import { MAX_TAGS, MOODS, type Mood, normalizeTags } from "#/lib/types";
 import { useToday } from "#/lib/use-today";
-
-export function ContextSection({
-	defaultOpen,
-	children,
-}: {
-	defaultOpen: boolean;
-	children: React.ReactNode;
-}) {
-	const [open, setOpen] = useState(defaultOpen);
-	const id = useId();
-	const t = useT();
-	return (
-		<div className="rounded-xl border bg-card">
-			<button
-				type="button"
-				aria-expanded={open}
-				aria-controls={id}
-				onClick={() => setOpen(!open)}
-				className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
-			>
-				<span>
-					<span className="font-medium text-sm">{t.form.moreDetails}</span>
-					<span className="block text-muted-foreground text-xs">
-						{t.form.moreDetailsHint}
-					</span>
-				</span>
-				<ChevronDown
-					className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-				/>
-			</button>
-			{open && (
-				<div id={id} className="grid gap-5 border-t px-4 pt-4 pb-4">
-					{children}
-				</div>
-			)}
-		</div>
-	);
-}
 
 export function ScalePicker({
 	label,
@@ -153,23 +115,6 @@ export function TextDetail({
 	);
 }
 
-/** Etiquetas usadas recientemente, de más a menos frecuentes. */
-function useTagSuggestions() {
-	const today = useToday();
-	const { data: meals } = useRecentMeals(today);
-	return useMemo(() => {
-		const counts = new Map<string, number>();
-		for (const meal of meals ?? []) {
-			for (const tag of normalizeTags(meal.tags)) {
-				counts.set(tag, (counts.get(tag) ?? 0) + 1);
-			}
-		}
-		return [...counts.entries()]
-			.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-			.map(([tag]) => tag);
-	}, [meals]);
-}
-
 export function TagsInput({
 	value,
 	onChange,
@@ -179,7 +124,8 @@ export function TagsInput({
 }) {
 	const [draft, setDraft] = useState("");
 	const t = useT();
-	const suggestions = useTagSuggestions()
+	const { data: knownTags = [] } = useKnownTags(useToday());
+	const suggestions = knownTags
 		.filter((tag) => !value.includes(tag))
 		.filter((tag) => !draft || tag.includes(draft.trim().toLowerCase()))
 		.slice(0, 8);

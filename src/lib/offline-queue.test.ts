@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { enqueueMeal, flushQueue, queuedMeals } from "./offline-queue";
+import {
+	enqueueMeal,
+	flushQueue,
+	newRecordId,
+	queuedMeals,
+	retryFailedMeals,
+} from "./offline-queue";
 import { EMPTY_MEAL_CONTEXT, type MealForm } from "./types";
 
 const meal: MealForm = {
@@ -34,12 +40,50 @@ describe("offline queue", () => {
 		expect(queuedMeals("b")).toHaveLength(1);
 	});
 
-	it("stops on network errors and drops rejected entries", async () => {
+	it("keeps the entry on network, session and rate-limit errors", async () => {
 		enqueueMeal("a", meal);
-		await flushQueue("a", vi.fn().mockRejectedValue({ status: 0 }));
-		expect(queuedMeals("a")).toHaveLength(1);
+		for (const status of [0, 401, 403, 429, 500]) {
+			await flushQueue("a", vi.fn().mockRejectedValue({ status }));
+			expect(queuedMeals("a")).toHaveLength(1);
+			expect(queuedMeals("a")[0].failed).toBeFalsy();
+		}
+	});
 
-		await flushQueue("a", vi.fn().mockRejectedValue({ status: 400 }));
+	it("sets rejected entries aside without losing them", async () => {
+		enqueueMeal("a", meal);
+		enqueueMeal("a", { ...meal, description: "Manzana" });
+		const send = vi
+			.fn()
+			.mockRejectedValueOnce({ status: 400 })
+			.mockResolvedValue(undefined);
+		expect(await flushQueue("a", send)).toBe(1);
+		expect(queuedMeals("a")).toHaveLength(1);
+		expect(await flushQueue("a", send)).toBe(0);
+		retryFailedMeals("a");
+		expect(await flushQueue("a", send)).toBe(1);
+	});
+
+	it("treats an already stored id as sent", async () => {
+		enqueueMeal("a", meal);
+		const error = {
+			status: 400,
+			response: { data: { id: { code: "validation_not_unique" } } },
+		};
+		expect(await flushQueue("a", vi.fn().mockRejectedValue(error))).toBe(1);
 		expect(queuedMeals("a")).toHaveLength(0);
+	});
+
+	it("generates valid PocketBase ids", () => {
+		expect(newRecordId()).toMatch(/^[a-z0-9]{15}$/);
+	});
+
+	it("does not pretend to save when storage is full", () => {
+		const setItem = vi
+			.spyOn(Storage.prototype, "setItem")
+			.mockImplementation(() => {
+				throw new Error("QuotaExceededError");
+			});
+		expect(() => enqueueMeal("a", meal)).toThrow();
+		setItem.mockRestore();
 	});
 });

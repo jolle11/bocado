@@ -1,7 +1,7 @@
 .landing {
 	background: #f8f8f1;
 	color: #1f352b;
-	font-family: Manrope, system-ui, sans-serif;
+	font-family: "Manrope Variable", system-ui, sans-serif;
 	overflow: hidden;
 }
 .landing * {
@@ -38,7 +38,8 @@
 }
 .landing-brand-name {
 	color: #213b2d;
-	font-family: "Bricolage Grotesque", Manrope, system-ui, sans-serif;
+	font-family:
+		"Bricolage Grotesque Variable", "Manrope Variable", system-ui, sans-serif;
 	font-size: 27px;
 	font-weight: 700;
 	letter-spacing: -0.05em;
@@ -102,7 +103,7 @@
 }
 .landing h1,
 .landing h2 {
-	font-family: "Bricolage Grotesque", Manrope, sans-serif;
+	font-family: "Bricolage Grotesque Variable", "Manrope Variable", sans-serif;
 	font-weight: 500;
 	letter-spacing: -0.055em;
 }
@@ -213,7 +214,7 @@
 	color: #87a476;
 }
 .landing-phone h2 {
-	font-family: Manrope, sans-serif;
+	font-family: "Manrope Variable", sans-serif;
 	letter-spacing: -1px;
 	font-size: 23px;
 	font-weight: 800;
@@ -307,7 +308,7 @@
 .landing-step-number {
 	float: right;
 	color: #aac295;
-	font-family: "Bricolage Grotesque", Manrope, sans-serif;
+	font-family: "Bricolage Grotesque Variable", "Manrope Variable", sans-serif;
 	font-size: 26px;
 	margin-top: -43px;
 }
@@ -378,7 +379,7 @@
 	box-shadow: 0 7px 19px #394d2d20;
 }
 .landing-benefit-sticker em {
-	font-family: "Bricolage Grotesque", Manrope, sans-serif;
+	font-family: "Bricolage Grotesque Variable", "Manrope Variable", sans-serif;
 	font-size: 17px;
 }
 .landing-benefit-points {
@@ -521,7 +522,7 @@
 /* Keyword-bearing eyebrow lives inside the h1 for SEO but keeps its look */
 .landing h1 .landing-eyebrow {
 	display: flex;
-	font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
+	font-family: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
 	text-transform: uppercase;
 	line-height: 1.4;
 	margin-bottom: 26px;
@@ -620,7 +621,7 @@
 .landing h1,
 .landing h2,
 .landing h3 {
-	font-family: "Bricolage Grotesque", Manrope, sans-serif;
+	font-family: "Bricolage Grotesque Variable", "Manrope Variable", sans-serif;
 	font-weight: 700;
 	letter-spacing: -0.04em;
 	text-wrap: balance;
@@ -651,7 +652,7 @@
 .landing-eyebrow,
 .landing h1 .landing-eyebrow {
 	color: inherit;
-	font-family: Manrope, sans-serif;
+	font-family: "Manrope Variable", sans-serif;
 	font-size: 15px;
 	font-weight: 700;
 	letter-spacing: 0;
@@ -775,7 +776,7 @@
 	letter-spacing: 0.4px;
 }
 .landing-phone h2 {
-	font-family: "Bricolage Grotesque", Manrope, sans-serif;
+	font-family: "Bricolage Grotesque Variable", "Manrope Variable", sans-serif;
 	font-size: 23px;
 	margin: 6px 0 12px;
 }

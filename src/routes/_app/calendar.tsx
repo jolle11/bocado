@@ -17,27 +17,33 @@ import { Plate } from "#/components/brand";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
+import { QueryError } from "#/components/query-error";
 import { Kbd } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { useComposer, useHotkey } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { useDeleteMeal, useMealsInRange } from "#/lib/queries";
+import { useToday } from "#/lib/use-today";
 
 export const Route = createFileRoute("/_app/calendar")({
 	component: CalendarPage,
 });
 
 function CalendarPage() {
-	const [month, setMonth] = useState(startOfMonth(new Date()));
-	const [selectedDay, setSelectedDay] = useState(new Date());
+	const today = useToday();
+	const [month, setMonth] = useState(startOfMonth(today));
+	const [selectedDay, setSelectedDay] = useState(today);
 	const calendarStart = startOfWeek(startOfMonth(month), { weekStartsOn: 1 });
 	const calendarEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
 	const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
-	const { data: meals, isLoading } = useMealsInRange(
-		calendarStart,
-		calendarEnd,
-	);
+	const {
+		data: meals,
+		isLoading,
+		isError,
+		refetch,
+	} = useMealsInRange(calendarStart, calendarEnd);
+	const failed = isError && !meals;
 	const monthStart = startOfMonth(month);
 	const monthEnd = endOfMonth(month);
 	const previousMonthStart = startOfMonth(subMonths(month, 1));
@@ -55,6 +61,7 @@ function CalendarPage() {
 	const extraStats = getExtraStats({
 		meals: meals ?? [],
 		previousMeals: previousMeals ?? [],
+		today,
 		start: monthStart,
 		end: monthEnd,
 		previousStart: previousMonthStart,
@@ -85,8 +92,8 @@ function CalendarPage() {
 								type="button"
 								className="inline-block font-bold font-display text-xl first-letter:uppercase"
 								onClick={() => {
-									setMonth(startOfMonth(new Date()));
-									setSelectedDay(new Date());
+									setMonth(startOfMonth(today));
+									setSelectedDay(today);
 								}}
 							>
 								{format(month, t.dates.monthYear, { locale })}
@@ -179,7 +186,8 @@ function CalendarPage() {
 					{isLoading && (
 						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 					)}
-					{!isLoading && selectedMeals.length === 0 && (
+					{failed && <QueryError onRetry={() => refetch()} />}
+					{!isLoading && !failed && selectedMeals.length === 0 && (
 						<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">
 							{t.common.noMealsThisDay}
 						</p>

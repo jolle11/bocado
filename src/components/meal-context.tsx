@@ -110,7 +110,7 @@ export function CommentBubbles({
 }: {
 	comments: Pick<
 		ShareComment,
-		"id" | "author_name" | "body" | "created" | "read"
+		"id" | "author_name" | "body" | "created" | "read" | "from_owner"
 	>[];
 	className?: string;
 }) {
@@ -122,7 +122,11 @@ export function CommentBubbles({
 			{comments.map((comment) => (
 				<li
 					key={comment.id}
-					className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm"
+					className={`rounded-xl border p-3 text-sm ${
+						comment.from_owner
+							? "ml-6 bg-muted/50"
+							: "border-primary/20 bg-primary/5"
+					}`}
 				>
 					<p className="mb-1 flex items-center gap-1.5 font-medium text-primary text-xs">
 						<MessageCircle className="size-3.5" />

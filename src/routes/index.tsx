@@ -341,6 +341,9 @@ function LandingPage() {
 				<nav aria-label={l.footerLinks} className="landing-footer-links">
 					<Link to="/para-nutricionistas">{l.forNutritionists}</Link>
 					<a href="/#preguntas">{l.faqLink}</a>
+					<Link to="/privacidad" className="first-letter:uppercase">
+						{t.auth.privacyPolicy}
+					</Link>
 				</nav>
 				<span>© {new Date().getFullYear()} Bocado</span>
 			</footer>

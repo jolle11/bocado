@@ -1,5 +1,6 @@
 import { getMessages } from "./i18n";
 import { pb } from "./pocketbase";
+import { readPreferences } from "./preferences";
 
 function urlBase64ToUint8Array(value: string) {
 	const padding = "=".repeat((4 - (value.length % 4)) % 4);
@@ -84,4 +85,24 @@ export async function disablePushNotifications() {
 		),
 	);
 	await subscription.unsubscribe();
+}
+
+/** Si este navegador está suscrito a los avisos. */
+export async function hasPushSubscription() {
+	if (!supportsPushNotifications()) return false;
+	const registration = await navigator.serviceWorker.getRegistration();
+	return Boolean(await registration?.pushManager.getSubscription());
+}
+
+/**
+ * Al cerrar sesión se quita la suscripción del dispositivo. Si el usuario tiene
+ * avisos activados y el permiso ya está concedido, se recupera sin preguntar.
+ */
+export async function restorePushSubscription() {
+	if (!supportsPushNotifications()) return;
+	if (Notification.permission !== "granted") return;
+	const { reminders, commentAlerts } = readPreferences();
+	if (!reminders.enabled && !commentAlerts) return;
+	if (await hasPushSubscription()) return;
+	await enablePushNotifications();
 }

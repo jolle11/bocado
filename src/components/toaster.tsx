@@ -32,6 +32,18 @@ export function Toaster() {
 							}`}
 						/>
 						<p className="flex-1">{item.message}</p>
+						{item.action && (
+							<button
+								type="button"
+								className="shrink-0 rounded px-1 font-bold underline underline-offset-4"
+								onClick={() => {
+									dismissToast(item.id);
+									item.action?.run();
+								}}
+							>
+								{item.action.label}
+							</button>
+						)}
 						<button
 							type="button"
 							aria-label={t.nav.closeToast}

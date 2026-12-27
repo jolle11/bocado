@@ -10,7 +10,7 @@ import {
 	Star,
 } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -18,7 +18,11 @@ import { Textarea } from "#/components/ui/textarea";
 import { useDateLocale, useLanguage, useT } from "#/lib/i18n";
 import { isOffline } from "#/lib/offline-queue";
 import { pb } from "#/lib/pocketbase";
-import { useCreateMealTemplate, useTrackTemplateUse } from "#/lib/queries";
+import {
+	MealConflictError,
+	useCreateMealTemplate,
+	useTrackTemplateUse,
+} from "#/lib/queries";
 import { toast } from "#/lib/toast";
 import {
 	ENTRY_TYPES,
@@ -30,6 +34,7 @@ import {
 	mealFormSchema,
 	normalizeEntryType,
 	normalizeTags,
+	photoKeys,
 	templateNameFrom,
 } from "#/lib/types";
 import { useUploadThing } from "#/lib/uploadthing";
@@ -48,15 +53,13 @@ import {
 } from "./fields";
 import { PhotoStrip, usePhotoDrafts } from "./photo-picker";
 import { TemplatePicker } from "./template-picker";
+import {
+	type DraftOptions,
+	useDraftAutosave,
+	useStartValues,
+} from "./use-draft";
 
-export function MealForm({
-	initialValues,
-	isEdit = false,
-	onSubmit,
-	showTemplates = false,
-	formId,
-	externalSubmitOnMobile = false,
-}: {
+interface MealFormProps {
 	initialValues: MealFormValues;
 	/** Editing an existing entry: the button says "Save changes". */
 	isEdit?: boolean;
@@ -67,7 +70,40 @@ export function MealForm({
 	formId?: string;
 	/** En móvil el envío lo hace un botón externo (p. ej. el + de la barra). */
 	externalSubmitOnMobile?: boolean;
-}) {
+	/** Guarda en el dispositivo lo que se va escribiendo. */
+	draft?: DraftOptions;
+	/** Avisa de si hay fotos nuevas, que se pierden al cerrar. */
+	onUnsavedPhotos?: (unsaved: boolean) => void;
+}
+
+export function MealForm(props: MealFormProps) {
+	// "Empezar de cero" monta el formulario de nuevo.
+	const [round, setRound] = useState(0);
+	return (
+		<MealFormBody
+			key={round}
+			{...props}
+			onStartOver={() => setRound((current) => current + 1)}
+		/>
+	);
+}
+
+function MealFormBody({
+	initialValues: givenValues,
+	isEdit = false,
+	onSubmit,
+	showTemplates = false,
+	formId,
+	externalSubmitOnMobile = false,
+	draft,
+	onUnsavedPhotos,
+	onStartOver,
+}: MealFormProps & { onStartOver: () => void }) {
+	const {
+		initial: initialValues,
+		values: startValues,
+		restored,
+	} = useStartValues(givenValues, draft);
 	const { startUpload, isUploading } = useUploadThing("mealImage", {
 		headers: () => ({
 			Authorization: `Bearer ${pb.authStore.token}`,
@@ -80,15 +116,15 @@ export function MealForm({
 	const [usedTemplateId, setUsedTemplateId] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 	const [isSaving, setIsSaving] = useState(false);
-	const [entryType, setEntryType] = useState(initialValues.entry_type);
-	const [finished, setFinished] = useState(initialValues.finished);
+	const [entryType, setEntryType] = useState(startValues.entry_type);
+	const [finished, setFinished] = useState(startValues.finished);
 	const [saveAsTemplate, setSaveAsTemplate] = useState(false);
 	const [templateName, setTemplateName] = useState("");
 	const [panel, setPanel] = useState<Panel | null>(null);
 	const [timeOpen, setTimeOpen] = useState(false);
 
 	const form = useForm({
-		defaultValues: initialValues,
+		defaultValues: startValues,
 		validators: { onSubmit: mealFormSchema },
 		onSubmit: async ({ value }) => {
 			setError(null);
@@ -110,7 +146,7 @@ export function MealForm({
 						throw new Error("upload failed");
 					}
 					uploaded = result.map((file) => file.serverData);
-					uploadedKeys = uploaded.map((photo) => photo.key);
+					uploadedKeys = photoKeys({ photos: uploaded });
 				}
 				const savedPhotos =
 					value.entry_type === "meal"
@@ -119,6 +155,7 @@ export function MealForm({
 				// Water entries are labelled by the app, in the reader's language.
 				const description =
 					value.entry_type === "water" ? "" : value.description.trim();
+				drafts.settle();
 				await onSubmit({
 					...value,
 					description,
@@ -148,18 +185,23 @@ export function MealForm({
 					trackTemplateUse.mutate(usedTemplateId);
 				}
 
-				const keptKeys = new Set(savedPhotos.map((photo) => photo.key));
-				const removedKeys = initialValues.photos
-					.map((photo) => photo.key)
-					.filter((key) => key && !keptKeys.has(key));
+				const keptKeys = new Set(photoKeys({ photos: savedPhotos }));
+				const removedKeys = photoKeys(initialValues).filter(
+					(key) => !keptKeys.has(key),
+				);
 				await deleteUploadthingFiles(removedKeys).catch((cleanupError) => {
 					console.error("Could not delete removed photos", cleanupError);
 				});
-			} catch {
+			} catch (submitError) {
+				drafts.resume();
 				await deleteUploadthingFiles(uploadedKeys).catch((cleanupError) => {
 					console.error("Could not clean up failed uploads", cleanupError);
 				});
-				setError(t.form.saveError);
+				setError(
+					submitError instanceof MealConflictError
+						? t.meal.conflict
+						: t.form.saveError,
+				);
 			} finally {
 				setIsSaving(false);
 			}
@@ -181,6 +223,12 @@ export function MealForm({
 
 	const busy = photos.isOptimizing || isUploading || isSaving;
 	const values = useStore(form.store, (state) => state.values);
+	const drafts = useDraftAutosave(values, initialValues, draft);
+	const unsavedPhotos = photos.files.length > 0;
+	useEffect(() => {
+		onUnsavedPhotos?.(unsavedPhotos);
+		return () => onUnsavedPhotos?.(false);
+	}, [unsavedPhotos, onUnsavedPhotos]);
 	const togglePanel = (next: Panel) =>
 		setPanel((current) => (current === next ? null : next));
 
@@ -237,6 +285,22 @@ export function MealForm({
 				form.handleSubmit();
 			}}
 		>
+			{restored && (
+				<p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-secondary px-4 py-2.5 text-secondary-foreground text-sm">
+					<span className="flex-1">{t.form.draftRestored}</span>
+					<button
+						type="button"
+						className="font-bold underline underline-offset-4"
+						onClick={() => {
+							drafts.settle();
+							onStartOver();
+						}}
+					>
+						{t.form.draftDiscard}
+					</button>
+				</p>
+			)}
+
 			<form.Field name="entry_type">
 				{(field) => (
 					<EntryTypeTabs
@@ -278,11 +342,14 @@ export function MealForm({
 				)}
 				<form.Field name="eaten_at">
 					{(field) => (
-						<WhenChip
-							value={field.state.value}
-							open={timeOpen}
-							onToggle={() => setTimeOpen(!timeOpen)}
-						/>
+						<>
+							<WhenChip
+								value={field.state.value}
+								open={timeOpen}
+								onToggle={() => setTimeOpen(!timeOpen)}
+							/>
+							<FieldError message={field.state.meta.errors[0]?.message} />
+						</>
 					)}
 				</form.Field>
 			</div>

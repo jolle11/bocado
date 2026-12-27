@@ -151,6 +151,9 @@ function NutritionistsPage() {
 					<span className="landing-brand-name">bocado</span>
 				</Link>
 				<span>{l.footerTagline}</span>
+				<nav aria-label={l.footerLinks} className="landing-footer-links">
+					<Link to="/privacidad">{t.auth.privacyPolicy}</Link>
+				</nav>
 				<span>© {new Date().getFullYear()} Bocado</span>
 			</footer>
 		</div>

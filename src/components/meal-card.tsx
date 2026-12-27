@@ -14,13 +14,19 @@ import { useState } from "react";
 import { Plate } from "#/components/brand";
 import { MealContextLine } from "#/components/meal-context";
 import { formatWater } from "#/components/meal-form/fields";
+import { MealPhotoThumb } from "#/components/meal-photo";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
 import { Card, CardContent } from "#/components/ui/card";
 import { useComposer } from "#/lib/composer";
 import { useT } from "#/lib/i18n";
 import { useImagePreference } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
-import { type Meal, normalizeEntryType, type ShareComment } from "#/lib/types";
+import {
+	type Meal,
+	mealPhotos,
+	normalizeEntryType,
+	type ShareComment,
+} from "#/lib/types";
 
 export function MealCard({
 	meal,
@@ -41,11 +47,7 @@ export function MealCard({
 	const unread = comments.filter((comment) => !comment.read).length;
 	const [previewOpen, setPreviewOpen] = useState(false);
 	const { showImages } = useImagePreference();
-	const photos = meal.photos?.length
-		? meal.photos
-		: meal.photo_url
-			? [{ url: meal.photo_url, key: meal.photo_key }]
-			: [];
+	const photos = mealPhotos(meal);
 	const entryType = normalizeEntryType(meal.entry_type);
 	const t = useT();
 
@@ -116,14 +118,12 @@ export function MealCard({
 									photos.length === 3 && index === 0 ? "col-span-2" : ""
 								}
 							>
-								<img
-									src={photo.url}
+								<MealPhotoThumb
+									photo={photo}
 									alt={t.meal.photoAlt(meal.description, index + 1)}
 									className="aspect-video h-full w-full object-cover"
 									width={640}
 									height={360}
-									loading="lazy"
-									decoding="async"
 								/>
 							</div>
 						))}
@@ -223,7 +223,6 @@ function EntryActions({
 			<button
 				type="button"
 				onClick={() => composer.openNew({ repeat: mealId })}
-				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
 				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
 				aria-label={t.meal.repeatEntry}
@@ -249,7 +248,6 @@ function EntryActions({
 			<button
 				type="button"
 				onClick={() => onDelete(mealId)}
-				onClickCapture={(event) => event.stopPropagation()}
 				onKeyDown={(event) => event.stopPropagation()}
 				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
 				aria-label={t.meal.deleteEntry}

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getLanguage } from "./i18n";
 import {
 	applyTheme,
+	mergePreferences,
 	normalizePreferences,
 	readPreferences,
 	readThemePreference,
@@ -85,6 +86,8 @@ describe("preferencias de tema", () => {
 			appearance: { palette: "forest", mode: "system" },
 			diary: { showImages: true },
 			waterGoal: { enabled: false, ml: 2000 },
+			quickWaterMl: 250,
+			commentAlerts: false,
 			reminders: {
 				enabled: false,
 				timeZone: "Europe/Madrid",
@@ -133,5 +136,25 @@ describe("preferencias de tema", () => {
 		});
 		expect(prefs.reminders.enabled).toBe(true);
 		expect(prefs.reminders.meals.cena.time).toBe("22:00");
+	});
+
+	it("limita la cantidad rápida de agua", () => {
+		expect(normalizePreferences({ quickWaterMl: 330 }).quickWaterMl).toBe(330);
+		expect(normalizePreferences({ quickWaterMl: 5 }).quickWaterMl).toBe(50);
+		expect(normalizePreferences({ quickWaterMl: "x" }).quickWaterMl).toBe(250);
+	});
+
+	it("solo impone sobre la nube las secciones cambiadas aquí", () => {
+		const remote = normalizePreferences({
+			language: "ca",
+			waterGoal: { enabled: true, ml: 3000 },
+		});
+		const local = normalizePreferences({
+			language: "es",
+			waterGoal: { enabled: true, ml: 1500 },
+		});
+		const merged = mergePreferences(remote, local, ["waterGoal"]);
+		expect(merged.waterGoal.ml).toBe(1500);
+		expect(merged.language).toBe("ca");
 	});
 });

@@ -1,4 +1,9 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import {
+	createFileRoute,
+	Link,
+	useHydrated,
+	useNavigate,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { AuthLayout } from "#/components/auth-layout";
 import { Button } from "#/components/ui/button";
@@ -7,14 +12,19 @@ import { Label } from "#/components/ui/label";
 import { PasswordInput } from "#/components/ui/password-input";
 import { register } from "#/lib/auth";
 import { useT } from "#/lib/i18n";
+import { validateRedirect } from "#/lib/redirect";
 
 export const Route = createFileRoute("/register")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+	validateSearch: validateRedirect,
 	component: RegisterPage,
 });
 
 function RegisterPage() {
 	const navigate = useNavigate();
+	const { redirect } = Route.useSearch();
+	// Sin hidratar, el navegador enviaría la contraseña en la URL.
+	const hydrated = useHydrated();
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 	const t = useT();
@@ -35,7 +45,7 @@ function RegisterPage() {
 				password,
 				String(data.get("name")),
 			);
-			navigate({ to: "/app" });
+			navigate({ to: redirect ?? "/app" });
 		} catch {
 			setError(t.auth.registerError);
 		} finally {
@@ -69,13 +79,24 @@ function RegisterPage() {
 						autoComplete="new-password"
 					/>
 				</div>
+				<p className="text-muted-foreground text-xs">
+					{t.auth.privacyBefore}
+					<Link to="/privacidad" className="underline">
+						{t.auth.privacyPolicy}
+					</Link>
+					.
+				</p>
 				{error && <p className="text-destructive text-sm">{error}</p>}
-				<Button type="submit" size="lg" disabled={loading}>
+				<Button type="submit" size="lg" disabled={loading || !hydrated}>
 					{loading ? t.auth.creatingAccount : t.auth.createAccount}
 				</Button>
 				<p className="text-center text-muted-foreground text-sm">
 					{t.auth.haveAccount}{" "}
-					<Link to="/login" className="text-primary underline">
+					<Link
+						to="/login"
+						search={{ redirect }}
+						className="text-primary underline"
+					>
 						{t.auth.signIn}
 					</Link>
 				</p>

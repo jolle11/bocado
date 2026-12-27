@@ -1,4 +1,5 @@
 import { Droplets } from "lucide-react";
+import { QuickWaterAmount } from "#/components/quick-water";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Switch } from "#/components/ui/switch";
@@ -77,6 +78,7 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 					</div>
 				</div>
 			)}
+			<QuickWaterAmount id="settings-quick-water" />
 		</section>
 	);
 }

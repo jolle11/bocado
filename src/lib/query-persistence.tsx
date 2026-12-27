@@ -4,7 +4,10 @@ import {
 	type QueryClient,
 	QueryClientProvider,
 } from "@tanstack/react-query";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import {
+	PersistQueryClientProvider,
+	removeOldestQuery,
+} from "@tanstack/react-query-persist-client";
 import {
 	type ReactNode,
 	useCallback,
@@ -14,7 +17,7 @@ import {
 import { pb } from "./pocketbase";
 
 export const QUERY_CACHE_MAX_AGE = 24 * 60 * 60 * 1000;
-const CACHE_BUSTER = "bocado-meals-v1";
+const CACHE_BUSTER = "bocado-meals-v2";
 const NOOP_PERSISTER = {
 	persistClient: () => undefined,
 	restoreClient: () => undefined,
@@ -22,7 +25,10 @@ const NOOP_PERSISTER = {
 };
 
 export function shouldPersistMealQuery(query: Query) {
-	return query.state.status === "success" && query.queryKey[0] === "meals";
+	const [scope, kind, search, tag] = query.queryKey;
+	if (query.state.status !== "success" || scope !== "meals") return false;
+	// Las búsquedas no hacen falta sin conexión y llenarían el almacenamiento.
+	return !(kind === "history" && (search || tag));
 }
 
 export function mealCacheStorageKey(userId: string) {
@@ -42,6 +48,8 @@ export function QueryPersistenceProvider({
 		return createSyncStoragePersister({
 			storage: window.localStorage,
 			key: mealCacheStorageKey(userId),
+			// Si no cabe, se descartan las consultas más antiguas.
+			retry: removeOldestQuery,
 		});
 	}, [userId]);
 
@@ -72,11 +80,16 @@ export function QueryPersistenceProvider({
 
 function useAuthenticatedUserId(client: QueryClient) {
 	const subscribe = useCallback(
-		(onStoreChange: () => void) =>
-			pb.authStore.onChange(() => {
-				client.clear();
+		(onStoreChange: () => void) => {
+			let userId = pb.authStore.record?.id;
+			return pb.authStore.onChange(() => {
+				// Renovar el token no debe vaciar la caché; cambiar de usuario, sí.
+				const next = pb.authStore.record?.id;
+				if (next !== userId) client.clear();
+				userId = next;
 				onStoreChange();
-			}),
+			});
+		},
 		[client],
 	);
 

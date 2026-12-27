@@ -9,6 +9,10 @@ Disallow: /calendar
 Disallow: /week
 Disallow: /settings
 Disallow: /edit/
+Disallow: /trends
+Disallow: /patients
+Disallow: /comments
+Disallow: /report
 Disallow: /api/
 
 Sitemap: https://bocado.up.railway.app/sitemap.xml

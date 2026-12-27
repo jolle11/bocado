@@ -1,25 +1,31 @@
 import { subDays } from "date-fns";
 import { Droplets, Flame } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useT } from "#/lib/i18n";
 import { useWaterGoalPreference } from "#/lib/preferences";
-import { useRecentMeals } from "#/lib/queries";
+import { useStreakMeals } from "#/lib/queries";
 import { getStreaks } from "#/lib/streaks";
 
-const WINDOW_DAYS = 120;
+const INITIAL_DAYS = 366;
 
 export function StreaksCard({ today }: { today: Date }) {
-	const { data: meals, isLoading } = useRecentMeals(today, WINDOW_DAYS);
+	const [days, setDays] = useState(INITIAL_DAYS);
+	const { data: meals } = useStreakMeals(today, days);
 	const { waterGoal } = useWaterGoalPreference();
 	const t = useT();
-	if (isLoading || !meals) return null;
-
 	const streaks = getStreaks({
-		meals,
+		meals: meals ?? [],
 		today,
-		from: subDays(today, WINDOW_DAYS - 1),
+		from: subDays(today, days - 1),
 		waterGoalMl: waterGoal.enabled ? waterGoal.ml : null,
 	});
-	if (streaks.bestLogging === 0) return null;
+	// La racha llega al principio de lo cargado: puede venir de más atrás.
+	const current = Math.max(streaks.logging, streaks.water ?? 0);
+	useEffect(() => {
+		if (current >= days - 1) setDays(days * 2);
+	}, [current, days]);
+
+	if (!meals || streaks.bestLogging === 0) return null;
 
 	return (
 		<section

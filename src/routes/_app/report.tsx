@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { endOfWeek, isAfter, startOfWeek } from "date-fns";
 import { useState } from "react";
+import { QueryError } from "#/components/query-error";
 import { ReportControls, ReportDays } from "#/components/report-view";
 import { useAuth } from "#/lib/auth";
 import { useT } from "#/lib/i18n";
@@ -20,7 +21,12 @@ function ReportPage() {
 		to: endOfWeek(today, { weekStartsOn: 1 }),
 	}));
 	const to = isAfter(range.to, today) ? today : range.to;
-	const { data: meals, isLoading } = useMealsInRange(range.from, to);
+	const {
+		data: meals,
+		isLoading,
+		isError,
+		refetch,
+	} = useMealsInRange(range.from, to);
 	const { data: comments } = useShareComments();
 
 	return (
@@ -39,7 +45,9 @@ function ReportPage() {
 				max={today}
 				onChange={setRange}
 			/>
-			{isLoading ? (
+			{isError && !meals ? (
+				<QueryError onRetry={() => refetch()} />
+			) : isLoading ? (
 				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			) : (
 				<ReportDays

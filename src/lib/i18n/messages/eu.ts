@@ -30,6 +30,11 @@ export const eu: Messages = {
 		start: "hasiera",
 		today: "gaur",
 		weekdayInitials: ["Al", "Ar", "Az", "Og", "Or", "Lr", "Ig"],
+		retry: "Saiatu berriro",
+		undo: "Desegin",
+		actionError: "Ezin izan da osatu. Saiatu berriro.",
+		loadError: "Ezin izan dira datuak kargatu.",
+		save: "Gorde",
 	},
 	dates: {
 		dayLong: "EEEE, MMMM'ren' d'a'",
@@ -94,6 +99,9 @@ export const eu: Messages = {
 		remaining: (amount: string) => `${amount} falta zaizkizu`,
 		progressLabel: "Ur helburuaren aurrerapena",
 		record: "ur erregistroa",
+		quickAdd: (amount: string) => `Gehitu ${amount} ur`,
+		quickAmount: "Botoi azkarraren kantitatea",
+		quickCustomize: "Aldatu kantitatea",
 	},
 	nav: {
 		today: "Gaur",
@@ -142,6 +150,11 @@ export const eu: Messages = {
 			n === 1
 				? "Konexiorik gabe gordetako sarrera 1 bidali da."
 				: `Konexiorik gabe gordetako ${n} sarrera bidali dira.`,
+		failed: (n: number) =>
+			n === 1
+				? "Sarrera 1 ezin izan da bidali."
+				: `${n} sarrera ezin izan dira bidali.`,
+		discard: "Baztertu",
 	},
 	diary: {
 		title: "Egunkaria",
@@ -164,6 +177,7 @@ export const eu: Messages = {
 		previousMonthTitle: "Aurreko hilabetea (←)",
 		nextMonthTitle: "Hurrengo hilabetea (→)",
 		changeMonthHint: "hilabetez aldatzeko",
+		tabTrends: "Joerak",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -184,6 +198,7 @@ export const eu: Messages = {
 			`${period === "week" ? "Aurreko astean" : "Aurreko hilabetean"} baino ${amount} extra ${
 				fewer ? "gutxiago" : "gehiago"
 			}`,
+		sameDays: "Aldi bakoitzeko egun berak alderatzen.",
 	},
 	streaks: {
 		label: "Segidak",
@@ -222,6 +237,10 @@ export const eu: Messages = {
 		loadError: "Ezin izan da sarrera kargatu.",
 		offlineSaved:
 			"Konexiorik gabe: gailuan gorde da eta konexioa itzultzean bidaliko da.",
+		deleted: "Sarrera ezabatuta",
+		editOffline: "Konexiorik gabe ezin da editatu. Saiatu konexioa duzunean.",
+		conflict:
+			"Sarrera hau beste gailu batean aldatu da. Itxi eta ireki berriro, aldaketa horiek ez galtzeko.",
 	},
 	context: {
 		hunger: (n: number) => `Gosea ${n}/5`,
@@ -292,6 +311,11 @@ export const eu: Messages = {
 		previewAlt: "Aurrebista",
 		removePhoto: "Kendu argazkia",
 		closeWithoutSaving: "Gorde gabe itxi?",
+		draftRestored: "Idazten ari zinena berreskuratu dugu.",
+		draftDiscard: "Hasi hutsetik",
+		draftKept: "Zirriborroa gailu honetan gorde da.",
+		closePhotos:
+			"Argazki berriak ez dira zirriborroan gordetzen. Itxi hala ere?",
 	},
 	comments: {
 		title: "Iruzkinak",
@@ -302,6 +326,8 @@ export const eu: Messages = {
 		aboutDay: "Egunari buruz: ",
 		delete: "Ezabatu iruzkina",
 		mealGone: "Otordua jada ez dago.",
+		reply: "Erantzun",
+		replyPlaceholder: "Idatzi zure erantzuna…",
 	},
 	report: {
 		title: (name: string) =>
@@ -394,6 +420,21 @@ export const eu: Messages = {
 		deleting: "Ezabatzen…",
 		deleteForever: "Ezabatu behin betiko",
 		noSession: "Ez dago saiorik",
+		passwordTitle: "Pasahitza",
+		passwordHint: "Aldatzean, saioa itxiko da zure beste gailuetan.",
+		currentPassword: "Uneko pasahitza",
+		changePassword: "Aldatu pasahitza",
+		passwordChanged: "Pasahitza aldatuta",
+		passwordError: "Ezin izan da aldatu. Egiaztatu uneko pasahitza.",
+		commentAlertsTitle: "Iruzkinen abisuak",
+		commentAlertsHint:
+			"Jaso abisua zure nutrizionistak iruzkin bat uzten dizunean.",
+		deviceInactive: "Gailu honek ez du abisurik jasotzen.",
+		activateHere: "Aktibatu hemen",
+		panelTitle: "Nutrizionistaren panela",
+		panelHint:
+			"Bildu leku bakarrean pazienteek zurekin partekatutako egunerokoak.",
+		panelOpen: "Ireki panela",
 	},
 	auth: {
 		tagline: "Zure otorduen egunkaria, zure nutrizionistarentzat prest",
@@ -411,6 +452,19 @@ export const eu: Messages = {
 		createAccount: "Sortu kontua",
 		haveAccount: "Baduzu kontua?",
 		signIn: "Sartu",
+		forgotLink: "Pasahitza ahaztu duzu?",
+		forgotTitle: "Berreskuratu pasahitza",
+		forgotText:
+			"Idatzi zure emaila eta pasahitz berria aukeratzeko esteka bidaliko dizugu.",
+		sendLink: "Bidali esteka",
+		forgotSent:
+			"Email horrekin konturik badago, esteka bat jasoko duzu minutu gutxitan. Begiratu spam karpetan ere.",
+		backToLogin: "Itzuli saioa hastera",
+		resetTitle: "Aukeratu pasahitz berria",
+		newPassword: "Pasahitz berria",
+		resetInvalid: "Esteka ez da baliozkoa edo iraungi da. Eskatu berri bat.",
+		privacyBefore: "Kontua sortzean onartzen duzu: ",
+		privacyPolicy: "pribatutasun-politika",
 	},
 	share: {
 		tooManyVisits: "Bisita gehiegi",
@@ -440,6 +494,42 @@ export const eu: Messages = {
 			meal_not_found: "Otordua ez dago.",
 			day_not_shared: "Egun hori ez dago partekatuta.",
 		},
+	},
+	trends: {
+		noData:
+			"Ez dago datu nahikorik hilabete honetan. Idatzi gosea, asetasuna edo aldartea otorduak erregistratzean.",
+		averageHunger: "Batez besteko gosea",
+		averageFullness: "Batez besteko asetasuna",
+		outOfFive: "/ 5",
+		byDay: "Gosea eta asetasuna egunez egun",
+		later: (n: number) => `Aurreko hilean baino ${n} min beranduago`,
+		earlier: (n: number) => `Aurreko hilean baino ${n} min lehenago`,
+		same: "Aurreko hilean bezala",
+		times: (n: number) => (n === 1 ? "Behin" : `${n} aldiz`),
+		asTable: "Ikusi taula gisa",
+		day: "Eguna",
+	},
+	patients: {
+		title: "Nire pazienteak",
+		subtitle: "Zurekin partekatu dituzten egunerokoak.",
+		empty:
+			"Oraindik ez dago pazienterik. Itsatsi hemen bidali dizuten esteka, edo gorde egunerokotik bertatik.",
+		link: "Egunerokoaren esteka",
+		alias: "Izena (aukerakoa)",
+		add: "Gehitu pazientea",
+		badLink: "Esteka horrek ez dirudi Bocadoko eguneroko batena.",
+		weekDays: (n: number) => `7 egunetik ${n} otorduekin`,
+		lastEntry: (date: string) => `Azken otordua: ${date}`,
+		noEntries: "Ez dago otordurik erregistratuta",
+		newReplies: (n: number) =>
+			n === 1 ? "Erantzun berri 1" : `${n} erantzun berri`,
+		expired: "Esteka iraungita. Eskatu berri bat zure pazienteari.",
+		invalid: "Esteka ez da existitzen jada.",
+		open: "Ireki egunerokoa",
+		remove: "Kendu pazientea",
+		save: "Gorde nire panelean",
+		saved: "Zure panelean gordeta",
+		loginToSave: "Hasi saioa zure panelean gordetzeko",
 	},
 	landing: {
 		homeLabel: "Bocado, hasiera",

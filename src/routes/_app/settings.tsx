@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 import {
 	DataSection,
@@ -8,6 +8,8 @@ import {
 	AppearanceSection,
 	LanguageSection,
 } from "#/components/settings/appearance-section";
+import { PanelSection } from "#/components/settings/panel-section";
+import { PasswordSection } from "#/components/settings/password-section";
 import { PhotosSection } from "#/components/settings/photos-section";
 import { RemindersSection } from "#/components/settings/reminders-section";
 import { ShareSection } from "#/components/settings/share-section";
@@ -58,7 +60,9 @@ function SettingsPage() {
 				<div className="flex flex-col gap-6 lg:gap-5">
 					<ShareSection />
 					<TemplatesSection />
+					<PanelSection />
 					<DataSection />
+					<PasswordSection />
 					<DeleteAccountSection />
 				</div>
 
@@ -72,6 +76,11 @@ function SettingsPage() {
 					</Button>
 				</section>
 			</div>
+			<p className="text-center text-muted-foreground text-sm">
+				<Link to="/privacidad" className="underline first-letter:uppercase">
+					{t.auth.privacyPolicy}
+				</Link>
+			</p>
 		</div>
 	);
 }

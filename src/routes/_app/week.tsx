@@ -13,6 +13,7 @@ import { useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
+import { QueryError } from "#/components/query-error";
 import { Kbd } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
@@ -36,7 +37,12 @@ function WeekPage() {
 	const weekStart = startOfWeek(anchor, { weekStartsOn: 1 });
 	const weekEnd = endOfWeek(anchor, { weekStartsOn: 1 });
 	const isCurrentWeek = isSameWeek(anchor, today, { weekStartsOn: 1 });
-	const { data: meals, isLoading } = useMealsInRange(weekStart, weekEnd);
+	const {
+		data: meals,
+		isLoading,
+		isError,
+		refetch,
+	} = useMealsInRange(weekStart, weekEnd);
 	const previousWeekStart = subWeeks(weekStart, 1);
 	const previousWeekEnd = endOfWeek(previousWeekStart, { weekStartsOn: 1 });
 	const { data: previousMeals, isLoading: isPreviousLoading } = useMealsInRange(
@@ -51,6 +57,7 @@ function WeekPage() {
 	const extraStats = getExtraStats({
 		meals: meals ?? [],
 		previousMeals: previousMeals ?? [],
+		today,
 		start: weekStart,
 		end: weekEnd,
 		previousStart: previousWeekStart,
@@ -121,6 +128,7 @@ function WeekPage() {
 				isLoading={isLoading}
 			/>
 
+			{isError && !meals && <QueryError onRetry={() => refetch()} />}
 			{isLoading && (
 				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			)}

@@ -30,6 +30,11 @@ export const it: Messages = {
 		start: "inizio",
 		today: "oggi",
 		weekdayInitials: ["L", "M", "M", "G", "V", "S", "D"],
+		retry: "Riprova",
+		undo: "Annulla",
+		actionError: "Operazione non riuscita. Riprova.",
+		loadError: "Impossibile caricare i dati.",
+		save: "Salva",
 	},
 	dates: {
 		dayLong: "EEEE d MMMM",
@@ -94,6 +99,9 @@ export const it: Messages = {
 		remaining: (amount: string) => `Ti mancano ${amount}`,
 		progressLabel: "Avanzamento dell’obiettivo d’acqua",
 		record: "registrazione d’acqua",
+		quickAdd: (amount: string) => `Aggiungi ${amount} di acqua`,
+		quickAmount: "Quantità del pulsante rapido",
+		quickCustomize: "Cambia quantità",
 	},
 	nav: {
 		today: "Oggi",
@@ -144,6 +152,11 @@ export const it: Messages = {
 			n === 1
 				? "È stata inviata 1 registrazione salvata offline."
 				: `Sono state inviate ${n} registrazioni salvate offline.`,
+		failed: (n: number) =>
+			n === 1
+				? "1 voce non è stata inviata."
+				: `${n} voci non sono state inviate.`,
+		discard: "Scarta",
 	},
 	diary: {
 		title: "Diario",
@@ -166,6 +179,7 @@ export const it: Messages = {
 		previousMonthTitle: "Mese precedente (←)",
 		nextMonthTitle: "Mese successivo (→)",
 		changeMonthHint: "per cambiare mese",
+		tabTrends: "Tendenze",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -186,6 +200,7 @@ export const it: Messages = {
 			`${amount} extra in ${fewer ? "meno" : "più"} rispetto ${
 				period === "week" ? "alla settimana scorsa" : "al mese scorso"
 			}`,
+		sameDays: "Confronto sugli stessi giorni di ogni periodo.",
 	},
 	streaks: {
 		label: "Serie",
@@ -226,6 +241,11 @@ export const it: Messages = {
 		loadError: "Impossibile caricare la registrazione.",
 		offlineSaved:
 			"Sei offline: è stato salvato sul dispositivo e verrà inviato quando tornerà la connessione.",
+		deleted: "Voce eliminata",
+		editOffline:
+			"Senza connessione non puoi modificare. Riprova quando torni online.",
+		conflict:
+			"Questa voce è stata modificata su un altro dispositivo. Chiudila e riaprila per non perdere quelle modifiche.",
 	},
 	context: {
 		hunger: (n: number) => `Fame ${n}/5`,
@@ -296,6 +316,10 @@ export const it: Messages = {
 		previewAlt: "Anteprima",
 		removePhoto: "Rimuovi foto",
 		closeWithoutSaving: "Chiudere senza salvare?",
+		draftRestored: "Abbiamo recuperato quello che stavi scrivendo.",
+		draftDiscard: "Ricomincia",
+		draftKept: "Bozza salvata su questo dispositivo.",
+		closePhotos: "Le nuove foto non restano nella bozza. Chiudere comunque?",
 	},
 	comments: {
 		title: "Commenti",
@@ -307,6 +331,8 @@ export const it: Messages = {
 		aboutDay: "Sul giorno ",
 		delete: "Elimina commento",
 		mealGone: "Il pasto non esiste più.",
+		reply: "Rispondi",
+		replyPlaceholder: "Scrivi la tua risposta…",
 	},
 	report: {
 		title: (name: string) => (name ? `Diario di ${name}` : "Diario alimentare"),
@@ -396,6 +422,21 @@ export const it: Messages = {
 		deleting: "Eliminazione…",
 		deleteForever: "Elimina definitivamente",
 		noSession: "Nessuna sessione",
+		passwordTitle: "Password",
+		passwordHint: "Cambiandola uscirai dagli altri tuoi dispositivi.",
+		currentPassword: "Password attuale",
+		changePassword: "Cambia password",
+		passwordChanged: "Password cambiata",
+		passwordError: "Impossibile cambiarla. Controlla la password attuale.",
+		commentAlertsTitle: "Avvisi dei commenti",
+		commentAlertsHint:
+			"Ricevi una notifica quando il tuo nutrizionista lascia un commento.",
+		deviceInactive: "Questo dispositivo non riceve notifiche.",
+		activateHere: "Attiva qui",
+		panelTitle: "Pannello del nutrizionista",
+		panelHint:
+			"Riunisci in un solo posto i diari che i tuoi pazienti condividono con te.",
+		panelOpen: "Apri pannello",
 	},
 	auth: {
 		tagline: "Il tuo diario alimentare, pronto per il tuo nutrizionista",
@@ -412,6 +453,19 @@ export const it: Messages = {
 		createAccount: "Crea account",
 		haveAccount: "Hai già un account?",
 		signIn: "Accedi",
+		forgotLink: "Hai dimenticato la password?",
+		forgotTitle: "Recupera password",
+		forgotText:
+			"Scrivi la tua email e ti invieremo un link per scegliere una nuova password.",
+		sendLink: "Invia link",
+		forgotSent:
+			"Se esiste un account con questa email, riceverai un link entro pochi minuti. Controlla anche lo spam.",
+		backToLogin: "Torna all’accesso",
+		resetTitle: "Scegli una nuova password",
+		newPassword: "Nuova password",
+		resetInvalid: "Il link non è valido o è scaduto. Richiedine uno nuovo.",
+		privacyBefore: "Creando l’account accetti l’",
+		privacyPolicy: "informativa sulla privacy",
 	},
 	share: {
 		tooManyVisits: "Troppe visite",
@@ -441,6 +495,42 @@ export const it: Messages = {
 			meal_not_found: "Il pasto non esiste.",
 			day_not_shared: "Quel giorno non è condiviso.",
 		},
+	},
+	trends: {
+		noData:
+			"Dati insufficienti questo mese. Annota fame, sazietà o umore quando registri i pasti.",
+		averageHunger: "Fame media",
+		averageFullness: "Sazietà media",
+		outOfFive: "su 5",
+		byDay: "Fame e sazietà per giorno",
+		later: (n: number) => `${n} min più tardi del mese scorso`,
+		earlier: (n: number) => `${n} min prima del mese scorso`,
+		same: "Come il mese scorso",
+		times: (n: number) => (n === 1 ? "1 volta" : `${n} volte`),
+		asTable: "Vedi come tabella",
+		day: "Giorno",
+	},
+	patients: {
+		title: "I miei pazienti",
+		subtitle: "I diari che hanno condiviso con te.",
+		empty:
+			"Ancora nessun paziente. Incolla qui il link che ti hanno inviato o salvalo dal diario stesso.",
+		link: "Link del diario",
+		alias: "Nome (facoltativo)",
+		add: "Aggiungi paziente",
+		badLink: "Questo link non sembra di un diario di Bocado.",
+		weekDays: (n: number) => `${n} giorni su 7 con pasti`,
+		lastEntry: (date: string) => `Ultimo pasto: ${date}`,
+		noEntries: "Nessun pasto registrato",
+		newReplies: (n: number) =>
+			n === 1 ? "1 nuova risposta" : `${n} nuove risposte`,
+		expired: "Link scaduto. Chiedine uno nuovo al paziente.",
+		invalid: "Il link non esiste più.",
+		open: "Apri diario",
+		remove: "Rimuovi paziente",
+		save: "Salva nel mio pannello",
+		saved: "Salvato nel tuo pannello",
+		loginToSave: "Accedi per salvarlo nel tuo pannello",
 	},
 	landing: {
 		homeLabel: "Bocado, home",

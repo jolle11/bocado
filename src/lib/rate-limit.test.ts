@@ -11,9 +11,9 @@ describe("createRateLimiter", () => {
 		expect(isAllowed("ip", 1001)).toBe(true);
 	});
 
-	it("usa la primera IP de x-forwarded-for", () => {
+	it("no se fía de la IP que pueda inventar el cliente", () => {
 		const request = new Request("https://bocado.test", {
-			headers: { "x-forwarded-for": "1.2.3.4, 10.0.0.1" },
+			headers: { "x-real-ip": "1.2.3.4", "x-forwarded-for": "9.9.9.9" },
 		});
 		expect(clientIp(request)).toBe("1.2.3.4");
 	});

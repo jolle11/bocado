@@ -6,6 +6,12 @@ export interface Toast {
 	id: number;
 	kind: ToastKind;
 	message: string;
+	action?: ToastAction;
+}
+
+export interface ToastAction {
+	label: string;
+	run: () => void;
 }
 
 let toasts: Toast[] = [];
@@ -22,9 +28,14 @@ export function dismissToast(id: number) {
 }
 
 /** Muestra un aviso breve. Devuelve su id. */
-export function toast(message: string, kind: ToastKind = "info", ms = 5000) {
+export function toast(
+	message: string,
+	kind: ToastKind = "info",
+	ms = 5000,
+	action?: ToastAction,
+) {
 	const id = nextId++;
-	toasts = [...toasts.slice(-2), { id, kind, message }];
+	toasts = [...toasts.slice(-2), { id, kind, message, action }];
 	emit();
 	if (typeof window !== "undefined") {
 		window.setTimeout(() => dismissToast(id), ms);

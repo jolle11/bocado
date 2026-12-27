@@ -30,6 +30,11 @@ export const nl: Messages = {
 		start: "begin",
 		today: "vandaag",
 		weekdayInitials: ["M", "D", "W", "D", "V", "Z", "Z"],
+		retry: "Opnieuw proberen",
+		undo: "Ongedaan maken",
+		actionError: "Dat is niet gelukt. Probeer het opnieuw.",
+		loadError: "De gegevens konden niet worden geladen.",
+		save: "Opslaan",
 	},
 	dates: {
 		dayLong: "EEEE d MMMM",
@@ -94,6 +99,9 @@ export const nl: Messages = {
 		remaining: (amount: string) => `Nog ${amount}`,
 		progressLabel: "Voortgang waterdoel",
 		record: "waterregistratie",
+		quickAdd: (amount: string) => `${amount} water toevoegen`,
+		quickAmount: "Hoeveelheid van de snelknop",
+		quickCustomize: "Hoeveelheid wijzigen",
 	},
 	nav: {
 		today: "Vandaag",
@@ -146,6 +154,11 @@ export const nl: Messages = {
 			n === 1
 				? "1 offline opgeslagen registratie is verstuurd."
 				: `${n} offline opgeslagen registraties zijn verstuurd.`,
+		failed: (n: number) =>
+			n === 1
+				? "1 item kon niet worden verzonden."
+				: `${n} items konden niet worden verzonden.`,
+		discard: "Verwijderen",
 	},
 	diary: {
 		title: "Dagboek",
@@ -168,6 +181,7 @@ export const nl: Messages = {
 		previousMonthTitle: "Vorige maand (←)",
 		nextMonthTitle: "Volgende maand (→)",
 		changeMonthHint: "om van maand te wisselen",
+		tabTrends: "Trends",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -188,6 +202,7 @@ export const nl: Messages = {
 			`${amount} ${amount === 1 ? "extra" : "extra’s"} ${fewer ? "minder" : "meer"} dan ${
 				period === "week" ? "vorige week" : "vorige maand"
 			}`,
+		sameDays: "Vergelijking van dezelfde dagen in elke periode.",
 	},
 	streaks: {
 		label: "Reeksen",
@@ -228,6 +243,11 @@ export const nl: Messages = {
 		loadError: "De registratie kon niet worden geladen.",
 		offlineSaved:
 			"Geen verbinding: opgeslagen op het apparaat en verstuurd zodra je weer verbinding hebt.",
+		deleted: "Item verwijderd",
+		editOffline:
+			"Zonder verbinding kun je niet bewerken. Probeer het zodra je weer online bent.",
+		conflict:
+			"Dit item is op een ander apparaat gewijzigd. Sluit het en open het opnieuw om die wijzigingen niet te verliezen.",
 	},
 	context: {
 		hunger: (n: number) => `Honger ${n}/5`,
@@ -301,6 +321,11 @@ export const nl: Messages = {
 		previewAlt: "Voorbeeld",
 		removePhoto: "Foto verwijderen",
 		closeWithoutSaving: "Sluiten zonder op te slaan?",
+		draftRestored: "We hebben teruggehaald wat je aan het schrijven was.",
+		draftDiscard: "Opnieuw beginnen",
+		draftKept: "Concept opgeslagen op dit apparaat.",
+		closePhotos:
+			"Nieuwe foto’s worden niet in het concept bewaard. Toch sluiten?",
 	},
 	comments: {
 		title: "Opmerkingen",
@@ -312,6 +337,8 @@ export const nl: Messages = {
 		aboutDay: "Over ",
 		delete: "Opmerking verwijderen",
 		mealGone: "De maaltijd bestaat niet meer.",
+		reply: "Antwoorden",
+		replyPlaceholder: "Schrijf je antwoord…",
 	},
 	report: {
 		title: (name: string) => (name ? `Dagboek van ${name}` : "Eetdagboek"),
@@ -403,6 +430,21 @@ export const nl: Messages = {
 		deleting: "Verwijderen…",
 		deleteForever: "Definitief verwijderen",
 		noSession: "Geen sessie",
+		passwordTitle: "Wachtwoord",
+		passwordHint:
+			"Als je het wijzigt, word je op je andere apparaten uitgelogd.",
+		currentPassword: "Huidig wachtwoord",
+		changePassword: "Wachtwoord wijzigen",
+		passwordChanged: "Wachtwoord gewijzigd",
+		passwordError: "Wijzigen is niet gelukt. Controleer je huidige wachtwoord.",
+		commentAlertsTitle: "Meldingen van reacties",
+		commentAlertsHint:
+			"Krijg een melding als je voedingsdeskundige een reactie achterlaat.",
+		deviceInactive: "Dit apparaat ontvangt geen meldingen.",
+		activateHere: "Hier inschakelen",
+		panelTitle: "Paneel voor voedingsdeskundigen",
+		panelHint: "Alle dagboeken die je patiënten met je delen op één plek.",
+		panelOpen: "Paneel openen",
 	},
 	auth: {
 		tagline: "Je eetdagboek, klaar voor je diëtist",
@@ -420,6 +462,19 @@ export const nl: Messages = {
 		createAccount: "Account aanmaken",
 		haveAccount: "Heb je al een account?",
 		signIn: "Log in",
+		forgotLink: "Wachtwoord vergeten?",
+		forgotTitle: "Wachtwoord herstellen",
+		forgotText:
+			"Vul je e-mailadres in en we sturen je een link om een nieuw wachtwoord te kiezen.",
+		sendLink: "Link versturen",
+		forgotSent:
+			"Als er een account met dat e-mailadres bestaat, krijg je binnen enkele minuten een link. Kijk ook in je spam.",
+		backToLogin: "Terug naar inloggen",
+		resetTitle: "Kies een nieuw wachtwoord",
+		newPassword: "Nieuw wachtwoord",
+		resetInvalid: "De link is ongeldig of verlopen. Vraag een nieuwe aan.",
+		privacyBefore: "Door een account aan te maken ga je akkoord met het ",
+		privacyPolicy: "privacybeleid",
 	},
 	share: {
 		tooManyVisits: "Te veel bezoeken",
@@ -449,6 +504,42 @@ export const nl: Messages = {
 			meal_not_found: "De maaltijd bestaat niet.",
 			day_not_shared: "Die dag wordt niet gedeeld.",
 		},
+	},
+	trends: {
+		noData:
+			"Te weinig gegevens deze maand. Noteer honger, verzadiging of stemming als je maaltijden vastlegt.",
+		averageHunger: "Gemiddelde honger",
+		averageFullness: "Gemiddelde verzadiging",
+		outOfFive: "van 5",
+		byDay: "Honger en verzadiging per dag",
+		later: (n: number) => `${n} min later dan vorige maand`,
+		earlier: (n: number) => `${n} min eerder dan vorige maand`,
+		same: "Gelijk aan vorige maand",
+		times: (n: number) => (n === 1 ? "1 keer" : `${n} keer`),
+		asTable: "Als tabel bekijken",
+		day: "Dag",
+	},
+	patients: {
+		title: "Mijn patiënten",
+		subtitle: "De dagboeken die met je zijn gedeeld.",
+		empty:
+			"Nog geen patiënten. Plak hier de link die je hebt gekregen of bewaar hem vanuit het dagboek zelf.",
+		link: "Link naar het dagboek",
+		alias: "Naam (optioneel)",
+		add: "Patiënt toevoegen",
+		badLink: "Dat lijkt geen link naar een Bocado-dagboek.",
+		weekDays: (n: number) => `${n} van 7 dagen met maaltijden`,
+		lastEntry: (date: string) => `Laatste maaltijd: ${date}`,
+		noEntries: "Geen maaltijden vastgelegd",
+		newReplies: (n: number) =>
+			n === 1 ? "1 nieuw antwoord" : `${n} nieuwe antwoorden`,
+		expired: "Link verlopen. Vraag je patiënt om een nieuwe.",
+		invalid: "Deze link bestaat niet meer.",
+		open: "Dagboek openen",
+		remove: "Patiënt verwijderen",
+		save: "In mijn paneel bewaren",
+		saved: "Bewaard in je paneel",
+		loginToSave: "Log in om het in je paneel te bewaren",
 	},
 	landing: {
 		homeLabel: "Bocado, home",

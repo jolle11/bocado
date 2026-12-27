@@ -1,13 +1,17 @@
 import { Droplets } from "lucide-react";
+import type { ReactNode } from "react";
 import { formatWater } from "#/components/meal-form/fields";
 import { useT } from "#/lib/i18n";
 
 export function WaterGoalProgress({
 	waterMl,
 	goalMl,
+	children,
 }: {
 	waterMl: number;
 	goalMl: number | null;
+	/** Acciones bajo el progreso (botón rápido). */
+	children?: ReactNode;
 }) {
 	const progress = goalMl ? Math.min(1, waterMl / goalMl) : 0;
 	const reached = goalMl !== null && waterMl >= goalMl;
@@ -53,6 +57,7 @@ export function WaterGoalProgress({
 					/>
 				</div>
 			)}
+			{children}
 		</section>
 	);
 }

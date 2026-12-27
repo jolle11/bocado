@@ -1,36 +1,39 @@
-import { Bell } from "lucide-react";
-import { useState } from "react";
+import { Bell, MessageCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Switch } from "#/components/ui/switch";
 import { useT } from "#/lib/i18n";
-import { useReminderPreferences } from "#/lib/preferences";
+import { useCommentAlerts, useReminderPreferences } from "#/lib/preferences";
 import {
 	disablePushNotifications,
 	enablePushNotifications,
+	hasPushSubscription,
 	supportsPushNotifications,
 } from "#/lib/push-notifications";
 
 export function RemindersSection({ className = "" }: { className?: string }) {
 	const { reminders, setReminders } = useReminderPreferences();
+	const [commentAlerts, setCommentAlerts] = useCommentAlerts();
+	// null mientras se comprueba.
+	const [subscribed, setSubscribed] = useState<boolean | null>(null);
+	const wantsPush = reminders.enabled || commentAlerts;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: al activar o quitar avisos cambia la suscripción.
+	useEffect(() => {
+		hasPushSubscription()
+			.then(setSubscribed)
+			.catch(() => setSubscribed(null));
+	}, [wantsPush]);
 	const [pushPending, setPushPending] = useState(false);
 	const [pushError, setPushError] = useState("");
 	const t = useT();
 
-	async function toggleReminders() {
+	async function changePush(change: () => Promise<void>) {
 		setPushPending(true);
 		setPushError("");
 		try {
-			if (reminders.enabled) {
-				await disablePushNotifications();
-				setReminders({ ...reminders, enabled: false });
-			} else {
-				await enablePushNotifications();
-				setReminders({
-					...reminders,
-					enabled: true,
-					timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-				});
-			}
+			await change();
+			setSubscribed(await hasPushSubscription());
 		} catch (error) {
 			setPushError(
 				error instanceof Error ? error.message : t.settings.remindersError,
@@ -39,6 +42,31 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 			setPushPending(false);
 		}
 	}
+
+	const toggleReminders = () =>
+		changePush(async () => {
+			if (reminders.enabled) {
+				if (!commentAlerts) await disablePushNotifications();
+				setReminders({ ...reminders, enabled: false });
+				return;
+			}
+			await enablePushNotifications();
+			setReminders({
+				...reminders,
+				enabled: true,
+				timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+			});
+		});
+
+	const toggleCommentAlerts = () =>
+		changePush(async () => {
+			if (commentAlerts) {
+				if (!reminders.enabled) await disablePushNotifications();
+			} else {
+				await enablePushNotifications();
+			}
+			setCommentAlerts(!commentAlerts);
+		});
 
 	return (
 		<section
@@ -69,7 +97,6 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 					{t.settings.remindersUnsupported}
 				</p>
 			)}
-			{pushError && <p className="text-destructive text-xs">{pushError}</p>}
 			{reminders.enabled && (
 				<div className="flex flex-col gap-3 rounded-xl border p-3">
 					{(["desayuno", "comida", "cena"] as const).map((meal) => {
@@ -122,6 +149,39 @@ export function RemindersSection({ className = "" }: { className?: string }) {
 					</p>
 				</div>
 			)}
+			<div className="flex items-center gap-3 border-t pt-3">
+				<MessageCircle className="size-4 shrink-0 text-muted-foreground" />
+				<div className="min-w-0 flex-1">
+					<h2 id="comment-alerts-title" className="font-medium">
+						{t.settings.commentAlertsTitle}
+					</h2>
+					<p className="text-muted-foreground text-sm">
+						{t.settings.commentAlertsHint}
+					</p>
+				</div>
+				<Switch
+					aria-labelledby="comment-alerts-title"
+					checked={commentAlerts}
+					onCheckedChange={toggleCommentAlerts}
+					disabled={
+						pushPending || (!commentAlerts && !supportsPushNotifications())
+					}
+				/>
+			</div>
+			{wantsPush && subscribed === false && supportsPushNotifications() && (
+				<div className="flex flex-wrap items-center gap-3 rounded-xl bg-secondary p-3 text-secondary-foreground text-sm">
+					<p className="flex-1">{t.settings.deviceInactive}</p>
+					<Button
+						type="button"
+						size="sm"
+						disabled={pushPending}
+						onClick={() => changePush(enablePushNotifications)}
+					>
+						{t.settings.activateHere}
+					</Button>
+				</div>
+			)}
+			{pushError && <p className="text-destructive text-xs">{pushError}</p>}
 		</section>
 	);
 }

@@ -30,6 +30,11 @@ export const fr: Messages = {
 		start: "début",
 		today: "aujourd’hui",
 		weekdayInitials: ["L", "M", "M", "J", "V", "S", "D"],
+		retry: "Réessayer",
+		undo: "Annuler",
+		actionError: "L’action n’a pas abouti. Réessayez.",
+		loadError: "Impossible de charger les données.",
+		save: "Enregistrer",
 	},
 	dates: {
 		dayLong: "EEEE d MMMM",
@@ -101,6 +106,9 @@ export const fr: Messages = {
 		remaining: (amount: string) => `Encore ${amount}`,
 		progressLabel: "Progression de l’objectif d’eau",
 		record: "l’entrée d’eau",
+		quickAdd: (amount: string) => `Ajouter ${amount} d’eau`,
+		quickAmount: "Quantité du bouton rapide",
+		quickCustomize: "Modifier la quantité",
 	},
 	nav: {
 		today: "Aujourd’hui",
@@ -151,6 +159,11 @@ export const fr: Messages = {
 			n === 1
 				? "1 entrée enregistrée hors ligne a été envoyée."
 				: `${n} entrées enregistrées hors ligne ont été envoyées.`,
+		failed: (n: number) =>
+			n === 1
+				? "1 entrée n’a pas pu être envoyée."
+				: `${n} entrées n’ont pas pu être envoyées.`,
+		discard: "Supprimer",
 	},
 	diary: {
 		title: "Journal",
@@ -173,6 +186,7 @@ export const fr: Messages = {
 		previousMonthTitle: "Mois précédent (←)",
 		nextMonthTitle: "Mois suivant (→)",
 		changeMonthHint: "pour changer de mois",
+		tabTrends: "Tendances",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -193,6 +207,7 @@ export const fr: Messages = {
 			`${amount} ${amount === 1 ? "extra" : "extras"} de ${fewer ? "moins" : "plus"} que ${
 				period === "week" ? "la semaine dernière" : "le mois dernier"
 			}`,
+		sameDays: "Comparaison sur les mêmes jours de chaque période.",
 	},
 	streaks: {
 		label: "Séries",
@@ -233,6 +248,11 @@ export const fr: Messages = {
 		loadError: "Impossible de charger l’entrée.",
 		offlineSaved:
 			"Hors ligne : enregistré sur l’appareil, ce sera envoyé au retour de la connexion.",
+		deleted: "Entrée supprimée",
+		editOffline:
+			"Impossible de modifier hors connexion. Réessayez une fois reconnecté.",
+		conflict:
+			"Cette entrée a été modifiée sur un autre appareil. Fermez-la et rouvrez-la pour ne pas perdre ces changements.",
 	},
 	context: {
 		hunger: (n: number) => `Faim ${n}/5`,
@@ -303,6 +323,11 @@ export const fr: Messages = {
 		previewAlt: "Aperçu",
 		removePhoto: "Retirer la photo",
 		closeWithoutSaving: "Fermer sans enregistrer ?",
+		draftRestored: "Nous avons récupéré ce que vous étiez en train d’écrire.",
+		draftDiscard: "Repartir de zéro",
+		draftKept: "Brouillon enregistré sur cet appareil.",
+		closePhotos:
+			"Les nouvelles photos ne sont pas gardées dans le brouillon. Fermer quand même ?",
 	},
 	comments: {
 		title: "Commentaires",
@@ -313,6 +338,8 @@ export const fr: Messages = {
 		aboutDay: "Sur la journée du ",
 		delete: "Supprimer le commentaire",
 		mealGone: "Le repas n’existe plus.",
+		reply: "Répondre",
+		replyPlaceholder: "Écrivez votre réponse…",
 	},
 	report: {
 		title: (name: string) =>
@@ -406,6 +433,22 @@ export const fr: Messages = {
 		deleting: "Suppression…",
 		deleteForever: "Supprimer définitivement",
 		noSession: "Aucune session",
+		passwordTitle: "Mot de passe",
+		passwordHint: "Le changer fermera la session sur vos autres appareils.",
+		currentPassword: "Mot de passe actuel",
+		changePassword: "Changer le mot de passe",
+		passwordChanged: "Mot de passe modifié",
+		passwordError:
+			"Modification impossible. Vérifiez votre mot de passe actuel.",
+		commentAlertsTitle: "Alertes de commentaires",
+		commentAlertsHint:
+			"Recevez une notification quand votre nutritionniste laisse un commentaire.",
+		deviceInactive: "Cet appareil ne reçoit pas de notifications.",
+		activateHere: "Activer ici",
+		panelTitle: "Espace nutritionniste",
+		panelHint:
+			"Réunissez au même endroit les journaux que vos patients partagent avec vous.",
+		panelOpen: "Ouvrir l’espace",
 	},
 	auth: {
 		tagline: "Votre journal alimentaire, prêt pour votre nutritionniste",
@@ -423,6 +466,20 @@ export const fr: Messages = {
 		createAccount: "Créer un compte",
 		haveAccount: "Vous avez déjà un compte ?",
 		signIn: "Connectez-vous",
+		forgotLink: "Mot de passe oublié ?",
+		forgotTitle: "Récupérer le mot de passe",
+		forgotText:
+			"Saisissez votre e-mail et nous vous enverrons un lien pour choisir un nouveau mot de passe.",
+		sendLink: "Envoyer le lien",
+		forgotSent:
+			"S’il existe un compte avec cet e-mail, vous recevrez un lien dans quelques minutes. Vérifiez aussi vos courriers indésirables.",
+		backToLogin: "Retour à la connexion",
+		resetTitle: "Choisissez un nouveau mot de passe",
+		newPassword: "Nouveau mot de passe",
+		resetInvalid:
+			"Ce lien n’est pas valide ou a expiré. Demandez-en un nouveau.",
+		privacyBefore: "En créant un compte, vous acceptez la ",
+		privacyPolicy: "politique de confidentialité",
 	},
 	share: {
 		tooManyVisits: "Trop de visites",
@@ -452,6 +509,42 @@ export const fr: Messages = {
 			meal_not_found: "Le repas n’existe pas.",
 			day_not_shared: "Cette journée n’est pas partagée.",
 		},
+	},
+	trends: {
+		noData:
+			"Pas assez de données ce mois-ci. Notez faim, satiété ou humeur en enregistrant vos repas.",
+		averageHunger: "Faim moyenne",
+		averageFullness: "Satiété moyenne",
+		outOfFive: "sur 5",
+		byDay: "Faim et satiété par jour",
+		later: (n: number) => `${n} min plus tard que le mois dernier`,
+		earlier: (n: number) => `${n} min plus tôt que le mois dernier`,
+		same: "Comme le mois dernier",
+		times: (n: number) => (n === 1 ? "1 fois" : `${n} fois`),
+		asTable: "Voir en tableau",
+		day: "Jour",
+	},
+	patients: {
+		title: "Mes patients",
+		subtitle: "Les journaux partagés avec vous.",
+		empty:
+			"Aucun patient pour l’instant. Collez ici le lien reçu ou enregistrez-le depuis le journal.",
+		link: "Lien du journal",
+		alias: "Nom (facultatif)",
+		add: "Ajouter un patient",
+		badLink: "Ce lien ne semble pas être un journal Bocado.",
+		weekDays: (n: number) => `${n} jours sur 7 avec des repas`,
+		lastEntry: (date: string) => `Dernier repas : ${date}`,
+		noEntries: "Aucun repas enregistré",
+		newReplies: (n: number) =>
+			n === 1 ? "1 nouvelle réponse" : `${n} nouvelles réponses`,
+		expired: "Lien expiré. Demandez-en un nouveau à votre patient.",
+		invalid: "Ce lien n’existe plus.",
+		open: "Ouvrir le journal",
+		remove: "Retirer le patient",
+		save: "Enregistrer dans mon espace",
+		saved: "Enregistré dans votre espace",
+		loginToSave: "Connectez-vous pour l’enregistrer dans votre espace",
 	},
 	landing: {
 		homeLabel: "Bocado, accueil",

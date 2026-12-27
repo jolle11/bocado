@@ -30,6 +30,11 @@ export const ca: Messages = {
 		start: "inici",
 		today: "avui",
 		weekdayInitials: ["Dl", "Dt", "Dc", "Dj", "Dv", "Ds", "Dg"],
+		retry: "Torna-ho a provar",
+		undo: "Desfés",
+		actionError: "No s’ha pogut completar. Torna-ho a provar.",
+		loadError: "No s’han pogut carregar les dades.",
+		save: "Desa",
 	},
 	dates: {
 		dayLong: "EEEE, d MMMM",
@@ -94,6 +99,9 @@ export const ca: Messages = {
 		remaining: (amount: string) => `Et falten ${amount}`,
 		progressLabel: "Progrés de l’objectiu d’aigua",
 		record: "registre d’aigua",
+		quickAdd: (amount: string) => `Afegeix ${amount} d’aigua`,
+		quickAmount: "Quantitat del botó ràpid",
+		quickCustomize: "Canvia la quantitat",
 	},
 	nav: {
 		today: "Avui",
@@ -144,6 +152,11 @@ export const ca: Messages = {
 			n === 1
 				? "S’ha enviat 1 entrada desada sense connexió."
 				: `S’han enviat ${n} entrades desades sense connexió.`,
+		failed: (n: number) =>
+			n === 1
+				? "1 entrada no s’ha pogut enviar."
+				: `${n} entrades no s’han pogut enviar.`,
+		discard: "Descarta",
 	},
 	diary: {
 		title: "Diari",
@@ -166,6 +179,7 @@ export const ca: Messages = {
 		previousMonthTitle: "Mes anterior (←)",
 		nextMonthTitle: "Mes següent (→)",
 		changeMonthHint: "per canviar de mes",
+		tabTrends: "Tendències",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -188,6 +202,7 @@ export const ca: Messages = {
 			`${amount} ${amount === 1 ? "extra" : "extres"} ${fewer ? "menys" : "més"} que ${
 				period === "week" ? "la setmana anterior" : "el mes anterior"
 			}`,
+		sameDays: "Comparant els mateixos dies de cada període.",
 	},
 	streaks: {
 		label: "Ratxes",
@@ -228,6 +243,11 @@ export const ca: Messages = {
 		loadError: "No s’ha pogut carregar l’entrada.",
 		offlineSaved:
 			"Sense connexió: s’ha desat al dispositiu i s’enviarà quan torni la connexió.",
+		deleted: "Entrada esborrada",
+		editOffline:
+			"Sense connexió no es pot editar. Prova-ho quan en tornis a tenir.",
+		conflict:
+			"Aquesta entrada s’ha canviat en un altre dispositiu. Tanca-la i torna-la a obrir per no perdre aquests canvis.",
 	},
 	context: {
 		hunger: (n: number) => `Gana ${n}/5`,
@@ -298,6 +318,11 @@ export const ca: Messages = {
 		previewAlt: "Previsualització",
 		removePhoto: "Treu la foto",
 		closeWithoutSaving: "Vols tancar sense desar?",
+		draftRestored: "Hem recuperat el que estaves escrivint.",
+		draftDiscard: "Comença de zero",
+		draftKept: "Esborrany desat en aquest dispositiu.",
+		closePhotos:
+			"Les fotos noves no es desen a l’esborrany. Vols tancar igualment?",
 	},
 	comments: {
 		title: "Comentaris",
@@ -309,6 +334,8 @@ export const ca: Messages = {
 		aboutDay: "Sobre el dia ",
 		delete: "Esborra el comentari",
 		mealGone: "L’àpat ja no existeix.",
+		reply: "Respon",
+		replyPlaceholder: "Escriu la teva resposta…",
 	},
 	report: {
 		title: (name: string) => (name ? `Diari de ${name}` : "Diari d’àpats"),
@@ -399,6 +426,22 @@ export const ca: Messages = {
 		deleting: "Esborrant…",
 		deleteForever: "Esborra definitivament",
 		noSession: "No hi ha sessió",
+		passwordTitle: "Contrasenya",
+		passwordHint:
+			"En canviar-la es tancarà la sessió als teus altres dispositius.",
+		currentPassword: "Contrasenya actual",
+		changePassword: "Canvia la contrasenya",
+		passwordChanged: "Contrasenya canviada",
+		passwordError: "No s’ha pogut canviar. Revisa la contrasenya actual.",
+		commentAlertsTitle: "Avisos de comentaris",
+		commentAlertsHint:
+			"Rep un avís quan el teu nutricionista et deixi un comentari.",
+		deviceInactive: "Aquest dispositiu no rep avisos.",
+		activateHere: "Activa’ls aquí",
+		panelTitle: "Tauler de nutricionista",
+		panelHint:
+			"Reuneix en un sol lloc els diaris que els teus pacients comparteixen amb tu.",
+		panelOpen: "Obre el tauler",
 	},
 	auth: {
 		tagline: "El teu diari d’àpats, a punt per al teu nutricionista",
@@ -416,6 +459,19 @@ export const ca: Messages = {
 		createAccount: "Crea el compte",
 		haveAccount: "Ja tens compte?",
 		signIn: "Entra",
+		forgotLink: "Has oblidat la contrasenya?",
+		forgotTitle: "Recupera la contrasenya",
+		forgotText:
+			"Escriu el teu correu i t’enviarem un enllaç per triar una contrasenya nova.",
+		sendLink: "Envia l’enllaç",
+		forgotSent:
+			"Si hi ha un compte amb aquest correu, rebràs un enllaç d’aquí a uns minuts. Mira també el correu brossa.",
+		backToLogin: "Torna a entrar",
+		resetTitle: "Tria una contrasenya nova",
+		newPassword: "Contrasenya nova",
+		resetInvalid: "L’enllaç no és vàlid o ha caducat. Demana’n un de nou.",
+		privacyBefore: "En crear el compte acceptes la ",
+		privacyPolicy: "política de privacitat",
 	},
 	share: {
 		tooManyVisits: "Massa visites",
@@ -445,6 +501,42 @@ export const ca: Messages = {
 			meal_not_found: "L’àpat no existeix.",
 			day_not_shared: "Aquest dia no està compartit.",
 		},
+	},
+	trends: {
+		noData:
+			"No hi ha prou dades aquest mes. Anota gana, sacietat o ànim quan registris els àpats.",
+		averageHunger: "Gana mitjana",
+		averageFullness: "Sacietat mitjana",
+		outOfFive: "de 5",
+		byDay: "Gana i sacietat per dia",
+		later: (n: number) => `${n} min més tard que el mes anterior`,
+		earlier: (n: number) => `${n} min abans que el mes anterior`,
+		same: "Igual que el mes anterior",
+		times: (n: number) => (n === 1 ? "1 vegada" : `${n} vegades`),
+		asTable: "Mostra com a taula",
+		day: "Dia",
+	},
+	patients: {
+		title: "Els meus pacients",
+		subtitle: "Els diaris que han compartit amb tu.",
+		empty:
+			"Encara no hi ha pacients. Enganxa aquí l’enllaç que t’hagin enviat o desa’l des del mateix diari.",
+		link: "Enllaç del diari",
+		alias: "Nom (opcional)",
+		add: "Afegeix pacient",
+		badLink: "Aquest enllaç no sembla d’un diari de Bocado.",
+		weekDays: (n: number) => `${n} de 7 dies amb àpats`,
+		lastEntry: (date: string) => `Últim àpat: ${date}`,
+		noEntries: "Sense àpats registrats",
+		newReplies: (n: number) =>
+			n === 1 ? "1 resposta nova" : `${n} respostes noves`,
+		expired: "Enllaç caducat. Demana’n un de nou al teu pacient.",
+		invalid: "L’enllaç ja no existeix.",
+		open: "Obre el diari",
+		remove: "Treu el pacient",
+		save: "Desa al meu tauler",
+		saved: "Desat al teu tauler",
+		loginToSave: "Entra per desar-lo al teu tauler",
 	},
 	landing: {
 		homeLabel: "Bocado, inici",

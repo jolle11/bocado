@@ -5,6 +5,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect } from "react";
+import { Analytics } from "#/components/analytics";
 import { Toaster } from "#/components/toaster";
 import {
 	type Language,
@@ -111,16 +112,6 @@ export const Route = createRootRouteWithContext<{
 				{ name: "twitter:image", content: OG_IMAGE },
 			],
 			links: [
-				{ rel: "preconnect", href: "https://fonts.googleapis.com" },
-				{
-					rel: "preconnect",
-					href: "https://fonts.gstatic.com",
-					crossOrigin: "anonymous",
-				},
-				{
-					rel: "stylesheet",
-					href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap",
-				},
 				{
 					rel: "stylesheet",
 					href: appCss,
@@ -192,15 +183,10 @@ function Document({ children }: { children: React.ReactNode }) {
 		<html lang={language} suppressHydrationWarning>
 			<head>
 				<HeadContent />
-				<link rel="preconnect" href="https://umamis.up.railway.app" />
-				<script
-					defer
-					src="https://umamis.up.railway.app/script.js"
-					data-website-id="2f8b3cc5-bc96-4c3f-b736-199008aca20b"
-				/>
 			</head>
 			<body>
 				{children}
+				<Analytics />
 				<Toaster />
 				{Devtools && (
 					<Suspense>

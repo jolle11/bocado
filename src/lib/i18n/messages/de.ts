@@ -30,6 +30,11 @@ export const de: Messages = {
 		start: "Beginn",
 		today: "heute",
 		weekdayInitials: ["M", "D", "M", "D", "F", "S", "S"],
+		retry: "Erneut versuchen",
+		undo: "Rückgängig",
+		actionError: "Das hat nicht geklappt. Versuch es noch einmal.",
+		loadError: "Die Daten konnten nicht geladen werden.",
+		save: "Speichern",
 	},
 	dates: {
 		dayLong: "EEEE, d. MMMM",
@@ -94,6 +99,9 @@ export const de: Messages = {
 		remaining: (amount: string) => `Noch ${amount}`,
 		progressLabel: "Fortschritt beim Wasserziel",
 		record: "Wassereintrag",
+		quickAdd: (amount: string) => `${amount} Wasser hinzufügen`,
+		quickAmount: "Menge der Schnelltaste",
+		quickCustomize: "Menge ändern",
 	},
 	nav: {
 		today: "Heute",
@@ -146,6 +154,11 @@ export const de: Messages = {
 			n === 1
 				? "1 offline gespeicherter Eintrag wurde gesendet."
 				: `${n} offline gespeicherte Einträge wurden gesendet.`,
+		failed: (n: number) =>
+			n === 1
+				? "1 Eintrag konnte nicht gesendet werden."
+				: `${n} Einträge konnten nicht gesendet werden.`,
+		discard: "Verwerfen",
 	},
 	diary: {
 		title: "Tagebuch",
@@ -168,6 +181,7 @@ export const de: Messages = {
 		previousMonthTitle: "Vorheriger Monat (←)",
 		nextMonthTitle: "Nächster Monat (→)",
 		changeMonthHint: "um den Monat zu wechseln",
+		tabTrends: "Trends",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -188,6 +202,7 @@ export const de: Messages = {
 			`${amount} ${amount === 1 ? "Extra" : "Extras"} ${fewer ? "weniger" : "mehr"} als ${
 				period === "week" ? "letzte Woche" : "letzten Monat"
 			}`,
+		sameDays: "Verglichen werden dieselben Tage jedes Zeitraums.",
 	},
 	streaks: {
 		label: "Serien",
@@ -228,6 +243,11 @@ export const de: Messages = {
 		loadError: "Der Eintrag konnte nicht geladen werden.",
 		offlineSaved:
 			"Offline: auf dem Gerät gespeichert, wird gesendet, sobald du wieder online bist.",
+		deleted: "Eintrag gelöscht",
+		editOffline:
+			"Offline kannst du nichts bearbeiten. Versuch es, sobald du wieder verbunden bist.",
+		conflict:
+			"Dieser Eintrag wurde auf einem anderen Gerät geändert. Schließ ihn und öffne ihn erneut, damit die Änderungen nicht verloren gehen.",
 	},
 	context: {
 		hunger: (n: number) => `Hunger ${n}/5`,
@@ -301,6 +321,10 @@ export const de: Messages = {
 		previewAlt: "Vorschau",
 		removePhoto: "Foto entfernen",
 		closeWithoutSaving: "Ohne Speichern schließen?",
+		draftRestored: "Wir haben wiederhergestellt, was du geschrieben hattest.",
+		draftDiscard: "Neu beginnen",
+		draftKept: "Entwurf auf diesem Gerät gespeichert.",
+		closePhotos: "Neue Fotos bleiben nicht im Entwurf. Trotzdem schließen?",
 	},
 	comments: {
 		title: "Kommentare",
@@ -312,6 +336,8 @@ export const de: Messages = {
 		aboutDay: "Zum Tag ",
 		delete: "Kommentar löschen",
 		mealGone: "Die Mahlzeit existiert nicht mehr.",
+		reply: "Antworten",
+		replyPlaceholder: "Schreib deine Antwort…",
 	},
 	report: {
 		title: (name: string) =>
@@ -404,6 +430,21 @@ export const de: Messages = {
 		deleting: "Wird gelöscht…",
 		deleteForever: "Endgültig löschen",
 		noSession: "Keine Sitzung",
+		passwordTitle: "Passwort",
+		passwordHint: "Beim Ändern wirst du auf deinen anderen Geräten abgemeldet.",
+		currentPassword: "Aktuelles Passwort",
+		changePassword: "Passwort ändern",
+		passwordChanged: "Passwort geändert",
+		passwordError: "Ändern nicht möglich. Prüfe dein aktuelles Passwort.",
+		commentAlertsTitle: "Hinweise zu Kommentaren",
+		commentAlertsHint:
+			"Erhalte eine Mitteilung, wenn deine Ernährungsberatung einen Kommentar hinterlässt.",
+		deviceInactive: "Dieses Gerät erhält keine Mitteilungen.",
+		activateHere: "Hier aktivieren",
+		panelTitle: "Bereich für Ernährungsberatung",
+		panelHint:
+			"Alle Tagebücher, die deine Patienten mit dir teilen, an einem Ort.",
+		panelOpen: "Bereich öffnen",
 	},
 	auth: {
 		tagline: "Dein Ernährungstagebuch, bereit für deine Ernährungsberatung",
@@ -421,6 +462,20 @@ export const de: Messages = {
 		createAccount: "Konto erstellen",
 		haveAccount: "Du hast schon ein Konto?",
 		signIn: "Anmelden",
+		forgotLink: "Passwort vergessen?",
+		forgotTitle: "Passwort zurücksetzen",
+		forgotText:
+			"Gib deine E-Mail ein und wir schicken dir einen Link für ein neues Passwort.",
+		sendLink: "Link senden",
+		forgotSent:
+			"Falls es ein Konto mit dieser E-Mail gibt, bekommst du in ein paar Minuten einen Link. Schau auch im Spam-Ordner nach.",
+		backToLogin: "Zurück zur Anmeldung",
+		resetTitle: "Wähle ein neues Passwort",
+		newPassword: "Neues Passwort",
+		resetInvalid:
+			"Der Link ist ungültig oder abgelaufen. Fordere einen neuen an.",
+		privacyBefore: "Mit dem Erstellen des Kontos akzeptierst du die ",
+		privacyPolicy: "Datenschutzerklärung",
 	},
 	share: {
 		tooManyVisits: "Zu viele Aufrufe",
@@ -451,6 +506,42 @@ export const de: Messages = {
 			meal_not_found: "Die Mahlzeit existiert nicht.",
 			day_not_shared: "Dieser Tag ist nicht freigegeben.",
 		},
+	},
+	trends: {
+		noData:
+			"Zu wenig Daten in diesem Monat. Notiere Hunger, Sättigung oder Stimmung, wenn du Mahlzeiten erfasst.",
+		averageHunger: "Hunger im Schnitt",
+		averageFullness: "Sättigung im Schnitt",
+		outOfFive: "von 5",
+		byDay: "Hunger und Sättigung pro Tag",
+		later: (n: number) => `${n} Min. später als im Vormonat`,
+		earlier: (n: number) => `${n} Min. früher als im Vormonat`,
+		same: "Wie im Vormonat",
+		times: (n: number) => (n === 1 ? "1-mal" : `${n}-mal`),
+		asTable: "Als Tabelle anzeigen",
+		day: "Tag",
+	},
+	patients: {
+		title: "Meine Patienten",
+		subtitle: "Die Tagebücher, die mit dir geteilt wurden.",
+		empty:
+			"Noch keine Patienten. Füg hier den Link ein, den du bekommen hast, oder speichere ihn direkt im Tagebuch.",
+		link: "Link zum Tagebuch",
+		alias: "Name (optional)",
+		add: "Patient hinzufügen",
+		badLink: "Das sieht nicht nach einem Bocado-Tagebuch aus.",
+		weekDays: (n: number) => `${n} von 7 Tagen mit Mahlzeiten`,
+		lastEntry: (date: string) => `Letzte Mahlzeit: ${date}`,
+		noEntries: "Keine Mahlzeiten erfasst",
+		newReplies: (n: number) =>
+			n === 1 ? "1 neue Antwort" : `${n} neue Antworten`,
+		expired: "Link abgelaufen. Bitte deinen Patienten um einen neuen.",
+		invalid: "Diesen Link gibt es nicht mehr.",
+		open: "Tagebuch öffnen",
+		remove: "Patient entfernen",
+		save: "In meinem Bereich speichern",
+		saved: "In deinem Bereich gespeichert",
+		loginToSave: "Melde dich an, um es in deinem Bereich zu speichern",
 	},
 	landing: {
 		homeLabel: "Bocado, Startseite",

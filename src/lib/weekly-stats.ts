@@ -10,7 +10,7 @@ export interface DayStats {
 	waterMl: number;
 	/** Hora (minutos desde medianoche) y tipo de cada comida del día. */
 	mealTimes: { type: MealType; minutes: number }[];
-	/** El día aún no ha llegado: no cuenta para medias ni comidas saltadas. */
+	/** El día aún no ha llegado (o no se comparte): no cuenta para medias ni comidas saltadas. */
 	future: boolean;
 }
 
@@ -28,7 +28,7 @@ export interface WeeklyStats {
 	typicalTimes: Record<MainMeal, string | null>;
 }
 
-function median(values: number[]) {
+export function median(values: number[]) {
 	if (values.length === 0) return null;
 	const sorted = [...values].sort((a, b) => a - b);
 	const middle = Math.floor(sorted.length / 2);
@@ -37,7 +37,7 @@ function median(values: number[]) {
 		: Math.round((sorted[middle - 1] + sorted[middle]) / 2);
 }
 
-function formatMinutes(minutes: number | null) {
+export function formatMinutes(minutes: number | null) {
 	if (minutes === null) return null;
 	const h = Math.floor(minutes / 60);
 	const m = minutes % 60;
@@ -49,11 +49,14 @@ export function getWeeklyStats({
 	weekStart,
 	today,
 	waterGoalMl = null,
+	isVisible = () => true,
 }: {
 	meals: Meal[];
 	weekStart: Date;
 	today: Date;
 	waterGoalMl?: number | null;
+	/** Días fuera del rango compartido: no se sabe nada de ellos, así que no cuentan. */
+	isVisible?: (day: Date) => boolean;
 }): WeeklyStats {
 	const start = startOfDay(weekStart);
 	const todayStart = startOfDay(today);
@@ -78,7 +81,7 @@ export function getWeeklyStats({
 			waterMl: ofDay
 				.filter((entry) => entry.type === "water")
 				.reduce((total, entry) => total + (entry.meal.water_ml ?? 0), 0),
-			future: isAfter(date, todayStart),
+			future: isAfter(date, todayStart) || !isVisible(date),
 		};
 	});
 	const elapsed = days.filter((day) => !day.future);

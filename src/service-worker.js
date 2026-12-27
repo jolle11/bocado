@@ -1,5 +1,9 @@
 const CACHE_PREFIX = "bocado";
 const CACHE_NAME = `${CACHE_PREFIX}-__BUILD_ID__`;
+// Páginas visitadas. Van aparte para poder borrarlas al cerrar sesión.
+const PAGES_CACHE_NAME = `${CACHE_PREFIX}-pages-__BUILD_ID__`;
+// Su URL es un secreto: nunca se guardan en el dispositivo.
+const SECRET_PATHS = /^\/(share\/|reset-password)/;
 const PRECACHE_URLS = __PRECACHE_URLS__;
 
 self.addEventListener("install", (event) => {
@@ -16,7 +20,10 @@ self.addEventListener("activate", (event) => {
 				Promise.all(
 					keys
 						.filter(
-							(key) => key.startsWith(`${CACHE_PREFIX}-`) && key !== CACHE_NAME,
+							(key) =>
+								key.startsWith(`${CACHE_PREFIX}-`) &&
+								key !== CACHE_NAME &&
+								key !== PAGES_CACHE_NAME,
 						)
 						.map((key) => caches.delete(key)),
 				),
@@ -40,8 +47,8 @@ self.addEventListener("fetch", (event) => {
 		return;
 	}
 
-	if (request.mode === "navigate") {
-		event.respondWith(networkFirstNavigation(request));
+	if (request.mode === "navigate" && !SECRET_PATHS.test(url.pathname)) {
+		event.respondWith(networkFirstNavigation(request, url.pathname));
 	}
 });
 
@@ -98,17 +105,19 @@ async function cacheFirst(request) {
 // Red primero: tras un deploy nunca servimos HTML viejo que apunte a assets
 // que ya no existen. Sin conexión usamos la copia de esa ruta o, en su defecto,
 // la de la app.
-async function networkFirstNavigation(request) {
-	const cache = await caches.open(CACHE_NAME);
+async function networkFirstNavigation(request, path) {
+	const pages = await caches.open(PAGES_CACHE_NAME);
 	try {
 		const response = await fetch(request);
-		if (response.ok) await cache.put(request, response.clone());
+		// Por ruta y sin búsqueda: ni una copia por cada filtro ni textos buscados.
+		if (response.ok && !response.redirected)
+			await pages.put(path, response.clone());
 		return response;
 	} catch (error) {
 		const cached =
-			(await cache.match(request)) ??
-			(await cache.match("/app")) ??
-			(await cache.match("/"));
+			(await pages.match(path)) ??
+			(await pages.match("/app")) ??
+			(await caches.match("/"));
 		if (cached) return cached;
 		throw error;
 	}

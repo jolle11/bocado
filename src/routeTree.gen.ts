@@ -11,16 +11,21 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ParaNutricionistasRouteImport } from './routes/para-nutricionistas'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as RegisterRouteImport } from './routes/register'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AppAppRouteImport } from './routes/_app/app'
 import { Route as AppCalendarRouteImport } from './routes/_app/calendar'
 import { Route as AppCommentsRouteImport } from './routes/_app/comments'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppNewRouteImport } from './routes/_app/new'
+import { Route as AppPatientsRouteImport } from './routes/_app/patients'
 import { Route as AppReportRouteImport } from './routes/_app/report'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppTrendsRouteImport } from './routes/_app/trends'
 import { Route as AppWeekRouteImport } from './routes/_app/week'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as ApiUploadthingRouteImport } from './routes/api/uploadthing'
@@ -37,6 +42,11 @@ const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -47,9 +57,19 @@ const ParaNutricionistasRoute = ParaNutricionistasRouteImport.update({
   path: '/para-nutricionistas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RegisterRoute = RegisterRouteImport.update({
   id: '/register',
   path: '/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAppRoute = AppAppRouteImport.update({
@@ -77,6 +97,11 @@ const AppNewRoute = AppNewRouteImport.update({
   path: '/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPatientsRoute = AppPatientsRouteImport.update({
+  id: '/patients',
+  path: '/patients',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppReportRoute = AppReportRouteImport.update({
   id: '/report',
   path: '/report',
@@ -85,6 +110,11 @@ const AppReportRoute = AppReportRouteImport.update({
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTrendsRoute = AppTrendsRouteImport.update({
+  id: '/trends',
+  path: '/trends',
   getParentRoute: () => AppRoute,
 } as any)
 const AppWeekRoute = AppWeekRouteImport.update({
@@ -120,16 +150,21 @@ const AppEditMealIdRoute = AppEditMealIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/para-nutricionistas': typeof ParaNutricionistasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
   '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
+  '/patients': typeof AppPatientsRoute
   '/report': typeof AppReportRoute
   '/settings': typeof AppSettingsRoute
+  '/trends': typeof AppTrendsRoute
   '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/api/uploadthing': typeof ApiUploadthingRoute
@@ -139,16 +174,21 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/para-nutricionistas': typeof ParaNutricionistasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/app': typeof AppAppRoute
   '/calendar': typeof AppCalendarRoute
   '/comments': typeof AppCommentsRoute
   '/history': typeof AppHistoryRoute
   '/new': typeof AppNewRoute
+  '/patients': typeof AppPatientsRoute
   '/report': typeof AppReportRoute
   '/settings': typeof AppSettingsRoute
+  '/trends': typeof AppTrendsRoute
   '/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/api/uploadthing': typeof ApiUploadthingRoute
@@ -160,16 +200,21 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
+  '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/para-nutricionistas': typeof ParaNutricionistasRoute
+  '/privacidad': typeof PrivacidadRoute
   '/register': typeof RegisterRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/_app/app': typeof AppAppRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/comments': typeof AppCommentsRoute
   '/_app/history': typeof AppHistoryRoute
   '/_app/new': typeof AppNewRoute
+  '/_app/patients': typeof AppPatientsRoute
   '/_app/report': typeof AppReportRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/trends': typeof AppTrendsRoute
   '/_app/week': typeof AppWeekRoute
   '/api/health': typeof ApiHealthRoute
   '/api/uploadthing': typeof ApiUploadthingRoute
@@ -181,16 +226,21 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/para-nutricionistas'
+    | '/privacidad'
     | '/register'
+    | '/reset-password'
     | '/app'
     | '/calendar'
     | '/comments'
     | '/history'
     | '/new'
+    | '/patients'
     | '/report'
     | '/settings'
+    | '/trends'
     | '/week'
     | '/api/health'
     | '/api/uploadthing'
@@ -200,16 +250,21 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/forgot-password'
     | '/login'
     | '/para-nutricionistas'
+    | '/privacidad'
     | '/register'
+    | '/reset-password'
     | '/app'
     | '/calendar'
     | '/comments'
     | '/history'
     | '/new'
+    | '/patients'
     | '/report'
     | '/settings'
+    | '/trends'
     | '/week'
     | '/api/health'
     | '/api/uploadthing'
@@ -220,16 +275,21 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_app'
+    | '/forgot-password'
     | '/login'
     | '/para-nutricionistas'
+    | '/privacidad'
     | '/register'
+    | '/reset-password'
     | '/_app/app'
     | '/_app/calendar'
     | '/_app/comments'
     | '/_app/history'
     | '/_app/new'
+    | '/_app/patients'
     | '/_app/report'
     | '/_app/settings'
+    | '/_app/trends'
     | '/_app/week'
     | '/api/health'
     | '/api/uploadthing'
@@ -241,9 +301,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   ParaNutricionistasRoute: typeof ParaNutricionistasRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   RegisterRoute: typeof RegisterRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ApiHealthRoute: typeof ApiHealthRoute
   ApiUploadthingRoute: typeof ApiUploadthingRoute
   ApiUploadthingFilesRoute: typeof ApiUploadthingFilesRoute
@@ -266,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -280,11 +350,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ParaNutricionistasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/register': {
       id: '/register'
       path: '/register'
       fullPath: '/register'
       preLoaderRoute: typeof RegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/app': {
@@ -322,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/patients': {
+      id: '/_app/patients'
+      path: '/patients'
+      fullPath: '/patients'
+      preLoaderRoute: typeof AppPatientsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/report': {
       id: '/_app/report'
       path: '/report'
@@ -334,6 +425,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/trends': {
+      id: '/_app/trends'
+      path: '/trends'
+      fullPath: '/trends'
+      preLoaderRoute: typeof AppTrendsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/week': {
@@ -387,8 +485,10 @@ interface AppRouteChildren {
   AppCommentsRoute: typeof AppCommentsRoute
   AppHistoryRoute: typeof AppHistoryRoute
   AppNewRoute: typeof AppNewRoute
+  AppPatientsRoute: typeof AppPatientsRoute
   AppReportRoute: typeof AppReportRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppTrendsRoute: typeof AppTrendsRoute
   AppWeekRoute: typeof AppWeekRoute
   AppEditMealIdRoute: typeof AppEditMealIdRoute
 }
@@ -399,8 +499,10 @@ const AppRouteChildren: AppRouteChildren = {
   AppCommentsRoute: AppCommentsRoute,
   AppHistoryRoute: AppHistoryRoute,
   AppNewRoute: AppNewRoute,
+  AppPatientsRoute: AppPatientsRoute,
   AppReportRoute: AppReportRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppTrendsRoute: AppTrendsRoute,
   AppWeekRoute: AppWeekRoute,
   AppEditMealIdRoute: AppEditMealIdRoute,
 }
@@ -410,9 +512,12 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   ParaNutricionistasRoute: ParaNutricionistasRoute,
+  PrivacidadRoute: PrivacidadRoute,
   RegisterRoute: RegisterRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ApiHealthRoute: ApiHealthRoute,
   ApiUploadthingRoute: ApiUploadthingRoute,
   ApiUploadthingFilesRoute: ApiUploadthingFilesRoute,
@@ -423,10 +528,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

@@ -15,7 +15,13 @@ export function publicSharedMeal(meal: Meal): Meal {
 		photo_url: isUploadthingUrl(meal.photo_url) ? meal.photo_url : "",
 		photos: (meal.photos ?? [])
 			.filter((photo) => isUploadthingUrl(photo?.url))
-			.map((photo) => ({ url: photo.url, key: "" })),
+			.map((photo) => ({
+				url: photo.url,
+				key: "",
+				...(isUploadthingUrl(photo.thumb_url)
+					? { thumb_url: photo.thumb_url }
+					: {}),
+			})),
 		created: meal.created ?? "",
 		updated: meal.updated ?? "",
 	};

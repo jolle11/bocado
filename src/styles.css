@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/bricolage-grotesque';
 @plugin '@tailwindcss/typography';
 
 @import 'tw-animate-css';
@@ -31,6 +33,9 @@
 
   --brand: #f4b93f;
   --brand-foreground: #234031;
+  /* Validados para daltonismo y contraste sobre --card. */
+  --chart-hunger: #d9730d;
+  --chart-fullness: #0f8f6b;
   --hero: #f4b93f;
   --hero-foreground: #234031;
   --plate: #fff8e3;
@@ -63,6 +68,8 @@
 
   --brand: #f4b93f;
   --brand-foreground: #1d2f25;
+  --chart-hunger: #d9730d;
+  --chart-fullness: #1fa37d;
   --hero: #234031;
   --hero-foreground: #fff8e3;
   --plate: #3a5a48;
@@ -369,8 +376,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Bricolage Grotesque', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Manrope Variable', ui-sans-serif, system-ui, sans-serif;
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
   --color-hero: var(--hero);

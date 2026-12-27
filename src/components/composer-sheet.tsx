@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
+import { useCallback, useRef } from "react";
 import { EditMealEditor, NewMealEditor } from "#/components/meal-editors";
 import type { ComposerSearch } from "#/lib/composer";
 import { useT } from "#/lib/i18n";
@@ -20,17 +21,27 @@ export function ComposerSheet({
 			? t.meal.repeatEntry
 			: t.meal.newMeal;
 
+	const unsavedPhotos = useRef(false);
+	const onUnsavedPhotos = useCallback((unsaved: boolean) => {
+		unsavedPhotos.current = unsaved;
+	}, []);
+
 	return (
-		<Dialog.Root open={open} onOpenChange={(next) => !next && onClose()}>
+		<Dialog.Root
+			open={open}
+			onOpenChange={(next) => {
+				if (next) return;
+				// El texto queda en el borrador; las fotos nuevas no.
+				if (unsavedPhotos.current && !window.confirm(t.form.closePhotos))
+					return;
+				onClose();
+			}}
+		>
 			<Dialog.Portal>
 				<Dialog.Overlay className="fixed inset-0 z-50 bg-black/25  data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
 				<Dialog.Content
 					className="bg-popover composer-sheet fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border sm:inset-y-3 sm:right-3 sm:rounded-[1.75rem] outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
 					aria-describedby={undefined}
-					onInteractOutside={(event) => {
-						if (!window.confirm(t.form.closeWithoutSaving))
-							event.preventDefault();
-					}}
 				>
 					<div className="flex items-center justify-between border-b px-6 py-4">
 						<Dialog.Title className="font-semibold text-lg">
@@ -48,6 +59,7 @@ export function ComposerSheet({
 							<EditMealEditor
 								key={search.edit}
 								mealId={search.edit}
+								onUnsavedPhotos={onUnsavedPhotos}
 								onDone={onClose}
 							/>
 						) : (
@@ -57,6 +69,7 @@ export function ComposerSheet({
 									date={search.composeDate}
 									mealType={search.composeType}
 									repeatOf={search.composeRepeat}
+									onUnsavedPhotos={onUnsavedPhotos}
 									onDone={onClose}
 								/>
 							)

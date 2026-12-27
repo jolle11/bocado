@@ -17,6 +17,9 @@ describe("persistencia de consultas", () => {
 		expect(shouldPersistMealQuery(query(["meals", "history"], "success"))).toBe(
 			true,
 		);
+		expect(
+			shouldPersistMealQuery(query(["meals", "history", "pan", ""], "success")),
+		).toBe(false);
 		expect(shouldPersistMealQuery(query(["share_links"], "success"))).toBe(
 			false,
 		);

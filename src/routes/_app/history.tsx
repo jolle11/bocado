@@ -1,14 +1,15 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { Hash, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { MealCard } from "#/components/meal-card";
+import { QueryError } from "#/components/query-error";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useDateLocale, useT } from "#/lib/i18n";
-import { useDeleteMeal, useMealHistory, useRecentMeals } from "#/lib/queries";
-import { type Meal, normalizeTags } from "#/lib/types";
+import { useDeleteMeal, useKnownTags, useMealHistory } from "#/lib/queries";
+import type { Meal } from "#/lib/types";
 import { useToday } from "#/lib/use-today";
 
 export const Route = createFileRoute("/_app/history")({
@@ -36,23 +37,6 @@ function useDebounced<T>(value: T, ms = 300) {
 	return debounced;
 }
 
-function useKnownTags() {
-	const today = useToday();
-	const { data } = useRecentMeals(today);
-	return useMemo(() => {
-		const counts = new Map<string, number>();
-		for (const meal of data ?? []) {
-			for (const tag of normalizeTags(meal.tags)) {
-				counts.set(tag, (counts.get(tag) ?? 0) + 1);
-			}
-		}
-		return [...counts.entries()]
-			.sort((a, b) => b[1] - a[1])
-			.map(([tag]) => tag)
-			.slice(0, 12);
-	}, [data]);
-}
-
 export function groupByDay(meals: Meal[]) {
 	const groups = new Map<string, Meal[]>();
 	for (const meal of meals) {
@@ -69,7 +53,8 @@ function HistoryPage() {
 	const navigate = useNavigate({ from: "/history" });
 	const [text, setText] = useState(q);
 	const search = useDebounced(text);
-	const tags = useKnownTags();
+	const { data: knownTags } = useKnownTags(useToday());
+	const tags = (knownTags ?? []).slice(0, 12);
 	const filtering = Boolean(search.trim() || tag);
 	const t = useT();
 	const locale = useDateLocale();
@@ -81,8 +66,16 @@ function HistoryPage() {
 		});
 	}, [search, navigate]);
 
-	const { data, isLoading, hasNextPage, fetchNextPage, isFetchingNextPage } =
-		useMealHistory({ search, tag });
+	const {
+		data,
+		isLoading,
+		isError,
+		refetch,
+		hasNextPage,
+		fetchNextPage,
+		isFetchingNextPage,
+	} = useMealHistory({ search, tag });
+	const failed = isError && !data;
 	const deleteMeal = useDeleteMeal();
 	const setTag = (next: string) =>
 		navigate({
@@ -138,7 +131,9 @@ function HistoryPage() {
 				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 			)}
 
-			{!isLoading && meals.length === 0 && (
+			{failed && <QueryError onRetry={() => refetch()} />}
+
+			{!isLoading && !failed && meals.length === 0 && (
 				<p className="text-muted-foreground">
 					{filtering ? t.diary.noResults : t.diary.noMealsYet}
 				</p>
@@ -150,7 +145,7 @@ function HistoryPage() {
 					className="flex flex-col gap-3 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 md:border-border md:border-t md:pt-5"
 				>
 					<h2 className="font-bold text-lg leading-tight first-letter:uppercase md:sticky md:top-0 md:pt-1">
-						{format(new Date(day), t.dates.dayLong, { locale })}
+						{format(new Date(`${day}T00:00`), t.dates.dayLong, { locale })}
 					</h2>
 					<div className="-mb-3 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">
 						{dayMeals.map((meal) => (

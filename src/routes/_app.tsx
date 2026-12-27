@@ -16,6 +16,7 @@ import {
 	PanelLeftOpen,
 	Plus,
 	Settings,
+	Users,
 	UtensilsCrossed,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -26,12 +27,13 @@ import { DisplayControls } from "#/components/display-controls";
 import { EDIT_MEAL_FORM_ID, NEW_MEAL_FORM_ID } from "#/components/meal-editors";
 import { Kbd, ShortcutsDialog } from "#/components/shortcuts-dialog";
 import { Button } from "#/components/ui/button";
-import { useAuth } from "#/lib/auth";
+import { useAuth, useSessionRefresh } from "#/lib/auth";
 import { useComposer, useHotkey, validateComposerSearch } from "#/lib/composer";
 import { useT } from "#/lib/i18n";
 import { pb } from "#/lib/pocketbase";
-import { usePreferencesSync } from "#/lib/preferences";
-import { useShareComments } from "#/lib/queries";
+import { updateReminderTimeZone, usePreferencesSync } from "#/lib/preferences";
+import { restorePushSubscription } from "#/lib/push-notifications";
+import { usePatients, useShareComments } from "#/lib/queries";
 import { useOfflineSync } from "#/lib/use-offline-sync";
 
 export const Route = createFileRoute("/_app")({
@@ -56,7 +58,13 @@ function AppLayout() {
 	const search = Route.useSearch();
 	const composer = useComposer();
 	const t = useT();
-	usePreferencesSync();
+	usePreferencesSync(() => {
+		updateReminderTimeZone();
+		restorePushSubscription().catch((error) => {
+			console.error("Could not restore push subscription", error);
+		});
+	});
+	useSessionRefresh();
 	useOfflineSync(user?.id);
 	useHotkey("n", () => composer.openNew(), isLoggedIn);
 	const isHistoryPage = pathname === "/history";
@@ -202,6 +210,8 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 	const collapsed = prefersCollapsed || isNarrow;
 	const [shortcutsOpen, setShortcutsOpen] = useState(false);
 	const t = useT();
+	const { data: patients } = usePatients();
+	const hasPatients = Boolean(patients?.length);
 
 	useEffect(() => {
 		setCollapsed(localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1");
@@ -285,7 +295,7 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 					to="/history"
 					icon={<CalendarDays className="size-5" />}
 					label={t.nav.diary}
-					matches={["/history", "/week", "/calendar"]}
+					matches={["/history", "/week", "/calendar", "/trends"]}
 					collapsed={collapsed}
 				/>
 				<SidebarItem
@@ -295,6 +305,14 @@ function DesktopSidebar({ onAdd }: { onAdd: () => void }) {
 					badge={<UnreadBadge />}
 					collapsed={collapsed}
 				/>
+				{hasPatients && (
+					<SidebarItem
+						to="/patients"
+						icon={<Users className="size-5" />}
+						label={t.patients.title}
+						collapsed={collapsed}
+					/>
+				)}
 				<SidebarItem
 					to="/settings"
 					icon={<Settings className="size-5" />}

@@ -1,13 +1,8 @@
 import { Droplets, Minus, Plus, Sparkles, UtensilsCrossed } from "lucide-react";
 import type { ReactNode } from "react";
 import { Label } from "#/components/ui/label";
-import { useT } from "#/lib/i18n";
-import {
-	ENTRY_TYPES,
-	type EntryType,
-	MEAL_TYPES,
-	type MealType,
-} from "#/lib/types";
+import { getLanguage, useT } from "#/lib/i18n";
+import type { EntryType } from "#/lib/types";
 
 export const ENTRY_TYPE_ICONS = {
 	meal: UtensilsCrossed,
@@ -20,80 +15,12 @@ export function FieldError({ message }: { message?: string }) {
 	return <p className="text-destructive text-sm">{message}</p>;
 }
 
-export function EntryTypePicker({
-	value,
-	onChange,
-}: {
-	value: EntryType;
-	onChange: (type: EntryType) => void;
-}) {
-	const t = useT();
-	return (
-		<div className="grid gap-2">
-			<Label>{t.form.whatToAdd}</Label>
-			<div className="grid grid-cols-3 rounded-full bg-muted p-1">
-				{ENTRY_TYPES.map((type) => {
-					const Icon = ENTRY_TYPE_ICONS[type];
-					return (
-						<button
-							key={type}
-							type="button"
-							aria-pressed={value === type}
-							onClick={() => onChange(type)}
-							className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2.5 text-sm ${
-								value === type
-									? "bg-primary font-bold text-primary-foreground"
-									: "text-muted-foreground"
-							}`}
-						>
-							<Icon className="size-4" />
-							{t.entryTypes[type]}
-						</button>
-					);
-				})}
-			</div>
-		</div>
-	);
-}
-
-export function MealTypePicker({
-	value,
-	onChange,
-}: {
-	value: MealType;
-	onChange: (type: MealType) => void;
-}) {
-	const t = useT();
-	return (
-		<div className="grid gap-2">
-			<Label>{t.form.type}</Label>
-			<div className="flex flex-wrap gap-2">
-				{MEAL_TYPES.map((type) => (
-					<button
-						key={type}
-						type="button"
-						aria-pressed={value === type}
-						onClick={() => onChange(type)}
-						className={`rounded-full border px-4 py-1.5 text-sm ${
-							value === type
-								? "border-primary bg-primary text-primary-foreground"
-								: "border-border text-muted-foreground"
-						}`}
-					>
-						{t.mealTypes[type]}
-					</button>
-				))}
-			</div>
-		</div>
-	);
-}
-
 export function formatWater(ml: number) {
-	if (ml >= 1000) {
-		const liters = ml / 1000;
-		return `${Number.isInteger(liters) ? liters : liters.toFixed(2)} l`;
-	}
-	return `${ml} ml`;
+	if (ml < 1000) return `${ml} ml`;
+	const liters = (ml / 1000).toLocaleString(getLanguage(), {
+		maximumFractionDigits: 2,
+	});
+	return `${liters} l`;
 }
 
 export function WaterAmountField({

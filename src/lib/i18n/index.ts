@@ -1,5 +1,4 @@
 import type { Locale } from "date-fns";
-import { ca, de, enGB, es, eu, fr, gl, it, nl, pt } from "date-fns/locale";
 import {
 	createContext,
 	createElement,
@@ -7,16 +6,7 @@ import {
 	useContext,
 	useSyncExternalStore,
 } from "react";
-import { ca as caMessages } from "./messages/ca";
-import { de as deMessages } from "./messages/de";
-import { en as enMessages } from "./messages/en";
-import { es as esMessages, type Messages } from "./messages/es";
-import { eu as euMessages } from "./messages/eu";
-import { fr as frMessages } from "./messages/fr";
-import { gl as glMessages } from "./messages/gl";
-import { it as itMessages } from "./messages/it";
-import { nl as nlMessages } from "./messages/nl";
-import { pt as ptMessages } from "./messages/pt";
+import type { Messages } from "./messages/es";
 
 export type { Messages };
 
@@ -37,31 +27,92 @@ export type Language = (typeof LANGUAGES)[number]["code"];
 
 export const DEFAULT_LANGUAGE: Language = "es";
 
-const MESSAGES: Record<Language, Messages> = {
-	es: esMessages,
-	en: enMessages,
-	fr: frMessages,
-	de: deMessages,
-	pt: ptMessages,
-	nl: nlMessages,
-	it: itMessages,
-	ca: caMessages,
-	gl: glMessages,
-	eu: euMessages,
+interface LanguageBundle {
+	messages: Messages;
+	locale: Locale;
+}
+
+// Cada idioma va en su propio chunk: el navegador solo baja el que usa.
+const LOADERS: Record<Language, () => Promise<LanguageBundle>> = {
+	es: () =>
+		bundle(
+			import("./messages/es").then((m) => m.es),
+			import("date-fns/locale/es").then((m) => m.es),
+		),
+	en: () =>
+		bundle(
+			import("./messages/en").then((m) => m.en),
+			import("date-fns/locale/en-GB").then((m) => m.enGB),
+		),
+	fr: () =>
+		bundle(
+			import("./messages/fr").then((m) => m.fr),
+			import("date-fns/locale/fr").then((m) => m.fr),
+		),
+	de: () =>
+		bundle(
+			import("./messages/de").then((m) => m.de),
+			import("date-fns/locale/de").then((m) => m.de),
+		),
+	pt: () =>
+		bundle(
+			import("./messages/pt").then((m) => m.pt),
+			import("date-fns/locale/pt").then((m) => m.pt),
+		),
+	nl: () =>
+		bundle(
+			import("./messages/nl").then((m) => m.nl),
+			import("date-fns/locale/nl").then((m) => m.nl),
+		),
+	it: () =>
+		bundle(
+			import("./messages/it").then((m) => m.it),
+			import("date-fns/locale/it").then((m) => m.it),
+		),
+	ca: () =>
+		bundle(
+			import("./messages/ca").then((m) => m.ca),
+			import("date-fns/locale/ca").then((m) => m.ca),
+		),
+	gl: () =>
+		bundle(
+			import("./messages/gl").then((m) => m.gl),
+			import("date-fns/locale/gl").then((m) => m.gl),
+		),
+	eu: () =>
+		bundle(
+			import("./messages/eu").then((m) => m.eu),
+			import("date-fns/locale/eu").then((m) => m.eu),
+		),
 };
 
-const DATE_LOCALES: Record<Language, Locale> = {
-	es,
-	en: enGB,
-	fr,
-	de,
-	pt,
-	nl,
-	it,
-	ca,
-	gl,
-	eu,
-};
+async function bundle(
+	messages: Promise<Messages>,
+	locale: Promise<Locale>,
+): Promise<LanguageBundle> {
+	return { messages: await messages, locale: await locale };
+}
+
+const loaded = new Map<Language, LanguageBundle>();
+
+export async function loadLanguage(language: Language) {
+	if (!loaded.has(language)) loaded.set(language, await LOADERS[language]());
+}
+
+export async function loadAllLanguages() {
+	await Promise.all(LANGUAGES.map(({ code }) => loadLanguage(code)));
+}
+
+// El servidor pinta en cualquier idioma, así que los necesita todos. En el
+// bundle del navegador esta rama desaparece.
+if (import.meta.env.SSR) await loadAllLanguages();
+
+function bundleFor(language: Language): LanguageBundle {
+	const found =
+		loaded.get(language) ?? loaded.get(current) ?? [...loaded.values()][0];
+	if (!found) throw new Error(`Language not loaded: ${language}`);
+	return found;
+}
 
 export function isLanguage(value: unknown): value is Language {
 	return (
@@ -133,6 +184,7 @@ export function languageFromUrl(): Language | null {
 // The active language lives in a tiny store so non-React code (toasts, form
 // validation) can read it too. preferences.ts keeps it in sync.
 let current: Language = DEFAULT_LANGUAGE;
+let wanted: Language = DEFAULT_LANGUAGE;
 const listeners = new Set<() => void>();
 
 let primed = false;
@@ -153,9 +205,22 @@ export function primeLanguage(language: Language) {
 }
 
 export function setActiveLanguage(language: Language) {
+	wanted = language;
+	if (typeof document !== "undefined") writeLanguageCookie(language);
+	if (loaded.has(language)) {
+		activate(language);
+		return;
+	}
+	loadLanguage(language).then(
+		// Si mientras tanto se eligió otro idioma, manda el último.
+		() => wanted === language && activate(language),
+		(error) => console.error("Could not load language", language, error),
+	);
+}
+
+function activate(language: Language) {
 	if (typeof document !== "undefined") {
 		document.documentElement.lang = language;
-		writeLanguageCookie(language);
 	}
 	if (language === current) return;
 	current = language;
@@ -168,11 +233,11 @@ export function getLanguage(): Language {
 
 /** Messages for the active language, for use outside React components. */
 export function getMessages(): Messages {
-	return MESSAGES[current];
+	return bundleFor(current).messages;
 }
 
 export function getDateLocale(): Locale {
-	return DATE_LOCALES[current];
+	return bundleFor(current).locale;
 }
 
 function subscribe(listener: () => void) {
@@ -208,15 +273,15 @@ export function useLanguage(): Language {
 }
 
 export function messagesFor(language: Language): Messages {
-	return MESSAGES[language];
+	return bundleFor(language).messages;
 }
 
 /** Translated messages for the active language. */
 export function useT(): Messages {
-	return MESSAGES[useLanguage()];
+	return bundleFor(useLanguage()).messages;
 }
 
 /** date-fns locale for the active language. */
 export function useDateLocale(): Locale {
-	return DATE_LOCALES[useLanguage()];
+	return bundleFor(useLanguage()).locale;
 }

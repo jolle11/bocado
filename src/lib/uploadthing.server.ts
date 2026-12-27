@@ -7,52 +7,71 @@ import {
 	UTFile,
 } from "uploadthing/server";
 import {
+	createThumbnail,
+	hasPrivateMetadata,
 	needsServerOptimization,
 	optimizeImageOnServer,
 } from "./optimize-image.server";
 import { authenticateRequest } from "./pocketbase.server";
+import type { MealPhoto } from "./types";
 
 const f = createUploadthing();
 const utapi = new UTApi();
 
-async function optimizeUploadedFile(file: {
+async function uploadWebp(name: string, content: Buffer) {
+	const result = await utapi.uploadFiles(
+		new UTFile([new Uint8Array(content)], `${name}.webp`, {
+			type: "image/webp",
+		}),
+	);
+	if (result.error) throw new Error(result.error.message);
+	return { url: result.data.ufsUrl, key: result.data.key };
+}
+
+/**
+ * Garantiza que lo publicado pesa poco y no lleva metadatos (el navegador ya
+ * lo intenta, pero no se puede confiar en él), y crea la miniatura.
+ */
+async function processUploadedFile(file: {
 	key: string;
 	name: string;
 	size: number;
 	ufsUrl: string;
-}) {
-	if (!needsServerOptimization(file.size)) {
-		return { url: file.ufsUrl, key: file.key };
-	}
-
-	let optimizedKey: string | undefined;
+}): Promise<MealPhoto> {
+	const uploaded = [file.key];
 	try {
 		const response = await fetch(file.ufsUrl);
 		if (!response.ok) throw new Error("Uploaded image could not be downloaded");
-
 		const input = Buffer.from(await response.arrayBuffer());
-		const optimized = await optimizeImageOnServer(input);
 		const baseName = file.name.replace(/\.[^.]+$/, "");
-		const uploadBytes = new Uint8Array(optimized.length);
-		uploadBytes.set(optimized);
-		const result = await utapi.uploadFiles(
-			new UTFile([uploadBytes], `${baseName}.webp`, { type: "image/webp" }),
-		);
 
-		if (result.error) throw new Error(result.error.message);
-		optimizedKey = result.data.key;
-
-		const deletion = await utapi.deleteFiles(file.key);
-		if (!deletion.success) {
-			throw new Error("Original image could not be deleted");
+		let photo: MealPhoto = { url: file.ufsUrl, key: file.key };
+		if (
+			needsServerOptimization(file.size) ||
+			(await hasPrivateMetadata(input))
+		) {
+			photo = await uploadWebp(baseName, await optimizeImageOnServer(input));
+			uploaded.push(photo.key);
+			const deletion = await utapi.deleteFiles(file.key);
+			if (!deletion.success) {
+				throw new Error("Original image could not be deleted");
+			}
 		}
 
-		return { url: result.data.ufsUrl, key: result.data.key };
+		// Sin miniatura la app usa la foto completa: no merece fallar la subida.
+		try {
+			const thumb = await uploadWebp(
+				`${baseName}-thumb`,
+				await createThumbnail(input),
+			);
+			photo = { ...photo, thumb_url: thumb.url, thumb_key: thumb.key };
+		} catch (error) {
+			console.error("Could not create thumbnail", error);
+		}
+		return photo;
 	} catch (error) {
 		try {
-			await utapi.deleteFiles(
-				optimizedKey ? [file.key, optimizedKey] : file.key,
-			);
+			await utapi.deleteFiles(uploaded);
 		} catch (cleanupError) {
 			console.error(
 				"Could not clean up failed image optimization",
@@ -86,7 +105,7 @@ export const uploadRouter = {
 				});
 			}
 		})
-		.onUploadComplete(({ file }) => optimizeUploadedFile(file)),
+		.onUploadComplete(({ file }) => processUploadedFile(file)),
 } satisfies FileRouter;
 
 export type UploadRouter = typeof uploadRouter;

@@ -30,6 +30,11 @@ export const en: Messages = {
 		start: "start",
 		today: "today",
 		weekdayInitials: ["M", "T", "W", "T", "F", "S", "S"],
+		retry: "Retry",
+		undo: "Undo",
+		actionError: "That didn’t work. Please try again.",
+		loadError: "The data couldn’t be loaded.",
+		save: "Save",
 	},
 	dates: {
 		dayLong: "EEEE, d MMMM",
@@ -94,6 +99,9 @@ export const en: Messages = {
 		remaining: (amount: string) => `${amount} to go`,
 		progressLabel: "Water goal progress",
 		record: "water entry",
+		quickAdd: (amount: string) => `Add ${amount} of water`,
+		quickAmount: "Quick button amount",
+		quickCustomize: "Change amount",
 	},
 	nav: {
 		today: "Today",
@@ -144,6 +152,9 @@ export const en: Messages = {
 			n === 1
 				? "1 entry saved offline has been sent."
 				: `${n} entries saved offline have been sent.`,
+		failed: (n: number) =>
+			n === 1 ? "1 entry couldn’t be sent." : `${n} entries couldn’t be sent.`,
+		discard: "Discard",
 	},
 	diary: {
 		title: "Diary",
@@ -166,6 +177,7 @@ export const en: Messages = {
 		previousMonthTitle: "Previous month (←)",
 		nextMonthTitle: "Next month (→)",
 		changeMonthHint: "to change month",
+		tabTrends: "Trends",
 	},
 	extras: {
 		summaryLabel: (period: "week" | "month") =>
@@ -182,6 +194,7 @@ export const en: Messages = {
 			period: "week" | "month",
 		) =>
 			`${amount} ${fewer ? "fewer" : "more"} ${amount === 1 ? "extra" : "extras"} than last ${period}`,
+		sameDays: "Comparing the same days of each period.",
 	},
 	streaks: {
 		label: "Streaks",
@@ -221,6 +234,11 @@ export const en: Messages = {
 		loadError: "The entry could not be loaded.",
 		offlineSaved:
 			"You're offline: it was saved on this device and will be sent when you're back online.",
+		deleted: "Entry deleted",
+		editOffline:
+			"You can’t edit while offline. Try again when you’re back online.",
+		conflict:
+			"This entry was changed on another device. Close it and open it again so those changes aren’t lost.",
 	},
 	context: {
 		hunger: (n: number) => `Hunger ${n}/5`,
@@ -290,6 +308,10 @@ export const en: Messages = {
 		previewAlt: "Preview",
 		removePhoto: "Remove photo",
 		closeWithoutSaving: "Close without saving?",
+		draftRestored: "We’ve recovered what you were writing.",
+		draftDiscard: "Start over",
+		draftKept: "Draft saved on this device.",
+		closePhotos: "New photos aren’t kept in the draft. Close anyway?",
 	},
 	comments: {
 		title: "Comments",
@@ -300,6 +322,8 @@ export const en: Messages = {
 		aboutDay: "About ",
 		delete: "Delete comment",
 		mealGone: "The meal no longer exists.",
+		reply: "Reply",
+		replyPlaceholder: "Write your reply…",
 	},
 	report: {
 		title: (name: string) => (name ? `${name}'s diary` : "Food diary"),
@@ -388,6 +412,21 @@ export const en: Messages = {
 		deleting: "Deleting…",
 		deleteForever: "Delete permanently",
 		noSession: "Not signed in",
+		passwordTitle: "Password",
+		passwordHint: "Changing it will log you out on your other devices.",
+		currentPassword: "Current password",
+		changePassword: "Change password",
+		passwordChanged: "Password changed",
+		passwordError: "It couldn’t be changed. Check your current password.",
+		commentAlertsTitle: "Comment alerts",
+		commentAlertsHint:
+			"Get a notification when your nutritionist leaves a comment.",
+		deviceInactive: "This device isn’t receiving notifications.",
+		activateHere: "Turn on here",
+		panelTitle: "Nutritionist panel",
+		panelHint:
+			"Keep all the diaries your patients share with you in one place.",
+		panelOpen: "Open panel",
 	},
 	auth: {
 		tagline: "Your food diary, ready for your nutritionist",
@@ -405,6 +444,19 @@ export const en: Messages = {
 		createAccount: "Create account",
 		haveAccount: "Already have an account?",
 		signIn: "Log in",
+		forgotLink: "Forgot your password?",
+		forgotTitle: "Recover password",
+		forgotText:
+			"Enter your email and we’ll send you a link to choose a new password.",
+		sendLink: "Send link",
+		forgotSent:
+			"If there’s an account with that email, you’ll get a link in a few minutes. Check your spam folder too.",
+		backToLogin: "Back to log in",
+		resetTitle: "Choose a new password",
+		newPassword: "New password",
+		resetInvalid: "This link is invalid or has expired. Request a new one.",
+		privacyBefore: "By creating an account you accept the ",
+		privacyPolicy: "privacy policy",
 	},
 	share: {
 		tooManyVisits: "Too many visits",
@@ -433,6 +485,41 @@ export const en: Messages = {
 			meal_not_found: "The meal doesn't exist.",
 			day_not_shared: "That day isn't shared.",
 		},
+	},
+	trends: {
+		noData:
+			"Not enough data this month. Note your hunger, fullness or mood when you log meals.",
+		averageHunger: "Average hunger",
+		averageFullness: "Average fullness",
+		outOfFive: "out of 5",
+		byDay: "Hunger and fullness by day",
+		later: (n: number) => `${n} min later than last month`,
+		earlier: (n: number) => `${n} min earlier than last month`,
+		same: "Same as last month",
+		times: (n: number) => (n === 1 ? "once" : `${n} times`),
+		asTable: "View as table",
+		day: "Day",
+	},
+	patients: {
+		title: "My patients",
+		subtitle: "The diaries that have been shared with you.",
+		empty:
+			"No patients yet. Paste the link they sent you here, or save it from the diary itself.",
+		link: "Diary link",
+		alias: "Name (optional)",
+		add: "Add patient",
+		badLink: "That doesn’t look like a Bocado diary link.",
+		weekDays: (n: number) => `${n} of 7 days with meals`,
+		lastEntry: (date: string) => `Last meal: ${date}`,
+		noEntries: "No meals logged",
+		newReplies: (n: number) => (n === 1 ? "1 new reply" : `${n} new replies`),
+		expired: "Link expired. Ask your patient for a new one.",
+		invalid: "This link no longer exists.",
+		open: "Open diary",
+		remove: "Remove patient",
+		save: "Save to my panel",
+		saved: "Saved to your panel",
+		loginToSave: "Log in to save it to your panel",
 	},
 	landing: {
 		homeLabel: "Bocado, home",

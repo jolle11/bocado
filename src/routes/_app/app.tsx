@@ -1,9 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { endOfWeek, format, startOfWeek, subDays, subWeeks } from "date-fns";
-import { CloudOff, MessageCircle, Plus, Repeat2 } from "lucide-react";
+import {
+	endOfWeek,
+	format,
+	isSameDay,
+	startOfWeek,
+	subDays,
+	subWeeks,
+} from "date-fns";
+import {
+	CircleAlert,
+	CloudOff,
+	MessageCircle,
+	Plus,
+	Repeat2,
+} from "lucide-react";
 import { Plate } from "#/components/brand";
 import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
+import { QueryError } from "#/components/query-error";
+import { QuickWater } from "#/components/quick-water";
 import { StreaksCard } from "#/components/streaks-card";
 import { Button } from "#/components/ui/button";
 import { WaterGoalProgress } from "#/components/water-goal-progress";
@@ -11,15 +26,15 @@ import { useAuth } from "#/lib/auth";
 import { useComposer } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
 import { useDateLocale, useT } from "#/lib/i18n";
+import { discardFailedMeals, retryFailedMeals } from "#/lib/offline-queue";
 import { useWaterGoalPreference } from "#/lib/preferences";
 import {
 	useDeleteMeal,
 	useMealsInRange,
-	useMealsOfDay,
 	useShareComments,
 } from "#/lib/queries";
 import { MEAL_TYPES, type Meal, normalizeEntryType } from "#/lib/types";
-import { usePendingCount } from "#/lib/use-offline-sync";
+import { useFlushQueue, useQueueCounts } from "#/lib/use-offline-sync";
 import { useToday } from "#/lib/use-today";
 
 export const Route = createFileRoute("/_app/app")({ component: TodayPage });
@@ -27,7 +42,23 @@ export const Route = createFileRoute("/_app/app")({ component: TodayPage });
 function TodayPage() {
 	const { user } = useAuth();
 	const today = useToday();
-	const { data: meals, isLoading } = useMealsOfDay(today);
+	const weekStart = startOfWeek(today, { weekStartsOn: 1 });
+	// Una sola consulta sirve para hoy, para ayer y para comparar las semanas.
+	const {
+		data: recentMeals,
+		isLoading,
+		isError,
+		refetch,
+	} = useMealsInRange(
+		subWeeks(weekStart, 1),
+		endOfWeek(today, { weekStartsOn: 1 }),
+	);
+	const mealsOn = (day: Date) =>
+		(recentMeals ?? [])
+			.filter((meal) => isSameDay(new Date(meal.eaten_at), day))
+			.reverse();
+	const meals = mealsOn(today);
+	const failed = isError && !recentMeals;
 	const deleteMeal = useDeleteMeal();
 	const composer = useComposer();
 	const { waterGoal } = useWaterGoalPreference();
@@ -35,30 +66,28 @@ function TodayPage() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<DayPlates
-				today={today}
-				meals={meals ?? []}
-				userName={user?.name ?? ""}
-			/>
+			<DayPlates today={today} meals={meals} userName={user?.name ?? ""} />
 			<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
 				<div className="flex min-w-0 flex-col gap-6">
 					<UnreadCommentsBanner />
 					<PendingBanner userId={user?.id} />
 
-					{waterGoal.enabled && (
-						<div className="md:hidden">
-							<WaterGoalProgress
-								waterMl={waterOf(meals ?? [])}
-								goalMl={waterGoal.ml}
-							/>
-						</div>
-					)}
+					{failed && <QueryError onRetry={() => refetch()} />}
+
+					<div className="md:hidden">
+						<WaterGoalProgress
+							waterMl={waterOf(meals)}
+							goalMl={waterGoal.enabled ? waterGoal.ml : null}
+						>
+							<QuickWater />
+						</WaterGoalProgress>
+					</div>
 
 					{isLoading && (
 						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
 					)}
 
-					{!isLoading && (meals?.length ?? 0) === 0 && (
+					{!isLoading && !failed && meals.length === 0 && (
 						<div className="flex flex-col items-center gap-4 rounded-3xl border border-input border-dashed py-14 text-center">
 							<Plate className="size-16 text-secondary" />
 							<p className="text-muted-foreground">{t.today.empty}</p>
@@ -72,10 +101,13 @@ function TodayPage() {
 						</div>
 					)}
 
-					<RepeatYesterday today={today} todayMeals={meals ?? []} />
+					<RepeatYesterday
+						yesterday={mealsOn(subDays(today, 1))}
+						todayMeals={meals}
+					/>
 
 					<div className="gap-4 md:columns-2 lg:columns-1 xl:columns-2 [&>*]:mb-4 [&>*]:break-inside-avoid">
-						{meals?.map((meal) => (
+						{meals.map((meal) => (
 							<MealCard
 								key={meal.id}
 								meal={meal}
@@ -89,7 +121,9 @@ function TodayPage() {
 					</div>
 				</div>
 				<TodaySummary
-					meals={meals ?? []}
+					meals={meals}
+					recentMeals={recentMeals ?? []}
+					isLoading={isLoading}
 					today={today}
 					waterGoalMl={waterGoal.enabled ? waterGoal.ml : null}
 				/>
@@ -174,10 +208,15 @@ function waterOf(meals: Meal[]) {
 
 function TodaySummary({
 	meals,
+	recentMeals,
+	isLoading,
 	today,
 	waterGoalMl,
 }: {
 	meals: Meal[];
+	/** Entradas de esta semana y la anterior. */
+	recentMeals: Meal[];
+	isLoading: boolean;
 	today: Date;
 	waterGoalMl: number | null;
 }) {
@@ -185,26 +224,24 @@ function TodaySummary({
 	const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
 	const previousStart = subWeeks(weekStart, 1);
 	const previousEnd = endOfWeek(previousStart, { weekStartsOn: 1 });
-	const { data: weekMeals, isLoading } = useMealsInRange(weekStart, weekEnd);
-	const { data: previousMeals, isLoading: isPreviousLoading } = useMealsInRange(
-		previousStart,
-		previousEnd,
-	);
 	return (
 		<aside className="hidden gap-4 md:grid md:grid-cols-2 lg:sticky lg:top-0 lg:grid-cols-1 md:max-lg:[&>:last-child:nth-child(odd)]:col-span-2">
-			<WaterGoalProgress waterMl={waterOf(meals)} goalMl={waterGoalMl} />
+			<WaterGoalProgress waterMl={waterOf(meals)} goalMl={waterGoalMl}>
+				<QuickWater />
+			</WaterGoalProgress>
 			<StreaksCard today={today} />
 			<ExtraSummary
 				stats={getExtraStats({
-					meals: weekMeals ?? [],
-					previousMeals: previousMeals ?? [],
+					meals: recentMeals,
+					previousMeals: recentMeals,
+					today,
 					start: weekStart,
 					end: weekEnd,
 					previousStart,
 					previousEnd,
 				})}
 				period="week"
-				isLoading={isLoading || isPreviousLoading}
+				isLoading={isLoading}
 			/>
 		</aside>
 	);
@@ -233,21 +270,20 @@ function UnreadCommentsBanner() {
 
 /** Atajo para repetir lo que comiste ayer y aún no has registrado hoy. */
 function RepeatYesterday({
-	today,
+	yesterday,
 	todayMeals,
 }: {
-	today: Date;
+	yesterday: Meal[];
 	todayMeals: Meal[];
 }) {
 	const composer = useComposer();
 	const t = useT();
-	const { data: yesterday } = useMealsOfDay(subDays(today, 1));
 	const loggedToday = new Set(
 		todayMeals
 			.filter((meal) => normalizeEntryType(meal.entry_type) === "meal")
 			.map((meal) => meal.meal_type),
 	);
-	const candidates = (yesterday ?? [])
+	const candidates = yesterday
 		.filter(
 			(meal) =>
 				normalizeEntryType(meal.entry_type) === "meal" &&
@@ -282,13 +318,45 @@ function RepeatYesterday({
 }
 
 function PendingBanner({ userId }: { userId: string | undefined }) {
-	const pending = usePendingCount(userId);
+	const { pending, failed } = useQueueCounts(userId);
+	const flush = useFlushQueue(userId);
 	const t = useT();
-	if (!pending) return null;
 	return (
-		<p className="flex items-center gap-3 rounded-3xl border border-input border-dashed p-3 text-muted-foreground text-sm">
-			<CloudOff className="size-5 shrink-0" />
-			{t.today.pending(pending)} {t.today.pendingHint}
-		</p>
+		<>
+			{pending > 0 && (
+				<p className="flex items-center gap-3 rounded-3xl border border-input border-dashed p-3 text-muted-foreground text-sm">
+					<CloudOff className="size-5 shrink-0" />
+					{t.today.pending(pending)} {t.today.pendingHint}
+				</p>
+			)}
+			{failed > 0 && userId && (
+				<div
+					role="alert"
+					className="flex flex-wrap items-center gap-3 rounded-3xl border border-destructive/40 p-3 text-sm"
+				>
+					<CircleAlert className="size-5 shrink-0 text-destructive" />
+					<p className="flex-1">{t.today.failed(failed)}</p>
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							retryFailedMeals(userId);
+							void flush();
+						}}
+					>
+						{t.common.retry}
+					</Button>
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						onClick={() => discardFailedMeals(userId)}
+					>
+						{t.today.discard}
+					</Button>
+				</div>
+			)}
+		</>
 	);
 }

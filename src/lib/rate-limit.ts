@@ -27,10 +27,14 @@ export function createRateLimiter({
 	};
 }
 
+/**
+ * IP del visitante. El proxy de Railway fija `x-real-ip`; `x-forwarded-for` lo
+ * puede inventar el cliente, así que solo se usa si no hay otra cosa.
+ */
 export function clientIp(request: Request) {
 	return (
-		request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-		request.headers.get("x-real-ip") ||
+		request.headers.get("x-real-ip")?.trim() ||
+		request.headers.get("x-forwarded-for")?.split(",").at(-1)?.trim() ||
 		"unknown"
 	);
 }

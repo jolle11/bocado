@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { getMessages } from "./i18n";
 import { flushQueue, queuedMeals, subscribeQueue } from "./offline-queue";
-import { createMealRecord } from "./queries";
+import { createMealRecord, refreshMeals } from "./queries";
 import { refreshSession } from "./session";
 import { toast } from "./toast";
 
@@ -16,8 +16,7 @@ export function useFlushQueue(userId: string | undefined) {
 		if ((await refreshSession({ force: true })) !== "valid") return;
 		const sent = await flushQueue(userId, createMealRecord);
 		if (sent > 0) {
-			await queryClient.invalidateQueries({ queryKey: ["meals"] });
-			await queryClient.invalidateQueries({ queryKey: ["meal_stats"] });
+			await refreshMeals(queryClient);
 			toast.success(getMessages().today.offlineSent(sent));
 		}
 	}, [userId, queryClient]);

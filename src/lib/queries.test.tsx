@@ -3,7 +3,12 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { PropsWithChildren } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { LANGUAGES, messagesFor } from "./i18n";
-import { rankTags, useMealsInRange, WATER_LABELS } from "./queries";
+import {
+	rankTags,
+	refreshMeals,
+	useMealsInRange,
+	WATER_LABELS,
+} from "./queries";
 
 const getFullList = vi.fn().mockResolvedValue([]);
 
@@ -36,6 +41,33 @@ describe("useMealsInRange", () => {
 		expect(getFullList).toHaveBeenCalledWith(
 			expect.objectContaining({ sort: "eaten_at" }),
 		);
+	});
+});
+
+describe("refreshMeals", () => {
+	it("no se queda con una carga que empezó antes del cambio", async () => {
+		const queryClient = new QueryClient({
+			defaultOptions: { queries: { retry: false } },
+		});
+		const wrapper = ({ children }: PropsWithChildren) => (
+			<QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+		);
+		let finishOldLoad: (meals: unknown[]) => void = () => undefined;
+		getFullList
+			.mockReturnValueOnce(
+				new Promise((resolve) => {
+					finishOldLoad = resolve;
+				}),
+			)
+			.mockResolvedValueOnce([{ id: "nueva" }]);
+		const day = new Date("2026-07-30T12:00:00");
+		const { result } = renderHook(() => useMealsInRange(day, day), { wrapper });
+
+		const refreshed = refreshMeals(queryClient);
+		finishOldLoad([]);
+		await refreshed;
+
+		await waitFor(() => expect(result.current.data).toEqual([{ id: "nueva" }]));
 	});
 });
 

@@ -178,11 +178,17 @@ export function useTrendMeals(fromDate: Date, toDate: Date) {
 	});
 }
 
-function refreshMeals(queryClient: QueryClient) {
-	return Promise.all([
-		queryClient.invalidateQueries({ queryKey: ["meals"] }),
-		queryClient.invalidateQueries({ queryKey: ["meal_stats"] }),
-	]);
+/** Vuelve a pedir las comidas después de un cambio. */
+export async function refreshMeals(queryClient: QueryClient) {
+	const keys = [["meals"], ["meal_stats"]];
+	// Una primera carga aún en curso no se repite al invalidar, y su respuesta
+	// puede ser anterior al cambio: se cancela para pedirla de nuevo.
+	await Promise.all(
+		keys.map((queryKey) => queryClient.cancelQueries({ queryKey })),
+	);
+	await Promise.all(
+		keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+	);
 }
 
 export function useMeal(id: string) {

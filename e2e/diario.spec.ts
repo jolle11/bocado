@@ -53,7 +53,8 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 
 	await expect(page.locator("main").getByText("Tostada con aguacate")).toBeVisible();
 
-	await page.getByRole("link", { name: "Editar entrada" }).click();
+	await page.getByRole("button", { name: "Ver Tostada con aguacate" }).click();
+	await page.getByRole("link", { name: "Editar", exact: true }).click();
 	await page
 		.getByLabel("¿Qué has comido?")
 		.fill("Tostada con aguacate y tomate");

@@ -51,6 +51,7 @@ test("borrar una comida y deshacerlo", async ({ page }) => {
 	const meal = await addMeal("Croquetas");
 	await login(page, email);
 	const card = page.locator("main").getByText("Croquetas");
+	await page.getByRole("button", { name: "Ver Croquetas" }).click();
 	await page.getByRole("button", { name: "Borrar entrada" }).click();
 	await expect(card).toHaveCount(0);
 	await page.getByRole("button", { name: "Deshacer" }).click();
@@ -64,7 +65,8 @@ test("repetir una comida desde su tarjeta", async ({ page }) => {
 	const { email, addMeal } = await seedUser();
 	await addMeal("Paella");
 	await login(page, email);
-	await page.getByRole("button", { name: "Repetir entrada" }).click();
+	await page.getByRole("button", { name: "Ver Paella" }).click();
+	await page.getByRole("button", { name: "Repetir", exact: true }).click();
 	await expect(page.getByLabel("¿Qué has comido?")).toHaveValue("Paella");
 	await page.getByRole("button", { name: "Guardar comida" }).click();
 	await expect(page.locator("main").getByText("Paella")).toHaveCount(2);
@@ -155,7 +157,8 @@ test("no pisa los cambios hechos en otro dispositivo", async ({ page }) => {
 	const { pb, email, addMeal } = await seedUser();
 	const meal = await addMeal("Sopa");
 	await login(page, email);
-	await page.getByRole("link", { name: "Editar entrada" }).click();
+	await page.getByRole("button", { name: "Ver Sopa" }).click();
+	await page.getByRole("link", { name: "Editar", exact: true }).click();
 	const field = page.getByLabel("¿Qué has comido?");
 	await expect(field).toHaveValue("Sopa");
 	await pb.collection("meals").update(meal.id, { description: "Sopa de ajo" });
@@ -258,6 +261,12 @@ test("añadir pacientes pegando el enlace", async ({ page }) => {
 		.fill(`https://bocado.test/share/${token}`);
 	await page.getByRole("button", { name: "Añadir paciente" }).click();
 	await expect(page.getByText("Sin comidas registradas")).toBeVisible();
+	// Cambiar el nombre no abre el diario.
+	await page.getByRole("button", { name: "Editar: Luis" }).click();
+	const alias = page.getByRole("textbox", { name: "Nombre (opcional)" }).last();
+	await alias.fill("Luis G.");
+	await alias.press("Enter");
+	await expect(page.getByRole("heading", { name: "Luis G." })).toBeVisible();
 	await page.getByRole("button", { name: /^Quitar paciente/ }).click();
 	await expect(page.getByText(/Aún no hay pacientes/)).toBeVisible();
 });

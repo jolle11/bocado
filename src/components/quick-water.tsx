@@ -66,12 +66,11 @@ export function QuickWater() {
 	}
 
 	return (
-		<div className="flex flex-col gap-3">
-			<div className="flex items-center gap-2">
+		<>
+			<div className="ml-auto flex items-center gap-1">
 				<Button
 					type="button"
 					variant="outline"
-					className="flex-1"
 					onClick={add}
 					disabled={createMeal.isPending}
 					aria-label={t.water.quickAdd(amount)}
@@ -90,8 +89,12 @@ export function QuickWater() {
 					<SlidersHorizontal className="size-4" />
 				</Button>
 			</div>
-			{customizing && <QuickWaterAmount />}
-		</div>
+			{customizing && (
+				<div className="basis-full">
+					<QuickWaterAmount />
+				</div>
+			)}
+		</>
 	);
 }
 

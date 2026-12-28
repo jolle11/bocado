@@ -1,5 +1,5 @@
-import { KeyRound } from "lucide-react";
 import { useState } from "react";
+import { SettingsRow } from "#/components/settings/settings-group";
 import { Button } from "#/components/ui/button";
 import { Label } from "#/components/ui/label";
 import { PasswordInput } from "#/components/ui/password-input";
@@ -39,20 +39,24 @@ export function PasswordSection() {
 	}
 
 	return (
-		<section
+		<SettingsRow
 			id="contrasena"
-			className="flex flex-col gap-3 rounded-3xl border bg-card p-5"
+			title={t.settings.passwordTitle}
+			hint={t.settings.passwordHint}
+			action={
+				!open && (
+					<Button
+						type="button"
+						variant="outline"
+						size="sm"
+						onClick={() => setOpen(true)}
+					>
+						{t.settings.changePassword}
+					</Button>
+				)
+			}
 		>
-			<div className="flex items-center gap-2">
-				<KeyRound className="size-4 shrink-0 text-muted-foreground" />
-				<div>
-					<h2 className="font-medium">{t.settings.passwordTitle}</h2>
-					<p className="text-muted-foreground text-sm">
-						{t.settings.passwordHint}
-					</p>
-				</div>
-			</div>
-			{open ? (
+			{open && (
 				<form onSubmit={onSubmit} className="grid gap-3 rounded-xl border p-3">
 					<div className="grid gap-1.5">
 						<Label htmlFor="current-password">
@@ -95,16 +99,7 @@ export function PasswordSection() {
 						</Button>
 					</div>
 				</form>
-			) : (
-				<Button
-					type="button"
-					variant="outline"
-					className="justify-start"
-					onClick={() => setOpen(true)}
-				>
-					{t.settings.changePassword}
-				</Button>
 			)}
-		</section>
+		</SettingsRow>
 	);
 }

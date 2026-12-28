@@ -47,7 +47,6 @@ export const de: Messages = {
 		dateTimeShort: "d. MMM yyyy, HH:mm",
 		dayMonthTime: "d. MMM, HH:mm",
 		monthYear: "LLLL yyyy",
-		previewDate: "EEEE, d. MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Mahlzeit",
@@ -205,11 +204,11 @@ export const de: Messages = {
 		sameDays: "Verglichen werden dieselben Tage jedes Zeitraums.",
 	},
 	streaks: {
-		label: "Serien",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 Tag eingetragen" : `${n} Tage eingetragen`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 Tag mit Wasser" : `${n} Tage mit Wasser`,
 		logging: "Tage eingetragen",
-		water: "Tage mit Wasser",
-		enableWaterGoal:
-			"Aktiviere ein Wasserziel in den Einstellungen, um deine Serie zu sehen.",
 		best: (n: number) => `Rekord: ${n}`,
 	},
 	weeklyStats: {
@@ -238,8 +237,6 @@ export const de: Messages = {
 			n === 1
 				? "1 Kommentar der Ernährungsberatung"
 				: `${n} Kommentare der Ernährungsberatung`,
-		preview: "Vorschau",
-		closePreview: "Vorschau schließen",
 		loadError: "Der Eintrag konnte nicht geladen werden.",
 		offlineSaved:
 			"Offline: auf dem Gerät gespeichert, wird gesendet, sobald du wieder online bist.",
@@ -349,6 +346,9 @@ export const de: Messages = {
 		noEntries: "Keine Einträge",
 	},
 	settings: {
+		groupShare: "Teilen",
+		groupAlerts: "Hinweise",
+		groupAccount: "Konto",
 		title: "Einstellungen",
 		logout: "Abmelden",
 		appearance: "Darstellung",
@@ -356,14 +356,12 @@ export const de: Messages = {
 		modeLight: "Hell",
 		modeDark: "Dunkel",
 		language: "Sprache",
-		languageHint: "Sprache der App.",
 		photosTitle: "Fotos im Tagebuch",
 		photosHint:
 			"Blende sie aus, um mehr Mahlzeiten auf einmal zu sehen. Es wird nichts gelöscht.",
 		photosVisible: "Fotos sind sichtbar",
 		photosHidden: "Fotos sind ausgeblendet",
 		waterTitle: "Tägliches Wasserziel",
-		waterHint: "Zeigt deinen Trinkfortschritt auf dem Heute-Bildschirm.",
 		waterDisable: "Ziel deaktivieren",
 		waterEnable: "Ziel aktivieren",
 		waterOther: "Andere (ml)",
@@ -400,8 +398,6 @@ export const de: Messages = {
 		expiresEndOfDay: "Der Link läuft am Ende dieses Tages ab.",
 		visiblePeriod: "Sichtbarer Zeitraum des Tagebuchs",
 		choosePeriod: "Zeitraum wählen",
-		visiblePeriodHint:
-			"Legt fest, welchen Teil des Tagebuchs sehen kann, wer den Link öffnet.",
 		createLink: "Link zum Teilen erstellen",
 		favoritesTitle: "Favoriten",
 		favoritesHint:
@@ -411,9 +407,6 @@ export const de: Messages = {
 		saveName: "Namen speichern",
 		renameFavorite: (name: string) => `Favorit ${name} umbenennen`,
 		deleteFavorite: (name: string) => `Favorit ${name} löschen`,
-		dataTitle: "Berichte und Daten",
-		dataHint:
-			"Drucke dein Tagebuch für den Termin oder lade deine Daten herunter.",
 		reportPdf: "Bericht / PDF",
 		exporting: "Wird exportiert…",
 		exportJson: "Exportieren (JSON)",
@@ -421,7 +414,6 @@ export const de: Messages = {
 		deleteTitle: "Konto löschen",
 		deleteHint:
 			"Löscht dein Konto, deine Mahlzeiten, Fotos, Favoriten und Links. Kann nicht rückgängig gemacht werden.",
-		deleteButton: "Mein Konto löschen…",
 		deleteError: "Falsches Passwort oder Verbindungsfehler.",
 		yourPassword: "Dein Passwort",
 		deleteWord: "LÖSCHEN",
@@ -444,7 +436,6 @@ export const de: Messages = {
 		panelTitle: "Bereich für Ernährungsberatung",
 		panelHint:
 			"Alle Tagebücher, die deine Patienten mit dir teilen, an einem Ort.",
-		panelOpen: "Bereich öffnen",
 	},
 	auth: {
 		tagline: "Dein Ernährungstagebuch, bereit für deine Ernährungsberatung",
@@ -523,7 +514,6 @@ export const de: Messages = {
 	},
 	patients: {
 		title: "Meine Patienten",
-		subtitle: "Die Tagebücher, die mit dir geteilt wurden.",
 		empty:
 			"Noch keine Patienten. Füg hier den Link ein, den du bekommen hast, oder speichere ihn direkt im Tagebuch.",
 		link: "Link zum Tagebuch",

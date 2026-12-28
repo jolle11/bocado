@@ -1,13 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import {
-	CircleAlert,
-	Droplets,
-	Pencil,
-	Repeat2,
-	Sparkles,
-	X,
-} from "lucide-react";
+import { CircleAlert, Pencil, Repeat2, Trash2, X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import { CommentBubbles, MealContextDetails } from "#/components/meal-context";
 import { formatWater } from "#/components/meal-form/fields";
@@ -27,12 +20,12 @@ export function MealPreviewDialog({
 	open,
 	onOpenChange,
 	comments = [],
-	readOnly = false,
+	onDelete,
 }: {
 	meal: Meal;
 	comments?: ShareComment[];
-	/** Vista pública: sin botón de editar. */
-	readOnly?: boolean;
+	/** Sin esto es de solo lectura (vista pública). */
+	onDelete?: (id: string) => void;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 }) {
@@ -53,20 +46,19 @@ export function MealPreviewDialog({
 					<div className="flex items-center justify-between border-b px-4 py-3">
 						<div>
 							<Dialog.Title className="font-semibold">
-								{t.meal.preview}
+								{entryType === "meal"
+									? (t.mealTypes[meal.meal_type] ?? meal.meal_type)
+									: t.entryTypes[entryType]}{" "}
+								· {format(new Date(meal.eaten_at), "HH:mm")}
 							</Dialog.Title>
 							<p className="text-muted-foreground text-xs first-letter:uppercase">
-								{format(new Date(meal.eaten_at), t.dates.previewDate, {
+								{format(new Date(meal.eaten_at), t.dates.dayLong, {
 									locale,
 								})}
 							</p>
 						</div>
 						<Dialog.Close asChild>
-							<Button
-								variant="ghost"
-								size="icon"
-								aria-label={t.meal.closePreview}
-							>
+							<Button variant="ghost" size="icon" aria-label={t.common.close}>
 								<X className="size-5" />
 							</Button>
 						</Dialog.Close>
@@ -83,7 +75,7 @@ export function MealPreviewDialog({
 											meal.description || t.entryTypes[entryType],
 											index + 1,
 										)}
-										className="max-h-[60dvh] w-full object-contain"
+										className="aspect-square max-h-[60dvh] w-full object-contain"
 										loading="lazy"
 										decoding="async"
 									/>
@@ -92,31 +84,15 @@ export function MealPreviewDialog({
 						)}
 
 						<div className="space-y-4 p-5">
-							<div className="flex flex-wrap items-center gap-2">
-								{entryType === "meal" ? (
-									<Badge variant="secondary">
-										{t.mealTypes[meal.meal_type] ?? meal.meal_type}
-									</Badge>
-								) : (
-									<Badge variant="secondary">
-										{entryType === "water" ? (
-											<Droplets className="size-3.5" />
-										) : (
-											<Sparkles className="size-3.5" />
-										)}
-										{t.entryTypes[entryType]}
-									</Badge>
-								)}
-								{meal.unfinished && (
-									<Badge
-										variant="outline"
-										className="border-amber-300 text-amber-700 dark:text-amber-400"
-									>
-										<CircleAlert className="size-3.5" />
-										{t.common.notFinished}
-									</Badge>
-								)}
-							</div>
+							{meal.unfinished && (
+								<Badge
+									variant="outline"
+									className="border-amber-300 text-amber-700 dark:text-amber-400"
+								>
+									<CircleAlert className="size-3.5" />
+									{t.common.notFinished}
+								</Badge>
+							)}
 
 							<p className="whitespace-pre-wrap break-words text-sm leading-relaxed">
 								{entryType === "water"
@@ -140,11 +116,21 @@ export function MealPreviewDialog({
 						</div>
 					</div>
 
-					<div className="flex justify-end gap-2 border-t p-4">
-						<Dialog.Close asChild>
-							<Button variant="outline">{t.common.close}</Button>
-						</Dialog.Close>
-						{!readOnly && (
+					{onDelete && (
+						<div className="flex gap-2 border-t p-4">
+							<Button
+								variant="ghost"
+								size="icon"
+								className="mr-auto text-destructive hover:text-destructive"
+								aria-label={t.meal.deleteEntry}
+								title={t.common.delete}
+								onClick={() => {
+									onOpenChange(false);
+									onDelete(meal.id);
+								}}
+							>
+								<Trash2 className="size-4" />
+							</Button>
 							<Button
 								variant="outline"
 								onClick={() => {
@@ -155,8 +141,6 @@ export function MealPreviewDialog({
 								<Repeat2 className="size-4" />
 								{t.common.repeat}
 							</Button>
-						)}
-						{!readOnly && (
 							<Button asChild>
 								<Link
 									to="/edit/$mealId"
@@ -171,8 +155,8 @@ export function MealPreviewDialog({
 									{t.common.edit}
 								</Link>
 							</Button>
-						)}
-					</div>
+						</div>
+					)}
 				</Dialog.Content>
 			</Dialog.Portal>
 		</Dialog.Root>

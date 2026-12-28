@@ -51,7 +51,6 @@ export const es = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "MMMM yyyy",
-		previewDate: "EEEE, d 'de' MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Comida",
@@ -210,10 +209,11 @@ export const es = {
 		sameDays: "Comparando los mismos días de cada periodo.",
 	},
 	streaks: {
-		label: "Rachas",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 día registrando" : `${n} días registrando`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 día con agua" : `${n} días con agua`,
 		logging: "días registrando",
-		water: "días con agua",
-		enableWaterGoal: "Activa un objetivo de agua en Ajustes para ver tu racha.",
 		best: (n: number) => `Mejor: ${n}`,
 	},
 	weeklyStats: {
@@ -242,8 +242,6 @@ export const es = {
 			n === 1
 				? "1 comentario del nutricionista"
 				: `${n} comentarios del nutricionista`,
-		preview: "Vista previa",
-		closePreview: "Cerrar vista previa",
 		loadError: "No se ha podido cargar la entrada.",
 		offlineSaved:
 			"Sin conexión: se guardó en el dispositivo y se enviará al volver la conexión.",
@@ -350,6 +348,9 @@ export const es = {
 		noEntries: "Sin registros",
 	},
 	settings: {
+		groupShare: "Compartir",
+		groupAlerts: "Avisos",
+		groupAccount: "Cuenta",
 		title: "Ajustes",
 		logout: "Cerrar sesión",
 		appearance: "Apariencia",
@@ -357,14 +358,12 @@ export const es = {
 		modeLight: "Claro",
 		modeDark: "Oscuro",
 		language: "Idioma",
-		languageHint: "Idioma de la aplicación.",
 		photosTitle: "Fotos en el diario",
 		photosHint:
 			"Ocúltalas para ver más comidas a la vez. No se borrará ninguna.",
 		photosVisible: "Las fotos están visibles",
 		photosHidden: "Las fotos están ocultas",
 		waterTitle: "Objetivo diario de agua",
-		waterHint: "Muestra tu progreso de hidratación en la pantalla de hoy.",
 		waterDisable: "Desactivar objetivo",
 		waterEnable: "Activar objetivo",
 		waterOther: "Otro (ml)",
@@ -401,8 +400,6 @@ export const es = {
 		expiresEndOfDay: "El enlace caducará al terminar ese día.",
 		visiblePeriod: "Periodo visible del diario",
 		choosePeriod: "Elegir periodo",
-		visiblePeriodHint:
-			"Define qué parte del diario podrá consultar quien abra el enlace.",
 		createLink: "Crear enlace para compartir",
 		favoritesTitle: "Favoritos",
 		favoritesHint:
@@ -412,8 +409,6 @@ export const es = {
 		saveName: "Guardar nombre",
 		renameFavorite: (name: string) => `Renombrar favorito ${name}`,
 		deleteFavorite: (name: string) => `Eliminar favorito ${name}`,
-		dataTitle: "Informes y datos",
-		dataHint: "Imprime tu diario para la consulta o descarga tus datos.",
 		reportPdf: "Informe / PDF",
 		exporting: "Exportando…",
 		exportJson: "Exportar (JSON)",
@@ -421,7 +416,6 @@ export const es = {
 		deleteTitle: "Borrar cuenta",
 		deleteHint:
 			"Elimina tu cuenta, comidas, fotos, favoritos y enlaces. No se puede deshacer.",
-		deleteButton: "Borrar mi cuenta…",
 		deleteError: "Contraseña incorrecta o error de conexión.",
 		yourPassword: "Tu contraseña",
 		/** Word the user must type to confirm the deletion. */
@@ -446,7 +440,6 @@ export const es = {
 		panelTitle: "Panel de nutricionista",
 		panelHint:
 			"Reúne en un solo sitio los diarios que tus pacientes comparten contigo.",
-		panelOpen: "Abrir panel",
 	},
 	auth: {
 		tagline: "Tu diario de comidas, listo para tu nutricionista",
@@ -523,7 +516,6 @@ export const es = {
 	},
 	patients: {
 		title: "Mis pacientes",
-		subtitle: "Los diarios que han compartido contigo.",
 		empty:
 			"Aún no hay pacientes. Pega aquí el enlace que te hayan enviado, o guárdalo desde el propio diario.",
 		link: "Enlace del diario",

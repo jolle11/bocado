@@ -1,14 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import { format } from "date-fns";
 import {
+	ChevronRight,
 	CircleAlert,
 	Droplets,
 	Images,
 	MessageCircle,
-	Pencil,
-	Repeat2,
 	Sparkles,
-	Trash2,
 } from "lucide-react";
 import { useState } from "react";
 import { Plate } from "#/components/brand";
@@ -17,7 +14,6 @@ import { formatWater } from "#/components/meal-form/fields";
 import { MealPhotoThumb } from "#/components/meal-photo";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
 import { Card, CardContent } from "#/components/ui/card";
-import { useComposer } from "#/lib/composer";
 import { useT } from "#/lib/i18n";
 import { useImagePreference } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
@@ -34,6 +30,7 @@ export function MealCard({
 	comments: givenComments,
 }: {
 	meal: Meal;
+	/** Sin esto la tarjeta es de solo lectura. */
 	onDelete?: (id: string) => void;
 	/** Comentarios del nutricionista; si no se pasan, en la app se cargan solos. */
 	comments?: ShareComment[];
@@ -82,7 +79,7 @@ export function MealCard({
 							</p>
 							{entryType === "extra" && <MealContextLine meal={meal} />}
 						</div>
-						{onDelete && <EntryActions mealId={meal.id} onDelete={onDelete} />}
+						<ChevronRight className="size-4 shrink-0 text-muted-foreground" />
 					</CardContent>
 					<PreviewTrigger
 						label={t.meal.view(
@@ -96,7 +93,7 @@ export function MealCard({
 					open={previewOpen}
 					onOpenChange={setPreviewOpen}
 					comments={comments}
-					readOnly={!onDelete}
+					onDelete={onDelete}
 				/>
 			</>
 		);
@@ -137,9 +134,7 @@ export function MealCard({
 				)}
 				<CardContent className="relative p-4">
 					<div className="min-w-0">
-						<div
-							className={`flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 ${onDelete ? "pr-24" : ""}`}
-						>
+						<div className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1 pr-6">
 							<Plate bitten className="size-5 shrink-0 text-brand" />
 							<span className="font-bold text-sm">
 								{t.mealTypes[meal.meal_type] ?? meal.meal_type}
@@ -169,11 +164,7 @@ export function MealCard({
 						</p>
 						<MealContextLine meal={meal} />
 					</div>
-					{onDelete && (
-						<div className="absolute top-3.5 right-3.5 z-20">
-							<EntryActions mealId={meal.id} onDelete={onDelete} />
-						</div>
-					)}
+					<ChevronRight className="absolute top-[1.125rem] right-4 size-4 text-muted-foreground" />
 				</CardContent>
 				<PreviewTrigger
 					label={t.meal.view(meal.description)}
@@ -185,7 +176,7 @@ export function MealCard({
 				open={previewOpen}
 				onOpenChange={setPreviewOpen}
 				comments={comments}
-				readOnly={!onDelete}
+				onDelete={onDelete}
 			/>
 		</>
 	);
@@ -205,57 +196,6 @@ function PreviewTrigger({
 			className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 			onClick={onClick}
 		/>
-	);
-}
-
-function EntryActions({
-	mealId,
-	onDelete,
-}: {
-	mealId: string;
-	onDelete: (id: string) => void;
-}) {
-	const composer = useComposer();
-	const t = useT();
-
-	return (
-		<div className="relative z-20 -mt-1.5 -mr-2 flex shrink-0">
-			<button
-				type="button"
-				onClick={() => composer.openNew({ repeat: mealId })}
-				onKeyDown={(event) => event.stopPropagation()}
-				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-				aria-label={t.meal.repeatEntry}
-				title={t.common.repeat}
-			>
-				<Repeat2 className="size-4" />
-			</button>
-			<Link
-				to="/edit/$mealId"
-				params={{ mealId }}
-				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-				aria-label={t.meal.editEntry}
-				title={t.common.edit}
-				onClick={(event) => {
-					event.stopPropagation();
-					event.preventDefault();
-					composer.openEdit(mealId);
-				}}
-				onKeyDown={(event) => event.stopPropagation()}
-			>
-				<Pencil className="size-4" />
-			</Link>
-			<button
-				type="button"
-				onClick={() => onDelete(mealId)}
-				onKeyDown={(event) => event.stopPropagation()}
-				className="rounded-full p-2 text-muted-foreground hover:bg-accent hover:text-destructive"
-				aria-label={t.meal.deleteEntry}
-				title={t.common.delete}
-			>
-				<Trash2 className="size-4" />
-			</button>
-		</div>
 	);
 }
 

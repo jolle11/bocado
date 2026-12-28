@@ -47,7 +47,6 @@ export const fr: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL yyyy",
-		previewDate: "EEEE d MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Repas",
@@ -210,11 +209,11 @@ export const fr: Messages = {
 		sameDays: "Comparaison sur les mêmes jours de chaque période.",
 	},
 	streaks: {
-		label: "Séries",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 jour d’affilée" : `${n} jours d’affilée`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 jour avec assez d’eau" : `${n} jours avec assez d’eau`,
 		logging: "jours d’affilée",
-		water: "jours avec assez d’eau",
-		enableWaterGoal:
-			"Activez un objectif d’eau dans les Réglages pour voir votre série.",
 		best: (n: number) => `Record : ${n}`,
 	},
 	weeklyStats: {
@@ -243,8 +242,6 @@ export const fr: Messages = {
 			n === 1
 				? "1 commentaire du nutritionniste"
 				: `${n} commentaires du nutritionniste`,
-		preview: "Aperçu",
-		closePreview: "Fermer l’aperçu",
 		loadError: "Impossible de charger l’entrée.",
 		offlineSaved:
 			"Hors ligne : enregistré sur l’appareil, ce sera envoyé au retour de la connexion.",
@@ -351,6 +348,9 @@ export const fr: Messages = {
 		noEntries: "Aucune entrée",
 	},
 	settings: {
+		groupShare: "Partage",
+		groupAlerts: "Alertes",
+		groupAccount: "Compte",
 		title: "Réglages",
 		logout: "Se déconnecter",
 		appearance: "Apparence",
@@ -358,14 +358,12 @@ export const fr: Messages = {
 		modeLight: "Clair",
 		modeDark: "Sombre",
 		language: "Langue",
-		languageHint: "Langue de l’application.",
 		photosTitle: "Photos dans le journal",
 		photosHint:
 			"Masquez-les pour voir plus de repas à la fois. Aucune ne sera supprimée.",
 		photosVisible: "Les photos sont visibles",
 		photosHidden: "Les photos sont masquées",
 		waterTitle: "Objectif d’eau quotidien",
-		waterHint: "Affiche votre progression d’hydratation sur l’écran du jour.",
 		waterDisable: "Désactiver l’objectif",
 		waterEnable: "Activer l’objectif",
 		waterOther: "Autre (ml)",
@@ -403,8 +401,6 @@ export const fr: Messages = {
 		expiresEndOfDay: "Le lien expirera à la fin de cette journée.",
 		visiblePeriod: "Période visible du journal",
 		choosePeriod: "Choisir la période",
-		visiblePeriodHint:
-			"Définit quelle partie du journal la personne qui ouvre le lien pourra consulter.",
 		createLink: "Créer un lien de partage",
 		favoritesTitle: "Favoris",
 		favoritesHint:
@@ -414,9 +410,6 @@ export const fr: Messages = {
 		saveName: "Enregistrer le nom",
 		renameFavorite: (name: string) => `Renommer le favori ${name}`,
 		deleteFavorite: (name: string) => `Supprimer le favori ${name}`,
-		dataTitle: "Rapports et données",
-		dataHint:
-			"Imprimez votre journal pour la consultation ou téléchargez vos données.",
 		reportPdf: "Rapport / PDF",
 		exporting: "Exportation…",
 		exportJson: "Exporter (JSON)",
@@ -424,7 +417,6 @@ export const fr: Messages = {
 		deleteTitle: "Supprimer le compte",
 		deleteHint:
 			"Supprime votre compte, vos repas, photos, favoris et liens. Action irréversible.",
-		deleteButton: "Supprimer mon compte…",
 		deleteError: "Mot de passe incorrect ou erreur de connexion.",
 		yourPassword: "Votre mot de passe",
 		deleteWord: "SUPPRIMER",
@@ -448,7 +440,6 @@ export const fr: Messages = {
 		panelTitle: "Espace nutritionniste",
 		panelHint:
 			"Réunissez au même endroit les journaux que vos patients partagent avec vous.",
-		panelOpen: "Ouvrir l’espace",
 	},
 	auth: {
 		tagline: "Votre journal alimentaire, prêt pour votre nutritionniste",
@@ -526,7 +517,6 @@ export const fr: Messages = {
 	},
 	patients: {
 		title: "Mes patients",
-		subtitle: "Les journaux partagés avec vous.",
 		empty:
 			"Aucun patient pour l’instant. Collez ici le lien reçu ou enregistrez-le depuis le journal.",
 		link: "Lien du journal",

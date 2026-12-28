@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Hash, MapPin, MessageCircle, Users } from "lucide-react";
+import { MapPin, MessageCircle, Users } from "lucide-react";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { type Meal, normalizeTags, type ShareComment } from "#/lib/types";
 
@@ -42,15 +42,7 @@ export function MealContextLine({ meal }: { meal: Meal }) {
 					{meal.company}
 				</span>
 			)}
-			{tags.map((tag) => (
-				<span
-					key={tag}
-					className="flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-primary"
-				>
-					<Hash className="size-3" />
-					{tag}
-				</span>
-			))}
+			{tags.length > 0 && <span>{tags.map((tag) => `#${tag}`).join(" ")}</span>}
 		</div>
 	);
 }
@@ -88,17 +80,9 @@ export function MealContextDetails({ meal }: { meal: Meal }) {
 				</dl>
 			)}
 			{tags.length > 0 && (
-				<div className="flex flex-wrap gap-1.5">
-					{tags.map((tag) => (
-						<span
-							key={tag}
-							className="flex items-center rounded-full bg-primary/10 px-2 py-0.5 text-primary text-xs"
-						>
-							<Hash className="size-3" />
-							{tag}
-						</span>
-					))}
-				</div>
+				<p className="text-muted-foreground">
+					{tags.map((tag) => `#${tag}`).join(" ")}
+				</p>
 			)}
 		</div>
 	);

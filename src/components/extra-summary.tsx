@@ -1,4 +1,5 @@
 import { Sparkles } from "lucide-react";
+import { ExtraSummarySkeleton } from "#/components/skeletons";
 import type { ExtraStats } from "#/lib/extra-stats";
 import { useT } from "#/lib/i18n";
 
@@ -13,9 +14,7 @@ export function ExtraSummary({
 }) {
 	const t = useT();
 	if (isLoading) {
-		return (
-			<div className="h-[104px] animate-pulse rounded-3xl border bg-muted/40" />
-		);
+		return <ExtraSummarySkeleton />;
 	}
 
 	return (

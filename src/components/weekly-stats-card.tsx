@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { BarChart3 } from "lucide-react";
 import { formatWater } from "#/components/meal-form/fields";
+import { WeeklyStatsSkeleton } from "#/components/skeletons";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { MEAL_TYPES, type MealType } from "#/lib/types";
 import { MAIN_MEALS, type WeeklyStats } from "#/lib/weekly-stats";
@@ -17,7 +18,7 @@ export function WeeklyStatsCard({
 	const t = useT();
 	const locale = useDateLocale();
 	if (isLoading) {
-		return <div className="h-64 animate-pulse rounded-xl border bg-muted/40" />;
+		return <WeeklyStatsSkeleton />;
 	}
 
 	const maxWater = Math.max(

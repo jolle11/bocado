@@ -3,6 +3,7 @@ import { endOfWeek, isAfter, startOfWeek } from "date-fns";
 import { useState } from "react";
 import { QueryError } from "#/components/query-error";
 import { ReportControls, ReportDays } from "#/components/report-view";
+import { MealListSkeleton } from "#/components/skeletons";
 import { useAuth } from "#/lib/auth";
 import { useT } from "#/lib/i18n";
 import { useMealsInRange, useShareComments } from "#/lib/queries";
@@ -48,7 +49,7 @@ function ReportPage() {
 			{isError && !meals ? (
 				<QueryError onRetry={() => refetch()} />
 			) : isLoading ? (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+				<MealListSkeleton count={4} />
 			) : (
 				<ReportDays
 					meals={meals ?? []}

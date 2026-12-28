@@ -4,6 +4,11 @@ import { MessageCircle, Reply, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
+import {
+	CommentSkeleton,
+	Loading,
+	MealCardSkeleton,
+} from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
 import { commentThreads } from "#/lib/comment-threads";
@@ -54,7 +59,10 @@ function CommentsPage() {
 			</header>
 
 			{isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+				<Loading className="flex flex-col gap-4">
+					<CommentSkeleton />
+					<CommentSkeleton />
+				</Loading>
 			)}
 
 			{failed && <QueryError onRetry={() => refetch()} />}
@@ -89,7 +97,7 @@ function CommentItem({
 	replies: ShareComment[];
 	onDelete: (ids: string[]) => void;
 }) {
-	const { data: meal, isError } = useMeal(comment.meal);
+	const { data: meal, isLoading, isError } = useMeal(comment.meal);
 	const [y, m, d] = comment.day.split("-").map(Number);
 	const t = useT();
 	const locale = useDateLocale();
@@ -145,6 +153,11 @@ function CommentItem({
 				<div className="ml-12">
 					<MealCard meal={meal} comments={[]} />
 				</div>
+			)}
+			{comment.meal && isLoading && (
+				<Loading className="ml-12 block">
+					<MealCardSkeleton />
+				</Loading>
 			)}
 			{comment.meal && isError && (
 				<p className="ml-12 text-muted-foreground text-xs">

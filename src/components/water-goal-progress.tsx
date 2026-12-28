@@ -6,11 +6,13 @@ import { useT } from "#/lib/i18n";
 export function WaterGoalProgress({
 	waterMl,
 	goalMl,
+	action,
 	children,
 }: {
 	waterMl: number;
 	goalMl: number | null;
-	/** Acciones bajo el progreso (botón rápido). */
+	/** Botón rápido, en la misma fila si cabe. */
+	action?: ReactNode;
 	children?: ReactNode;
 }) {
 	const progress = goalMl ? Math.min(1, waterMl / goalMl) : 0;
@@ -19,12 +21,12 @@ export function WaterGoalProgress({
 
 	return (
 		<section className="flex flex-col gap-3 rounded-3xl border bg-card p-5">
-			<div className="flex items-center gap-3">
+			<div className="flex flex-wrap items-center gap-3">
 				<div className="flex size-11 items-center justify-center rounded-full bg-sky-500/12 text-sky-700 dark:text-sky-300">
 					<Droplets className="size-5" />
 				</div>
 				<div className="flex-1">
-					<p className="font-bold font-display text-xl leading-tight">
+					<p className="whitespace-nowrap font-bold font-display text-xl leading-tight">
 						{formatWater(waterMl)}
 						{goalMl !== null && (
 							<span className="font-normal text-muted-foreground">
@@ -41,6 +43,7 @@ export function WaterGoalProgress({
 								: t.water.remaining(formatWater(goalMl - waterMl))}
 					</p>
 				</div>
+				{action}
 			</div>
 			{goalMl !== null && (
 				<div

@@ -11,6 +11,7 @@ import { ChevronLeft, ChevronRight, Hash } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { QueryError } from "#/components/query-error";
+import { TrendsSkeleton } from "#/components/skeletons";
 import {
 	HungerChart,
 	MealTimeRanges,
@@ -73,9 +74,7 @@ function TrendsPage() {
 				</Button>
 			</div>
 
-			{isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-			)}
+			{isLoading && <TrendsSkeleton />}
 			{isError && !data && <QueryError onRetry={() => refetch()} />}
 			{data && (
 				<TrendsView

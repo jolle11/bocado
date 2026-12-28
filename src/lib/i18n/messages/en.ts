@@ -47,7 +47,6 @@ export const en: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL yyyy",
-		previewDate: "EEEE, d MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Meal",
@@ -197,10 +196,11 @@ export const en: Messages = {
 		sameDays: "Comparing the same days of each period.",
 	},
 	streaks: {
-		label: "Streaks",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 day logging" : `${n} days logging`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 day with water" : `${n} days with water`,
 		logging: "days logging",
-		water: "days with water",
-		enableWaterGoal: "Turn on a water goal in Settings to see your streak.",
 		best: (n: number) => `Best: ${n}`,
 	},
 	weeklyStats: {
@@ -229,8 +229,6 @@ export const en: Messages = {
 			n === 1
 				? "1 comment from your nutritionist"
 				: `${n} comments from your nutritionist`,
-		preview: "Preview",
-		closePreview: "Close preview",
 		loadError: "The entry could not be loaded.",
 		offlineSaved:
 			"You're offline: it was saved on this device and will be sent when you're back online.",
@@ -334,6 +332,9 @@ export const en: Messages = {
 		noEntries: "No entries",
 	},
 	settings: {
+		groupShare: "Sharing",
+		groupAlerts: "Alerts",
+		groupAccount: "Account",
 		title: "Settings",
 		logout: "Log out",
 		appearance: "Appearance",
@@ -341,13 +342,11 @@ export const en: Messages = {
 		modeLight: "Light",
 		modeDark: "Dark",
 		language: "Language",
-		languageHint: "Language of the app.",
 		photosTitle: "Photos in the diary",
 		photosHint: "Hide them to see more meals at once. None will be deleted.",
 		photosVisible: "Photos are visible",
 		photosHidden: "Photos are hidden",
 		waterTitle: "Daily water goal",
-		waterHint: "Shows your hydration progress on the Today screen.",
 		waterDisable: "Turn off goal",
 		waterEnable: "Turn on goal",
 		waterOther: "Other (ml)",
@@ -383,8 +382,6 @@ export const en: Messages = {
 		expiresEndOfDay: "The link will expire at the end of that day.",
 		visiblePeriod: "Visible period of the diary",
 		choosePeriod: "Choose period",
-		visiblePeriodHint:
-			"Sets which part of the diary whoever opens the link can see.",
 		createLink: "Create sharing link",
 		favoritesTitle: "Favorites",
 		favoritesHint:
@@ -394,8 +391,6 @@ export const en: Messages = {
 		saveName: "Save name",
 		renameFavorite: (name: string) => `Rename favorite ${name}`,
 		deleteFavorite: (name: string) => `Delete favorite ${name}`,
-		dataTitle: "Reports and data",
-		dataHint: "Print your diary for your appointment or download your data.",
 		reportPdf: "Report / PDF",
 		exporting: "Exporting…",
 		exportJson: "Export (JSON)",
@@ -403,7 +398,6 @@ export const en: Messages = {
 		deleteTitle: "Delete account",
 		deleteHint:
 			"Deletes your account, meals, photos, favorites and links. This can't be undone.",
-		deleteButton: "Delete my account…",
 		deleteError: "Wrong password or connection error.",
 		yourPassword: "Your password",
 		deleteWord: "DELETE",
@@ -426,7 +420,6 @@ export const en: Messages = {
 		panelTitle: "Nutritionist panel",
 		panelHint:
 			"Keep all the diaries your patients share with you in one place.",
-		panelOpen: "Open panel",
 	},
 	auth: {
 		tagline: "Your food diary, ready for your nutritionist",
@@ -502,7 +495,6 @@ export const en: Messages = {
 	},
 	patients: {
 		title: "My patients",
-		subtitle: "The diaries that have been shared with you.",
 		empty:
 			"No patients yet. Paste the link they sent you here, or save it from the diary itself.",
 		link: "Diary link",

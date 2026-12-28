@@ -7,6 +7,8 @@ import {
 	Trash2,
 } from "lucide-react";
 import { useState } from "react";
+import { SettingsRow } from "#/components/settings/settings-group";
+import { Loading } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { Card, CardContent } from "#/components/ui/card";
 import { Input } from "#/components/ui/input";
@@ -18,8 +20,8 @@ import {
 	useShareLinks,
 } from "#/lib/queries";
 
-export function ShareSection({ className = "" }: { className?: string }) {
-	const { data: links } = useShareLinks();
+export function ShareSection() {
+	const { data: links, isLoading } = useShareLinks();
 	const createLink = useCreateShareLink();
 	const deleteLink = useDeleteShareLink();
 	const [copied, setCopied] = useState<string | null>(null);
@@ -63,15 +65,16 @@ export function ShareSection({ className = "" }: { className?: string }) {
 	const minimumCustomDate = format(addDays(new Date(), 1), "yyyy-MM-dd");
 
 	return (
-		<section
+		<SettingsRow
 			id="compartir"
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
+			title={t.settings.shareTitle}
+			hint={t.settings.shareHint}
 		>
-			<div>
-				<h2 className="font-medium">{t.settings.shareTitle}</h2>
-				<p className="text-muted-foreground text-sm">{t.settings.shareHint}</p>
-			</div>
-
+			{isLoading && (
+				<Loading>
+					<div className="h-[5.75rem] rounded-3xl border bg-muted/40" />
+				</Loading>
+			)}
 			{links?.map((link) => (
 				<Card key={link.id} className="py-0">
 					<CardContent className="flex items-center gap-2 p-3">
@@ -210,9 +213,6 @@ export function ShareSection({ className = "" }: { className?: string }) {
 						</button>
 					))}
 				</div>
-				<p className="text-muted-foreground text-xs">
-					{t.settings.visiblePeriodHint}
-				</p>
 			</div>
 
 			{visibility === "custom" && (
@@ -253,6 +253,6 @@ export function ShareSection({ className = "" }: { className?: string }) {
 			>
 				<CalendarClock className="size-4" /> {t.settings.createLink}
 			</Button>
-		</section>
+		</SettingsRow>
 	);
 }

@@ -1,5 +1,5 @@
-import { Droplets } from "lucide-react";
 import { QuickWaterAmount } from "#/components/quick-water";
+import { SettingsRow } from "#/components/settings/settings-group";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Switch } from "#/components/ui/switch";
@@ -12,32 +12,24 @@ import {
 
 const PRESETS = [1500, 2000, 2500, 3000];
 
-export function WaterGoalSection({ className = "" }: { className?: string }) {
+export function WaterGoalSection() {
 	const { waterGoal, setWaterGoal } = useWaterGoalPreference();
 	const t = useT();
 	const language = useLanguage();
 
 	return (
-		<section
+		<SettingsRow
 			id="agua"
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
-		>
-			<div className="flex items-center gap-3">
-				<Droplets className="size-4 shrink-0 text-muted-foreground" />
-				<div className="min-w-0 flex-1">
-					<h2 id="water-title" className="font-medium">
-						{t.settings.waterTitle}
-					</h2>
-					<p className="text-muted-foreground text-sm">
-						{t.settings.waterHint}
-					</p>
-				</div>
+			title={t.settings.waterTitle}
+			titleId="water-title"
+			action={
 				<Switch
 					aria-labelledby="water-title"
 					checked={waterGoal.enabled}
 					onCheckedChange={(enabled) => setWaterGoal({ ...waterGoal, enabled })}
 				/>
-			</div>
+			}
+		>
 			{waterGoal.enabled && (
 				<div className="flex flex-col gap-2 rounded-xl border p-3">
 					<div className="grid grid-cols-4 gap-2">
@@ -79,6 +71,6 @@ export function WaterGoalSection({ className = "" }: { className?: string }) {
 				</div>
 			)}
 			<QuickWaterAmount id="settings-quick-water" />
-		</section>
+		</SettingsRow>
 	);
 }

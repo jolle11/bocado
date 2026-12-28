@@ -15,16 +15,13 @@ import {
 	Repeat2,
 } from "lucide-react";
 import { Plate } from "#/components/brand";
-import { ExtraSummary } from "#/components/extra-summary";
+import { DaySummary } from "#/components/day-summary";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
-import { QuickWater } from "#/components/quick-water";
-import { StreaksCard } from "#/components/streaks-card";
+import { MealListSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
-import { WaterGoalProgress } from "#/components/water-goal-progress";
 import { useAuth } from "#/lib/auth";
 import { useComposer } from "#/lib/composer";
-import { getExtraStats } from "#/lib/extra-stats";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { discardFailedMeals, retryFailedMeals } from "#/lib/offline-queue";
 import { useWaterGoalPreference } from "#/lib/preferences";
@@ -43,7 +40,7 @@ function TodayPage() {
 	const { user } = useAuth();
 	const today = useToday();
 	const weekStart = startOfWeek(today, { weekStartsOn: 1 });
-	// Una sola consulta sirve para hoy, para ayer y para comparar las semanas.
+	// Una sola consulta sirve para hoy, para ayer y para los extras de la semana.
 	const {
 		data: recentMeals,
 		isLoading,
@@ -58,6 +55,11 @@ function TodayPage() {
 			.filter((meal) => isSameDay(new Date(meal.eaten_at), day))
 			.reverse();
 	const meals = mealsOn(today);
+	const weekExtras = (recentMeals ?? []).filter(
+		(meal) =>
+			normalizeEntryType(meal.entry_type) === "extra" &&
+			new Date(meal.eaten_at) >= weekStart,
+	).length;
 	const failed = isError && !recentMeals;
 	const deleteMeal = useDeleteMeal();
 	const composer = useComposer();
@@ -67,24 +69,21 @@ function TodayPage() {
 	return (
 		<div className="flex flex-col gap-6">
 			<DayPlates today={today} meals={meals} userName={user?.name ?? ""} />
+			<UnreadCommentsBanner />
+			<PendingBanner userId={user?.id} />
+			{failed && <QueryError onRetry={() => refetch()} />}
 			<div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-8">
-				<div className="flex min-w-0 flex-col gap-6">
-					<UnreadCommentsBanner />
-					<PendingBanner userId={user?.id} />
-
-					{failed && <QueryError onRetry={() => refetch()} />}
-
-					<div className="md:hidden">
-						<WaterGoalProgress
-							waterMl={waterOf(meals)}
-							goalMl={waterGoal.enabled ? waterGoal.ml : null}
-						>
-							<QuickWater />
-						</WaterGoalProgress>
-					</div>
-
+				<aside className="lg:sticky lg:top-0 lg:col-start-2 lg:row-start-1">
+					<DaySummary
+						today={today}
+						waterMl={waterOf(meals)}
+						waterGoalMl={waterGoal.enabled ? waterGoal.ml : null}
+						weekExtras={weekExtras}
+					/>
+				</aside>
+				<div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-1">
 					{isLoading && (
-						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+						<MealListSkeleton className="grid gap-4 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2" />
 					)}
 
 					{!isLoading && !failed && meals.length === 0 && (
@@ -115,18 +114,7 @@ function TodayPage() {
 							/>
 						))}
 					</div>
-
-					<div className="md:hidden">
-						<StreaksCard today={today} />
-					</div>
 				</div>
-				<TodaySummary
-					meals={meals}
-					recentMeals={recentMeals ?? []}
-					isLoading={isLoading}
-					today={today}
-					waterGoalMl={waterGoal.enabled ? waterGoal.ml : null}
-				/>
 			</div>
 		</div>
 	);
@@ -160,11 +148,11 @@ function DayPlates({
 			<p className="font-medium text-sm first-letter:uppercase">
 				{format(today, t.dates.dayLong, { locale })}
 			</p>
-			<h1 className="mt-1 break-words font-bold text-4xl leading-none md:text-5xl">
+			<h1 className="mt-1 break-words font-bold text-2xl leading-none md:text-5xl">
 				{t.today.greeting(userName)}
 			</h1>
 			<ul
-				className="mt-7 grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-6"
+				className="mt-5 grid grid-cols-3 md:mt-7 gap-x-2 gap-y-5 sm:grid-cols-6"
 				aria-label={t.today.mealsOfToday}
 			>
 				{MEAL_TYPES.map((type) => {
@@ -204,47 +192,6 @@ function waterOf(meals: Meal[]) {
 	return meals
 		.filter((meal) => normalizeEntryType(meal.entry_type) === "water")
 		.reduce((total, meal) => total + (meal.water_ml ?? 0), 0);
-}
-
-function TodaySummary({
-	meals,
-	recentMeals,
-	isLoading,
-	today,
-	waterGoalMl,
-}: {
-	meals: Meal[];
-	/** Entradas de esta semana y la anterior. */
-	recentMeals: Meal[];
-	isLoading: boolean;
-	today: Date;
-	waterGoalMl: number | null;
-}) {
-	const weekStart = startOfWeek(today, { weekStartsOn: 1 });
-	const weekEnd = endOfWeek(today, { weekStartsOn: 1 });
-	const previousStart = subWeeks(weekStart, 1);
-	const previousEnd = endOfWeek(previousStart, { weekStartsOn: 1 });
-	return (
-		<aside className="hidden gap-4 md:grid md:grid-cols-2 lg:sticky lg:top-0 lg:grid-cols-1 md:max-lg:[&>:last-child:nth-child(odd)]:col-span-2">
-			<WaterGoalProgress waterMl={waterOf(meals)} goalMl={waterGoalMl}>
-				<QuickWater />
-			</WaterGoalProgress>
-			<StreaksCard today={today} />
-			<ExtraSummary
-				stats={getExtraStats({
-					meals: recentMeals,
-					previousMeals: recentMeals,
-					today,
-					start: weekStart,
-					end: weekEnd,
-					previousStart,
-					previousEnd,
-				})}
-				period="week"
-				isLoading={isLoading}
-			/>
-		</aside>
-	);
 }
 
 function UnreadCommentsBanner() {

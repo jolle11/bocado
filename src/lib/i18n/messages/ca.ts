@@ -47,7 +47,6 @@ export const ca: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL yyyy",
-		previewDate: "EEEE, d MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Àpat",
@@ -205,11 +204,11 @@ export const ca: Messages = {
 		sameDays: "Comparant els mateixos dies de cada període.",
 	},
 	streaks: {
-		label: "Ratxes",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 dia registrant" : `${n} dies registrant`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 dia amb aigua" : `${n} dies amb aigua`,
 		logging: "dies registrant",
-		water: "dies amb aigua",
-		enableWaterGoal:
-			"Activa un objectiu d’aigua a Configuració per veure la teva ratxa.",
 		best: (n: number) => `Millor: ${n}`,
 	},
 	weeklyStats: {
@@ -238,8 +237,6 @@ export const ca: Messages = {
 			n === 1
 				? "1 comentari del nutricionista"
 				: `${n} comentaris del nutricionista`,
-		preview: "Previsualització",
-		closePreview: "Tanca la previsualització",
 		loadError: "No s’ha pogut carregar l’entrada.",
 		offlineSaved:
 			"Sense connexió: s’ha desat al dispositiu i s’enviarà quan torni la connexió.",
@@ -346,6 +343,9 @@ export const ca: Messages = {
 		noEntries: "Sense registres",
 	},
 	settings: {
+		groupShare: "Compartir",
+		groupAlerts: "Avisos",
+		groupAccount: "Compte",
 		title: "Configuració",
 		logout: "Tanca la sessió",
 		appearance: "Aparença",
@@ -353,13 +353,11 @@ export const ca: Messages = {
 		modeLight: "Clar",
 		modeDark: "Fosc",
 		language: "Idioma",
-		languageHint: "Idioma de l’aplicació.",
 		photosTitle: "Fotos al diari",
 		photosHint: "Amaga-les per veure més àpats alhora. No se n’esborrarà cap.",
 		photosVisible: "Les fotos són visibles",
 		photosHidden: "Les fotos estan amagades",
 		waterTitle: "Objectiu diari d’aigua",
-		waterHint: "Mostra el teu progrés d’hidratació a la pantalla d’avui.",
 		waterDisable: "Desactiva l’objectiu",
 		waterEnable: "Activa l’objectiu",
 		waterOther: "Altre (ml)",
@@ -396,8 +394,6 @@ export const ca: Messages = {
 		expiresEndOfDay: "L’enllaç caducarà en acabar aquell dia.",
 		visiblePeriod: "Període visible del diari",
 		choosePeriod: "Tria el període",
-		visiblePeriodHint:
-			"Defineix quina part del diari podrà consultar qui obri l’enllaç.",
 		createLink: "Crea un enllaç per compartir",
 		favoritesTitle: "Preferits",
 		favoritesHint:
@@ -407,9 +403,6 @@ export const ca: Messages = {
 		saveName: "Desa el nom",
 		renameFavorite: (name: string) => `Canvia el nom del preferit ${name}`,
 		deleteFavorite: (name: string) => `Elimina el preferit ${name}`,
-		dataTitle: "Informes i dades",
-		dataHint:
-			"Imprimeix el teu diari per a la consulta o baixa les teves dades.",
 		reportPdf: "Informe / PDF",
 		exporting: "Exportant…",
 		exportJson: "Exporta (JSON)",
@@ -417,7 +410,6 @@ export const ca: Messages = {
 		deleteTitle: "Esborra el compte",
 		deleteHint:
 			"Elimina el teu compte, àpats, fotos, preferits i enllaços. No es pot desfer.",
-		deleteButton: "Esborra el meu compte…",
 		deleteError: "Contrasenya incorrecta o error de connexió.",
 		yourPassword: "La teva contrasenya",
 		deleteWord: "ESBORRA",
@@ -441,7 +433,6 @@ export const ca: Messages = {
 		panelTitle: "Tauler de nutricionista",
 		panelHint:
 			"Reuneix en un sol lloc els diaris que els teus pacients comparteixen amb tu.",
-		panelOpen: "Obre el tauler",
 	},
 	auth: {
 		tagline: "El teu diari d’àpats, a punt per al teu nutricionista",
@@ -518,7 +509,6 @@ export const ca: Messages = {
 	},
 	patients: {
 		title: "Els meus pacients",
-		subtitle: "Els diaris que han compartit amb tu.",
 		empty:
 			"Encara no hi ha pacients. Enganxa aquí l’enllaç que t’hagin enviat o desa’l des del mateix diari.",
 		link: "Enllaç del diari",

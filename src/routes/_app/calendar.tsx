@@ -19,6 +19,7 @@ import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
 import { Kbd } from "#/components/shortcuts-dialog";
+import { MealListSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { useComposer, useHotkey } from "#/lib/composer";
 import { getExtraStats } from "#/lib/extra-stats";
@@ -183,9 +184,7 @@ function CalendarPage() {
 							<Plus className="size-4" /> {t.common.add}
 						</Button>
 					</div>
-					{isLoading && (
-						<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-					)}
+					{isLoading && <MealListSkeleton count={2} />}
 					{failed && <QueryError onRetry={() => refetch()} />}
 					{!isLoading && !failed && selectedMeals.length === 0 && (
 						<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">

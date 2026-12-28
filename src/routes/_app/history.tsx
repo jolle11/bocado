@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
+import { MealListSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { useDateLocale, useT } from "#/lib/i18n";
@@ -127,9 +128,7 @@ function HistoryPage() {
 				)}
 			</div>
 
-			{isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-			)}
+			{isLoading && <MealListSkeleton count={4} />}
 
 			{failed && <QueryError onRetry={() => refetch()} />}
 

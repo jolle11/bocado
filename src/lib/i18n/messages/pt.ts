@@ -47,7 +47,6 @@ export const pt: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL 'de' yyyy",
-		previewDate: "EEEE, d 'de' MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Refeição",
@@ -201,11 +200,11 @@ export const pt: Messages = {
 		sameDays: "A comparar os mesmos dias de cada período.",
 	},
 	streaks: {
-		label: "Sequências",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 dia a registar" : `${n} dias a registar`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 dia com água" : `${n} dias com água`,
 		logging: "dias a registar",
-		water: "dias com água",
-		enableWaterGoal:
-			"Ativa um objetivo de água nas Definições para ver a tua sequência.",
 		best: (n: number) => `Melhor: ${n}`,
 	},
 	weeklyStats: {
@@ -234,8 +233,6 @@ export const pt: Messages = {
 			n === 1
 				? "1 comentário do nutricionista"
 				: `${n} comentários do nutricionista`,
-		preview: "Pré-visualização",
-		closePreview: "Fechar pré-visualização",
 		loadError: "Não foi possível carregar o registo.",
 		offlineSaved:
 			"Sem ligação: foi guardado no dispositivo e será enviado quando a ligação voltar.",
@@ -343,6 +340,9 @@ export const pt: Messages = {
 		noEntries: "Sem registos",
 	},
 	settings: {
+		groupShare: "Partilhar",
+		groupAlerts: "Avisos",
+		groupAccount: "Conta",
 		title: "Definições",
 		logout: "Terminar sessão",
 		appearance: "Aspeto",
@@ -350,14 +350,12 @@ export const pt: Messages = {
 		modeLight: "Claro",
 		modeDark: "Escuro",
 		language: "Idioma",
-		languageHint: "Idioma da aplicação.",
 		photosTitle: "Fotos no diário",
 		photosHint:
 			"Oculta-as para ver mais refeições de uma vez. Nenhuma será eliminada.",
 		photosVisible: "As fotos estão visíveis",
 		photosHidden: "As fotos estão ocultas",
 		waterTitle: "Objetivo diário de água",
-		waterHint: "Mostra o teu progresso de hidratação no ecrã de hoje.",
 		waterDisable: "Desativar objetivo",
 		waterEnable: "Ativar objetivo",
 		waterOther: "Outro (ml)",
@@ -393,8 +391,6 @@ export const pt: Messages = {
 		expiresEndOfDay: "A ligação expira no fim desse dia.",
 		visiblePeriod: "Período visível do diário",
 		choosePeriod: "Escolher período",
-		visiblePeriodHint:
-			"Define que parte do diário pode consultar quem abrir a ligação.",
 		createLink: "Criar ligação para partilhar",
 		favoritesTitle: "Favoritos",
 		favoritesHint:
@@ -404,9 +400,6 @@ export const pt: Messages = {
 		saveName: "Guardar nome",
 		renameFavorite: (name: string) => `Mudar o nome do favorito ${name}`,
 		deleteFavorite: (name: string) => `Eliminar favorito ${name}`,
-		dataTitle: "Relatórios e dados",
-		dataHint:
-			"Imprime o teu diário para a consulta ou descarrega os teus dados.",
 		reportPdf: "Relatório / PDF",
 		exporting: "A exportar…",
 		exportJson: "Exportar (JSON)",
@@ -414,7 +407,6 @@ export const pt: Messages = {
 		deleteTitle: "Eliminar conta",
 		deleteHint:
 			"Elimina a tua conta, refeições, fotos, favoritos e ligações. Não pode ser anulado.",
-		deleteButton: "Eliminar a minha conta…",
 		deleteError: "Palavra-passe incorreta ou erro de ligação.",
 		yourPassword: "A tua palavra-passe",
 		deleteWord: "ELIMINAR",
@@ -439,7 +431,6 @@ export const pt: Messages = {
 		panelTitle: "Painel de nutricionista",
 		panelHint:
 			"Reúne num só sítio os diários que os teus pacientes partilham contigo.",
-		panelOpen: "Abrir painel",
 	},
 	auth: {
 		tagline: "O teu diário alimentar, pronto para o teu nutricionista",
@@ -516,7 +507,6 @@ export const pt: Messages = {
 	},
 	patients: {
 		title: "Os meus pacientes",
-		subtitle: "Os diários que partilharam contigo.",
 		empty:
 			"Ainda não há pacientes. Cola aqui o link que te enviaram ou guarda-o a partir do próprio diário.",
 		link: "Link do diário",

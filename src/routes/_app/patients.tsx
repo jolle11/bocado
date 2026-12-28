@@ -1,9 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { format } from "date-fns";
-import { MessageCircle, Trash2, Users } from "lucide-react";
+import {
+	ChevronRight,
+	MessageCircle,
+	Pencil,
+	Trash2,
+	Users,
+} from "lucide-react";
 import { useState } from "react";
 import { QueryError } from "#/components/query-error";
+import { Loading, PatientSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -39,13 +46,15 @@ function PatientsPage() {
 		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-4xl">
 			<header className="pt-2">
 				<h1 className="font-bold text-3xl lg:text-4xl">{t.patients.title}</h1>
-				<p className="text-muted-foreground text-sm">{t.patients.subtitle}</p>
 			</header>
 
 			<AddPatientForm patients={patients ?? []} />
 
 			{isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+				<Loading className="grid gap-4 md:grid-cols-2">
+					<PatientSkeleton />
+					<PatientSkeleton />
+				</Loading>
 			)}
 			{isError && !patients && <QueryError onRetry={() => refetch()} />}
 			{overview.isError && !overview.data && (
@@ -145,71 +154,115 @@ function PatientCard({
 }) {
 	const updatePatient = useUpdatePatient();
 	const deletePatient = useDeletePatient();
+	const [renaming, setRenaming] = useState(false);
 	const today = useToday();
 	const t = useT();
 	const locale = useDateLocale();
 	const replies = overview ? newReplies(overview, patient.last_seen_at) : 0;
 	const name = patient.alias || overview?.ownerName || t.patients.open;
 
+	const active = overview?.status === "active";
+
 	return (
-		<li className="flex flex-col gap-3 rounded-3xl border bg-card p-5">
-			<div className="flex items-start gap-2">
-				<input
-					aria-label={t.patients.alias}
-					className="min-w-0 flex-1 truncate rounded-lg bg-transparent font-bold text-lg outline-none focus-visible:ring-2 focus-visible:ring-ring"
-					maxLength={80}
-					key={name}
-					defaultValue={name}
-					onKeyDown={(event) => {
-						if (event.key === "Enter") event.currentTarget.blur();
-					}}
-					onBlur={(event) => {
-						const alias = event.target.value.trim();
-						if (alias !== name) updatePatient.mutate({ id: patient.id, alias });
-					}}
+		<li
+			className={`relative rounded-3xl border bg-card p-5 ${
+				active && !renaming ? "transition-colors hover:bg-accent/40" : ""
+			}`}
+		>
+			{active && !renaming && (
+				<Link
+					to="/share/$token"
+					params={{ token: patient.token }}
+					aria-label={`${t.patients.open}: ${name}`}
+					className="absolute inset-0 z-10 rounded-[inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
 				/>
-				<Button
-					variant="ghost"
-					size="icon"
-					aria-label={`${t.patients.remove}: ${name}`}
-					title={t.patients.remove}
-					onClick={() => deletePatient.mutate(patient.id)}
-				>
-					<Trash2 className="size-4" />
-				</Button>
-			</div>
-			<div className="flex-1 text-muted-foreground text-sm">
-				{isLoading && <p>{t.common.loading}</p>}
-				{overview?.status === "expired" && <p>{t.patients.expired}</p>}
-				{overview?.status === "invalid" && <p>{t.patients.invalid}</p>}
-				{overview?.status === "active" && (
+			)}
+			<div className="flex min-h-9 items-center gap-1">
+				{renaming ? (
+					<Input
+						autoFocus
+						aria-label={t.patients.alias}
+						maxLength={80}
+						defaultValue={name}
+						onKeyDown={(event) => {
+							if (event.key === "Enter") event.currentTarget.blur();
+							if (event.key === "Escape") {
+								event.currentTarget.value = name;
+								event.currentTarget.blur();
+							}
+						}}
+						onBlur={(event) => {
+							const alias = event.target.value.trim();
+							if (alias !== name)
+								updatePatient.mutate({ id: patient.id, alias });
+							setRenaming(false);
+						}}
+					/>
+				) : (
 					<>
-						<p>{t.patients.weekDays(daysLoggedLastWeek(overview, today))}</p>
-						<p>
-							{overview.lastEntry
-								? t.patients.lastEntry(
-										format(new Date(overview.lastEntry), t.dates.dayMonthTime, {
-											locale,
-										}),
-									)
-								: t.patients.noEntries}
-						</p>
-						{replies > 0 && (
-							<p className="mt-1 flex items-center gap-1.5 font-bold text-primary">
-								<MessageCircle className="size-4" />
-								{t.patients.newReplies(replies)}
-							</p>
-						)}
+						<h2 className="min-w-0 flex-1 truncate font-bold text-lg">
+							{name}
+						</h2>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="relative z-20"
+							aria-label={`${t.common.edit}: ${name}`}
+							title={t.common.edit}
+							onClick={() => setRenaming(true)}
+						>
+							<Pencil className="size-4" />
+						</Button>
+						<Button
+							variant="ghost"
+							size="icon"
+							className="relative z-20"
+							aria-label={`${t.patients.remove}: ${name}`}
+							title={t.patients.remove}
+							onClick={() => deletePatient.mutate(patient.id)}
+						>
+							<Trash2 className="size-4" />
+						</Button>
 					</>
 				)}
 			</div>
-			{overview?.status === "active" && (
-				<Button variant="outline" className="self-start" asChild>
-					<Link to="/share/$token" params={{ token: patient.token }}>
-						{t.patients.open}
-					</Link>
-				</Button>
-			)}
+			<div className="mt-2 flex items-end gap-3">
+				<div className="min-h-10 min-w-0 flex-1 text-muted-foreground text-sm">
+					{isLoading && (
+						<Loading className="grid h-10 content-around">
+							<div className="h-3 w-44 rounded-full bg-muted" />
+							<div className="h-3 w-52 max-w-full rounded-full bg-muted" />
+						</Loading>
+					)}
+					{overview?.status === "expired" && <p>{t.patients.expired}</p>}
+					{overview?.status === "invalid" && <p>{t.patients.invalid}</p>}
+					{overview?.status === "active" && (
+						<>
+							<p>{t.patients.weekDays(daysLoggedLastWeek(overview, today))}</p>
+							<p>
+								{overview.lastEntry
+									? t.patients.lastEntry(
+											format(
+												new Date(overview.lastEntry),
+												t.dates.dayMonthTime,
+												{ locale },
+											),
+										)
+									: t.patients.noEntries}
+							</p>
+							{replies > 0 && (
+								<p className="mt-1 flex items-center gap-1.5 font-bold text-primary">
+									<MessageCircle className="size-4" />
+									{t.patients.newReplies(replies)}
+								</p>
+							)}
+						</>
+					)}
+				</div>
+				{active && (
+					<ChevronRight className="mr-2.5 mb-0.5 size-4 shrink-0 text-muted-foreground" />
+				)}
+			</div>
 		</li>
 	);
 }

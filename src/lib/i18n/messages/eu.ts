@@ -47,7 +47,6 @@ export const eu: Messages = {
 		dateTimeShort: "yyyy MMM d, HH:mm",
 		dayMonthTime: "MMM d, HH:mm",
 		monthYear: "yyyy LLLL",
-		previewDate: "EEEE, MMMM'ren' d'a' · HH:mm",
 	},
 	entryTypes: {
 		meal: "Otordua",
@@ -201,11 +200,11 @@ export const eu: Messages = {
 		sameDays: "Aldi bakoitzeko egun berak alderatzen.",
 	},
 	streaks: {
-		label: "Segidak",
+		loggingDays: (n: number) =>
+			n === 1 ? "Egun 1 erregistratzen" : `${n} egun erregistratzen`,
+		waterDays: (n: number) =>
+			n === 1 ? "Egun 1 urarekin" : `${n} egun urarekin`,
 		logging: "egun erregistratzen",
-		water: "egun urarekin",
-		enableWaterGoal:
-			"Aktibatu ur helburu bat Ezarpenetan zure segida ikusteko.",
 		best: (n: number) => `Onena: ${n}`,
 	},
 	weeklyStats: {
@@ -232,8 +231,6 @@ export const eu: Messages = {
 		newMeal: "Otordu berria",
 		commentCount: (n: number) =>
 			n === 1 ? "Nutrizionistaren iruzkin 1" : `Nutrizionistaren ${n} iruzkin`,
-		preview: "Aurrebista",
-		closePreview: "Itxi aurrebista",
 		loadError: "Ezin izan da sarrera kargatu.",
 		offlineSaved:
 			"Konexiorik gabe: gailuan gorde da eta konexioa itzultzean bidaliko da.",
@@ -339,6 +336,9 @@ export const eu: Messages = {
 		noEntries: "Erregistrorik ez",
 	},
 	settings: {
+		groupShare: "Partekatu",
+		groupAlerts: "Abisuak",
+		groupAccount: "Kontua",
 		title: "Ezarpenak",
 		logout: "Amaitu saioa",
 		appearance: "Itxura",
@@ -346,14 +346,12 @@ export const eu: Messages = {
 		modeLight: "Argia",
 		modeDark: "Iluna",
 		language: "Hizkuntza",
-		languageHint: "Aplikazioaren hizkuntza.",
 		photosTitle: "Argazkiak egunkarian",
 		photosHint:
 			"Ezkutatu itzazu otordu gehiago aldi berean ikusteko. Ez da bat ere ezabatuko.",
 		photosVisible: "Argazkiak ikusgai daude",
 		photosHidden: "Argazkiak ezkutatuta daude",
 		waterTitle: "Eguneroko ur helburua",
-		waterHint: "Zure hidratazio-aurrerapena erakusten du gaurko pantailan.",
 		waterDisable: "Desaktibatu helburua",
 		waterEnable: "Aktibatu helburua",
 		waterOther: "Beste bat (ml)",
@@ -390,8 +388,6 @@ export const eu: Messages = {
 		expiresEndOfDay: "Esteka egun horren amaieran iraungiko da.",
 		visiblePeriod: "Egunkariaren epe ikusgaia",
 		choosePeriod: "Aukeratu epea",
-		visiblePeriodHint:
-			"Esteka irekitzen duenak egunkariaren zein zati ikus dezakeen zehazten du.",
 		createLink: "Sortu partekatzeko esteka",
 		favoritesTitle: "Gogokoak",
 		favoritesHint:
@@ -401,9 +397,6 @@ export const eu: Messages = {
 		saveName: "Gorde izena",
 		renameFavorite: (name: string) => `Aldatu ${name} gogokoaren izena`,
 		deleteFavorite: (name: string) => `Ezabatu ${name} gogokoa`,
-		dataTitle: "Txostenak eta datuak",
-		dataHint:
-			"Inprimatu zure egunkaria kontsultarako edo deskargatu zure datuak.",
 		reportPdf: "Txostena / PDF",
 		exporting: "Esportatzen…",
 		exportJson: "Esportatu (JSON)",
@@ -411,7 +404,6 @@ export const eu: Messages = {
 		deleteTitle: "Ezabatu kontua",
 		deleteHint:
 			"Zure kontua, otorduak, argazkiak, gogokoak eta estekak ezabatzen ditu. Ezin da desegin.",
-		deleteButton: "Ezabatu nire kontua…",
 		deleteError: "Pasahitz okerra edo konexio-errorea.",
 		yourPassword: "Zure pasahitza",
 		deleteWord: "EZABATU",
@@ -434,7 +426,6 @@ export const eu: Messages = {
 		panelTitle: "Nutrizionistaren panela",
 		panelHint:
 			"Bildu leku bakarrean pazienteek zurekin partekatutako egunerokoak.",
-		panelOpen: "Ireki panela",
 	},
 	auth: {
 		tagline: "Zure otorduen egunkaria, zure nutrizionistarentzat prest",
@@ -511,7 +502,6 @@ export const eu: Messages = {
 	},
 	patients: {
 		title: "Nire pazienteak",
-		subtitle: "Zurekin partekatu dituzten egunerokoak.",
 		empty:
 			"Oraindik ez dago pazienterik. Itsatsi hemen bidali dizuten esteka, edo gorde egunerokotik bertatik.",
 		link: "Egunerokoaren esteka",

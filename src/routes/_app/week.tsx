@@ -15,6 +15,7 @@ import { ExtraSummary } from "#/components/extra-summary";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
 import { Kbd } from "#/components/shortcuts-dialog";
+import { MealListSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
 import { useHotkey } from "#/lib/composer";
@@ -129,9 +130,6 @@ function WeekPage() {
 			/>
 
 			{isError && !meals && <QueryError onRetry={() => refetch()} />}
-			{isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-			)}
 			<div className="flex flex-col gap-5 md:grid md:grid-cols-2 md:gap-6">
 				{days.map((day) => {
 					const dayMeals = (meals ?? []).filter((meal) =>
@@ -156,7 +154,9 @@ function WeekPage() {
 									{dayMeals.length || "—"}
 								</span>
 							</div>
-							{dayMeals.length === 0 ? (
+							{isLoading ? (
+								<MealListSkeleton count={day > today ? 0 : 2} />
+							) : dayMeals.length === 0 ? (
 								<p className="py-1 text-muted-foreground text-xs">
 									{t.common.noMeals}
 								</p>

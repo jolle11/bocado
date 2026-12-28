@@ -1,6 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Download, FileText, MessageCircle, Trash2, UserX } from "lucide-react";
+import { useNavigate } from "@tanstack/react-router";
+import { Download } from "lucide-react";
 import { useState } from "react";
+import { SettingsRow } from "#/components/settings/settings-group";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
@@ -9,34 +10,18 @@ import { deleteAccount, exportAccountData } from "#/lib/account";
 import { useT } from "#/lib/i18n";
 import { toast } from "#/lib/toast";
 
-export function DataSection({ className = "" }: { className?: string }) {
+export function ExportSection() {
 	const [exporting, setExporting] = useState(false);
 	const t = useT();
 	return (
-		<section
+		<SettingsRow
 			id="datos"
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
-		>
-			<div className="flex items-center gap-2">
-				<FileText className="size-4 text-muted-foreground" />
-				<div>
-					<h2 className="font-medium">{t.settings.dataTitle}</h2>
-					<p className="text-muted-foreground text-sm">{t.settings.dataHint}</p>
-				</div>
-			</div>
-			<div className="flex flex-wrap gap-2">
-				<Button variant="outline" asChild>
-					<Link to="/report">
-						<FileText className="size-4" /> {t.settings.reportPdf}
-					</Link>
-				</Button>
-				<Button variant="outline" asChild>
-					<Link to="/comments">
-						<MessageCircle className="size-4" /> {t.nav.comments}
-					</Link>
-				</Button>
+			title={t.settings.exportJson}
+			action={
 				<Button
 					variant="outline"
+					size="icon"
+					aria-label={exporting ? t.settings.exporting : t.settings.exportJson}
 					disabled={exporting}
 					onClick={async () => {
 						setExporting(true);
@@ -50,18 +35,13 @@ export function DataSection({ className = "" }: { className?: string }) {
 					}}
 				>
 					<Download className="size-4" />
-					{exporting ? t.settings.exporting : t.settings.exportJson}
 				</Button>
-			</div>
-		</section>
+			}
+		/>
 	);
 }
 
-export function DeleteAccountSection({
-	className = "",
-}: {
-	className?: string;
-}) {
+export function DeleteAccountSection() {
 	const navigate = useNavigate();
 	const [open, setOpen] = useState(false);
 	const [password, setPassword] = useState("");
@@ -71,28 +51,24 @@ export function DeleteAccountSection({
 	const t = useT();
 
 	return (
-		<section
+		<SettingsRow
 			id="borrar-cuenta"
-			className={`flex flex-col gap-3 rounded-3xl border border-destructive/30 bg-card p-5 ${className}`}
+			title={t.settings.deleteTitle}
+			hint={t.settings.deleteHint}
+			action={
+				!open && (
+					<Button
+						variant="outline"
+						size="sm"
+						className="text-destructive hover:text-destructive"
+						onClick={() => setOpen(true)}
+					>
+						{t.common.delete}…
+					</Button>
+				)
+			}
 		>
-			<div className="flex items-center gap-2">
-				<UserX className="size-4 text-destructive" />
-				<div>
-					<h2 className="font-medium">{t.settings.deleteTitle}</h2>
-					<p className="text-muted-foreground text-sm">
-						{t.settings.deleteHint}
-					</p>
-				</div>
-			</div>
-			{!open ? (
-				<Button
-					variant="outline"
-					className="justify-start text-destructive hover:text-destructive"
-					onClick={() => setOpen(true)}
-				>
-					<Trash2 className="size-4" /> {t.settings.deleteButton}
-				</Button>
-			) : (
+			{open && (
 				<form
 					className="grid gap-3 rounded-xl border border-destructive/30 p-3"
 					onSubmit={async (event) => {
@@ -158,6 +134,6 @@ export function DeleteAccountSection({
 					</div>
 				</form>
 			)}
-		</section>
+		</SettingsRow>
 	);
 }

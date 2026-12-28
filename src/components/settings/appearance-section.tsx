@@ -1,28 +1,14 @@
-import {
-	Check,
-	ChevronDown,
-	Languages,
-	Monitor,
-	Moon,
-	Palette,
-	Sun,
-} from "lucide-react";
+import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
+import { SettingsRow } from "#/components/settings/settings-group";
 import { LANGUAGES, type Language, useLanguage, useT } from "#/lib/i18n";
 import { setLanguage, THEME_PALETTES, useTheme } from "#/lib/preferences";
 
-export function AppearanceSection({ className = "" }: { className?: string }) {
+export function AppearanceSection() {
 	const { palette, mode, setPalette, setMode } = useTheme();
 	const t = useT();
 
 	return (
-		<section
-			id="apariencia"
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
-		>
-			<div className="flex items-center gap-2">
-				<Palette className="size-4 text-muted-foreground" />
-				<h2 className="font-medium">{t.settings.appearance}</h2>
-			</div>
+		<div id="apariencia" className="flex flex-col gap-3 p-5">
 			<div className="flex flex-col gap-1.5">
 				<fieldset
 					aria-label={t.settings.appearance}
@@ -94,45 +80,35 @@ export function AppearanceSection({ className = "" }: { className?: string }) {
 					<Moon className="size-4" /> {t.settings.modeDark}
 				</button>
 			</div>
-		</section>
+		</div>
 	);
 }
 
-export function LanguageSection({ className = "" }: { className?: string }) {
+export function LanguageSection() {
 	const t = useT();
 	const language = useLanguage();
 
 	return (
-		<section
+		<SettingsRow
 			id="idioma"
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${className}`}
-		>
-			<div className="flex items-center gap-2">
-				<Languages className="size-4 text-muted-foreground" />
-				<div>
-					<h2 className="font-medium">
-						<label htmlFor="language-select">{t.settings.language}</label>
-					</h2>
-					<p className="text-muted-foreground text-sm">
-						{t.settings.languageHint}
-					</p>
+			title={<label htmlFor="language-select">{t.settings.language}</label>}
+			action={
+				<div className="relative">
+					<select
+						id="language-select"
+						value={language}
+						onChange={(event) => setLanguage(event.target.value as Language)}
+						className="h-10 appearance-none rounded-full border border-input bg-transparent pr-10 pl-4 text-sm dark:bg-input/30"
+					>
+						{LANGUAGES.map((option) => (
+							<option key={option.code} value={option.code} lang={option.code}>
+								{option.label}
+							</option>
+						))}
+					</select>
+					<ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground" />
 				</div>
-			</div>
-			<div className="relative">
-				<select
-					id="language-select"
-					value={language}
-					onChange={(event) => setLanguage(event.target.value as Language)}
-					className="h-10 w-full appearance-none rounded-md border border-input bg-transparent pr-10 pl-3 text-sm shadow-xs dark:bg-input/30"
-				>
-					{LANGUAGES.map((option) => (
-						<option key={option.code} value={option.code} lang={option.code}>
-							{option.label}
-						</option>
-					))}
-				</select>
-				<ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-muted-foreground" />
-			</div>
-		</section>
+			}
+		/>
 	);
 }

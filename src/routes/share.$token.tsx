@@ -30,6 +30,7 @@ import { QueryError } from "#/components/query-error";
 import { ReportControls, ReportDays } from "#/components/report-view";
 import { SaveToPanel } from "#/components/save-to-panel";
 import { ShareCommentForm } from "#/components/share-comment-form";
+import { MealListSkeleton } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
 import { useDateLocale, useT } from "#/lib/i18n";
@@ -54,6 +55,7 @@ interface ShareContext {
 	comments: PublicComment[];
 	/** Ya se sabe qué comidas hay (y qué días están vacíos). */
 	isLoaded: boolean;
+	isLoading: boolean;
 	addComment: (comment: PublicComment) => void;
 }
 
@@ -103,7 +105,7 @@ function SharePage() {
 	if (!hydrated) {
 		return (
 			<main className="mx-auto w-full max-w-lg px-4 py-5 md:max-w-3xl md:py-8">
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
+				<MealListSkeleton />
 			</main>
 		);
 	}
@@ -176,6 +178,7 @@ function SharedDiary({
 		token,
 		comments,
 		isLoaded: Boolean(diary.data),
+		isLoading: diary.isLoading,
 		addComment: (comment) => setComments((current) => [...current, comment]),
 	};
 
@@ -246,9 +249,6 @@ function SharedDiary({
 			{active.isError && !active.data && (
 				<QueryError onRetry={() => active.refetch()} />
 			)}
-			{active.isLoading && (
-				<p className="text-muted-foreground text-sm">{t.common.loading}</p>
-			)}
 
 			{view === "day" && (
 				<DayView
@@ -303,6 +303,7 @@ function SharedDiary({
 						max={until}
 						onChange={setReportRange}
 					/>
+					{report.isLoading && <MealListSkeleton />}
 					{report.data && (
 						<ReportDays
 							meals={report.data}
@@ -369,6 +370,7 @@ function MealList({
 }) {
 	const t = useT();
 	if (meals.length === 0) {
+		if (share.isLoading) return <MealListSkeleton />;
 		if (!share.isLoaded) return null;
 		return (
 			<p className="rounded-3xl border border-input border-dashed py-8 text-center text-muted-foreground text-sm">
@@ -491,7 +493,11 @@ function WeekView({
 				title={`${format(start, t.dates.dayShort, { locale })} – ${format(end, t.dates.dateShort, { locale })}`}
 				{...navigation}
 			/>
-			<WeeklyStatsCard stats={stats} waterGoalMl={null} />
+			<WeeklyStatsCard
+				stats={stats}
+				waterGoalMl={null}
+				isLoading={share.isLoading}
+			/>
 			{days.map((day) => {
 				const dayMeals = mealsOfDay(meals, day);
 				return (
@@ -504,7 +510,7 @@ function WeekView({
 								{dayMeals.length || "—"}
 							</span>
 						</div>
-						{dayMeals.length > 0 ? (
+						{dayMeals.length > 0 || share.isLoading ? (
 							<MealList share={share} meals={dayMeals} empty="" />
 						) : (
 							<p className="py-1 text-muted-foreground text-xs">

@@ -35,20 +35,37 @@ const meal: Meal = {
 	updated: "",
 };
 
-it("los botones de la tarjeta funcionan y la miniatura tiene respaldo", () => {
+it("las acciones del detalle funcionan y la miniatura tiene respaldo", () => {
 	const onDelete = vi.fn();
 	render(
 		<QueryClientProvider client={new QueryClient()}>
 			<MealCard meal={meal} comments={[]} onDelete={onDelete} />
 		</QueryClientProvider>,
 	);
-	fireEvent.click(screen.getByRole("button", { name: "Borrar entrada" }));
-	expect(onDelete).toHaveBeenCalledWith("m1");
-	fireEvent.click(screen.getByRole("button", { name: "Repetir entrada" }));
-	expect(openNew).toHaveBeenCalledWith({ repeat: "m1" });
-
 	const image = screen.getByRole("img") as HTMLImageElement;
 	expect(image.src).toBe("https://a.ufs.sh/f/thumb");
 	fireEvent.error(image);
 	expect(image.src).toBe("https://a.ufs.sh/f/full");
+
+	const open = () =>
+		fireEvent.click(screen.getByRole("button", { name: "Ver Lentejas" }));
+	open();
+	expect(screen.getByRole("dialog", { name: /^Comida · / })).toBeTruthy();
+	fireEvent.click(screen.getByRole("button", { name: "Repetir" }));
+	expect(openNew).toHaveBeenCalledWith({ repeat: "m1" });
+	expect(screen.queryByRole("dialog")).toBeNull();
+	open();
+	fireEvent.click(screen.getByRole("button", { name: "Borrar entrada" }));
+	expect(onDelete).toHaveBeenCalledWith("m1");
+});
+
+it("sin onDelete el detalle es de solo lectura", () => {
+	render(
+		<QueryClientProvider client={new QueryClient()}>
+			<MealCard meal={meal} comments={[]} />
+		</QueryClientProvider>,
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Ver Lentejas" }));
+	expect(screen.queryByRole("button", { name: "Borrar entrada" })).toBeNull();
+	expect(screen.queryByRole("button", { name: "Repetir" })).toBeNull();
 });

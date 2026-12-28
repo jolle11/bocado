@@ -47,7 +47,6 @@ export const gl: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL 'de' yyyy",
-		previewDate: "EEEE, d 'de' MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Comida",
@@ -205,11 +204,11 @@ export const gl: Messages = {
 		sameDays: "Comparando os mesmos días de cada período.",
 	},
 	streaks: {
-		label: "Racha",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 día rexistrando" : `${n} días rexistrando`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 día con auga" : `${n} días con auga`,
 		logging: "días rexistrando",
-		water: "días con auga",
-		enableWaterGoal:
-			"Activa un obxectivo de auga en Axustes para ver a túa racha.",
 		best: (n: number) => `Mellor: ${n}`,
 	},
 	weeklyStats: {
@@ -238,8 +237,6 @@ export const gl: Messages = {
 			n === 1
 				? "1 comentario do nutricionista"
 				: `${n} comentarios do nutricionista`,
-		preview: "Vista previa",
-		closePreview: "Pechar vista previa",
 		loadError: "Non se puido cargar a entrada.",
 		offlineSaved:
 			"Sen conexión: gardouse no dispositivo e enviarase ao volver a conexión.",
@@ -343,6 +340,9 @@ export const gl: Messages = {
 		noEntries: "Sen rexistros",
 	},
 	settings: {
+		groupShare: "Compartir",
+		groupAlerts: "Avisos",
+		groupAccount: "Conta",
 		title: "Axustes",
 		logout: "Pechar sesión",
 		appearance: "Aparencia",
@@ -350,14 +350,12 @@ export const gl: Messages = {
 		modeLight: "Claro",
 		modeDark: "Escuro",
 		language: "Idioma",
-		languageHint: "Idioma da aplicación.",
 		photosTitle: "Fotos no diario",
 		photosHint:
 			"Ocúltaas para ver máis comidas á vez. Non se borrará ningunha.",
 		photosVisible: "As fotos están visibles",
 		photosHidden: "As fotos están ocultas",
 		waterTitle: "Obxectivo diario de auga",
-		waterHint: "Amosa o teu progreso de hidratación na pantalla de hoxe.",
 		waterDisable: "Desactivar obxectivo",
 		waterEnable: "Activar obxectivo",
 		waterOther: "Outro (ml)",
@@ -393,8 +391,6 @@ export const gl: Messages = {
 		expiresEndOfDay: "A ligazón caducará ao rematar ese día.",
 		visiblePeriod: "Período visible do diario",
 		choosePeriod: "Escoller período",
-		visiblePeriodHint:
-			"Define que parte do diario poderá consultar quen abra a ligazón.",
 		createLink: "Crear ligazón para compartir",
 		favoritesTitle: "Favoritos",
 		favoritesHint:
@@ -404,8 +400,6 @@ export const gl: Messages = {
 		saveName: "Gardar nome",
 		renameFavorite: (name: string) => `Renomear favorito ${name}`,
 		deleteFavorite: (name: string) => `Eliminar favorito ${name}`,
-		dataTitle: "Informes e datos",
-		dataHint: "Imprime o teu diario para a consulta ou descarga os teus datos.",
 		reportPdf: "Informe / PDF",
 		exporting: "Exportando…",
 		exportJson: "Exportar (JSON)",
@@ -413,7 +407,6 @@ export const gl: Messages = {
 		deleteTitle: "Borrar conta",
 		deleteHint:
 			"Elimina a túa conta, comidas, fotos, favoritos e ligazóns. Non se pode desfacer.",
-		deleteButton: "Borrar a miña conta…",
 		deleteError: "Contrasinal incorrecto ou erro de conexión.",
 		yourPassword: "O teu contrasinal",
 		deleteWord: "BORRAR",
@@ -437,7 +430,6 @@ export const gl: Messages = {
 		panelTitle: "Panel de nutricionista",
 		panelHint:
 			"Reúne nun só sitio os diarios que os teus pacientes comparten contigo.",
-		panelOpen: "Abrir panel",
 	},
 	auth: {
 		tagline: "O teu diario de comidas, listo para o teu nutricionista",
@@ -514,7 +506,6 @@ export const gl: Messages = {
 	},
 	patients: {
 		title: "Os meus pacientes",
-		subtitle: "Os diarios que compartiron contigo.",
 		empty:
 			"Aínda non hai pacientes. Pega aquí a ligazón que che enviasen ou gárdaa desde o propio diario.",
 		link: "Ligazón do diario",

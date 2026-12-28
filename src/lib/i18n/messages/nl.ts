@@ -47,7 +47,6 @@ export const nl: Messages = {
 		dateTimeShort: "d MMM yyyy, HH:mm",
 		dayMonthTime: "d MMM, HH:mm",
 		monthYear: "LLLL yyyy",
-		previewDate: "EEEE d MMMM · HH:mm",
 	},
 	entryTypes: {
 		meal: "Maaltijd",
@@ -205,11 +204,11 @@ export const nl: Messages = {
 		sameDays: "Vergelijking van dezelfde dagen in elke periode.",
 	},
 	streaks: {
-		label: "Reeksen",
+		loggingDays: (n: number) =>
+			n === 1 ? "1 dag geregistreerd" : `${n} dagen geregistreerd`,
+		waterDays: (n: number) =>
+			n === 1 ? "1 dag met water" : `${n} dagen met water`,
 		logging: "dagen geregistreerd",
-		water: "dagen met water",
-		enableWaterGoal:
-			"Stel een waterdoel in bij Instellingen om je reeks te zien.",
 		best: (n: number) => `Beste: ${n}`,
 	},
 	weeklyStats: {
@@ -238,8 +237,6 @@ export const nl: Messages = {
 			n === 1
 				? "1 opmerking van de diëtist"
 				: `${n} opmerkingen van de diëtist`,
-		preview: "Voorbeeld",
-		closePreview: "Voorbeeld sluiten",
 		loadError: "De registratie kon niet worden geladen.",
 		offlineSaved:
 			"Geen verbinding: opgeslagen op het apparaat en verstuurd zodra je weer verbinding hebt.",
@@ -349,6 +346,9 @@ export const nl: Messages = {
 		noEntries: "Geen registraties",
 	},
 	settings: {
+		groupShare: "Delen",
+		groupAlerts: "Meldingen",
+		groupAccount: "Account",
 		title: "Instellingen",
 		logout: "Uitloggen",
 		appearance: "Weergave",
@@ -356,14 +356,12 @@ export const nl: Messages = {
 		modeLight: "Licht",
 		modeDark: "Donker",
 		language: "Taal",
-		languageHint: "Taal van de app.",
 		photosTitle: "Foto’s in het dagboek",
 		photosHint:
 			"Verberg ze om meer maaltijden tegelijk te zien. Er wordt niets verwijderd.",
 		photosVisible: "Foto’s zijn zichtbaar",
 		photosHidden: "Foto’s zijn verborgen",
 		waterTitle: "Dagelijks waterdoel",
-		waterHint: "Toont je hydratatievoortgang op het scherm Vandaag.",
 		waterDisable: "Doel uitschakelen",
 		waterEnable: "Doel inschakelen",
 		waterOther: "Anders (ml)",
@@ -401,8 +399,6 @@ export const nl: Messages = {
 		expiresEndOfDay: "De link verloopt aan het einde van die dag.",
 		visiblePeriod: "Zichtbare periode van het dagboek",
 		choosePeriod: "Periode kiezen",
-		visiblePeriodHint:
-			"Bepaalt welk deel van het dagboek wie de link opent kan bekijken.",
 		createLink: "Deellink maken",
 		favoritesTitle: "Favorieten",
 		favoritesHint:
@@ -412,8 +408,6 @@ export const nl: Messages = {
 		saveName: "Naam opslaan",
 		renameFavorite: (name: string) => `Favoriet ${name} hernoemen`,
 		deleteFavorite: (name: string) => `Favoriet ${name} verwijderen`,
-		dataTitle: "Rapporten en gegevens",
-		dataHint: "Druk je dagboek af voor je afspraak of download je gegevens.",
 		reportPdf: "Rapport / PDF",
 		exporting: "Exporteren…",
 		exportJson: "Exporteren (JSON)",
@@ -421,7 +415,6 @@ export const nl: Messages = {
 		deleteTitle: "Account verwijderen",
 		deleteHint:
 			"Verwijdert je account, maaltijden, foto’s, favorieten en links. Dit kan niet ongedaan worden gemaakt.",
-		deleteButton: "Mijn account verwijderen…",
 		deleteError: "Onjuist wachtwoord of verbindingsfout.",
 		yourPassword: "Je wachtwoord",
 		deleteWord: "VERWIJDEREN",
@@ -444,7 +437,6 @@ export const nl: Messages = {
 		activateHere: "Hier inschakelen",
 		panelTitle: "Paneel voor voedingsdeskundigen",
 		panelHint: "Alle dagboeken die je patiënten met je delen op één plek.",
-		panelOpen: "Paneel openen",
 	},
 	auth: {
 		tagline: "Je eetdagboek, klaar voor je diëtist",
@@ -521,7 +513,6 @@ export const nl: Messages = {
 	},
 	patients: {
 		title: "Mijn patiënten",
-		subtitle: "De dagboeken die met je zijn gedeeld.",
 		empty:
 			"Nog geen patiënten. Plak hier de link die je hebt gekregen of bewaar hem vanuit het dagboek zelf.",
 		link: "Link naar het dagboek",

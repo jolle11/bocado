@@ -14,7 +14,7 @@ export function AuthLayout({
 }) {
 	return (
 		<main className="grid min-h-dvh grid-rows-[auto_1fr] md:grid-cols-2 md:grid-rows-1">
-			<div className="relative flex min-h-56 flex-col justify-between overflow-hidden rounded-b-[2rem] bg-hero p-6 text-hero-foreground md:min-h-dvh md:rounded-none md:p-10">
+			<div className="relative flex min-h-56 flex-col justify-between overflow-hidden rounded-b-3xl bg-hero p-6 text-hero-foreground md:min-h-dvh md:rounded-none md:p-10">
 				<Link to="/" aria-label="Bocado" className="relative z-10 w-fit">
 					<Wordmark className="text-3xl" />
 				</Link>

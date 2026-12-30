@@ -1,7 +1,5 @@
-import "../landing.css";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
-	ArrowRight,
 	CalendarRange,
 	Camera,
 	Link2,
@@ -9,7 +7,13 @@ import {
 	MessageCircle,
 	UserX,
 } from "lucide-react";
-import { BrandMark } from "#/components/brand";
+import {
+	SITE_WIDTH,
+	SiteCta,
+	SiteFeature,
+	SiteLayout,
+} from "#/components/site-layout";
+import { Button } from "#/components/ui/button";
 import { messagesFor, useT } from "#/lib/i18n";
 import { getInitialLanguage } from "#/lib/i18n/request";
 import { jsonLdScript, localizedUrl, pageSeo, routeLanguage } from "#/lib/seo";
@@ -67,95 +71,64 @@ function NutritionistsPage() {
 	const l = t.landing;
 	const n = t.nutritionists;
 	return (
-		<div className="landing">
-			<header className="landing-nav">
-				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
-					<span className="landing-brand-logo">
-						<BrandMark />
-					</span>
-					<span className="landing-brand-name">bocado</span>
-				</Link>
-				<nav aria-label={t.nav.mainNavigation} className="landing-nav-links">
+		<SiteLayout
+			links={
+				<>
 					<Link to="/">{n.forPatients}</Link>
 					<a href="/#preguntas">{l.navFaq}</a>
-				</nav>
-				<Link to="/login" className="landing-login">
-					{l.login} <ArrowRight size={16} />
-				</Link>
-			</header>
-			<main>
-				<div className="landing-page-hero-field">
-					<section className="landing-page-hero" aria-labelledby="hero-title">
-						<span className="landing-eyebrow">{n.heroEyebrow}</span>
-						<h1 id="hero-title">
-							{n.heroTitle} <em>{n.heroTitleEm}</em>
-						</h1>
-						<p>{n.heroText}</p>
-						<div className="landing-actions">
-							<Link to="/register" className="landing-button">
-								{n.tryFree} <ArrowRight size={19} />
-							</Link>
-							<Link to="/" className="landing-text-link">
-								{n.seePatients} <span aria-hidden="true">↗</span>
-							</Link>
-						</div>
-					</section>
-				</div>
-
+				</>
+			}
+		>
+			<div className="bg-hero text-hero-foreground">
 				<section
-					className="landing-section landing-how"
-					aria-labelledby="benefits-title"
+					aria-labelledby="hero-title"
+					className={`${SITE_WIDTH} py-16 md:py-24`}
 				>
-					<div className="landing-section-intro">
-						<span className="landing-eyebrow">{n.whyEyebrow}</span>
-						<h2 id="benefits-title">
-							{n.whyTitle} <em>{n.whyTitleEm}</em>
-						</h2>
-						<p>{n.whyText}</p>
-					</div>
-					<div className="landing-steps">
-						{n.benefits.map(({ title, text }, index) => {
-							const Icon = BENEFIT_ICONS[index];
-							return (
-								<article key={title}>
-									<span className="landing-step-icon">
-										<Icon size={25} />
-									</span>
-									<h3>{title}</h3>
-									<p>{text}</p>
-								</article>
-							);
-						})}
+					<h1
+						id="hero-title"
+						className="max-w-3xl font-bold text-4xl leading-[1.08] md:text-5xl lg:text-6xl"
+					>
+						{n.heroTitle} {n.heroTitleEm}
+					</h1>
+					<p className="mt-5 max-w-xl text-lg leading-relaxed">{n.heroText}</p>
+					<div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+						<Button asChild size="lg">
+							<Link to="/register">{n.tryFree}</Link>
+						</Button>
+						<Link to="/" className="font-bold underline underline-offset-4">
+							{n.seePatients}
+						</Link>
 					</div>
 				</section>
+			</div>
 
-				<section className="landing-cta" aria-labelledby="cta-title">
-					<BrandMark className="landing-cta-mark" />
-					<span className="landing-eyebrow">{n.ctaEyebrow}</span>
-					<h2 id="cta-title">
-						{n.ctaTitle}
-						<br />
-						<em>{n.ctaTitleEm}</em>
-					</h2>
-					<p>{n.ctaText}</p>
-					<Link to="/register" className="landing-button landing-button-light">
-						{l.createFreeAccount} <ArrowRight size={19} />
-					</Link>
-				</section>
-			</main>
-			<footer className="landing-footer">
-				<Link to="/" className="landing-brand">
-					<span className="landing-brand-logo">
-						<BrandMark />
-					</span>
-					<span className="landing-brand-name">bocado</span>
-				</Link>
-				<span>{l.footerTagline}</span>
-				<nav aria-label={l.footerLinks} className="landing-footer-links">
-					<Link to="/privacidad">{t.auth.privacyPolicy}</Link>
-				</nav>
-				<span>© {new Date().getFullYear()} Bocado</span>
-			</footer>
-		</div>
+			<section
+				aria-labelledby="benefits-title"
+				className={`${SITE_WIDTH} py-14 md:py-20`}
+			>
+				<h2 id="benefits-title" className="font-bold text-3xl">
+					{n.whyTitle}
+				</h2>
+				<ul className="mt-8 grid gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
+					{n.benefits.map(({ title, text }, index) => {
+						const Icon = BENEFIT_ICONS[index];
+						return (
+							<SiteFeature
+								key={title}
+								icon={<Icon className="size-5" />}
+								title={title}
+								text={text}
+							/>
+						);
+					})}
+				</ul>
+			</section>
+
+			<SiteCta title={`${n.ctaTitle} ${n.ctaTitleEm}`} text={n.ctaText}>
+				<Button asChild variant="brand" size="lg">
+					<Link to="/register">{l.createFreeAccount}</Link>
+				</Button>
+			</SiteCta>
+		</SiteLayout>
 	);
 }

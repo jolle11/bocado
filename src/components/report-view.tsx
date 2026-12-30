@@ -4,6 +4,8 @@ import { formatWater } from "#/components/meal-form/fields";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { UnfinishedLabel } from "#/components/unfinished-label";
+import { parseDayParam, toDayParam } from "#/lib/day-param";
 import { type Messages, useDateLocale, useT } from "#/lib/i18n";
 import { type Meal, normalizeEntryType, normalizeTags } from "#/lib/types";
 
@@ -15,14 +17,8 @@ export interface ReportComment {
 	body: string;
 }
 
-function toInput(date: Date) {
-	return format(date, "yyyy-MM-dd");
-}
-
-function fromInput(value: string) {
-	const [y, m, d] = value.split("-").map(Number);
-	return new Date(y, m - 1, d);
-}
+const COMMENT_CLASS =
+	"mt-2 rounded-lg bg-muted px-3 py-2 text-xs print:border print:bg-transparent";
 
 /** Controles de rango + botón de imprimir; se ocultan al imprimir. */
 export function ReportControls({
@@ -46,12 +42,12 @@ export function ReportControls({
 				<Input
 					id="report-from"
 					type="date"
-					value={toInput(from)}
-					min={min ? toInput(min) : undefined}
-					max={toInput(to)}
+					value={toDayParam(from)}
+					min={min ? toDayParam(min) : undefined}
+					max={toDayParam(to)}
 					onChange={(event) =>
 						event.target.value &&
-						onChange({ from: fromInput(event.target.value), to })
+						onChange({ from: parseDayParam(event.target.value), to })
 					}
 				/>
 			</div>
@@ -60,12 +56,12 @@ export function ReportControls({
 				<Input
 					id="report-to"
 					type="date"
-					value={toInput(to)}
-					min={toInput(from)}
-					max={max ? toInput(max) : undefined}
+					value={toDayParam(to)}
+					min={toDayParam(from)}
+					max={max ? toDayParam(max) : undefined}
 					onChange={(event) =>
 						event.target.value &&
-						onChange({ from, to: fromInput(event.target.value) })
+						onChange({ from, to: parseDayParam(event.target.value) })
 					}
 				/>
 			</div>
@@ -91,7 +87,7 @@ function contextText(meal: Meal, t: Messages) {
 		...normalizeTags(meal.tags).map((tag) => `#${tag}`),
 	]
 		.filter(Boolean)
-		.join(" · ");
+		.join(", ");
 }
 
 /** Listado compacto por días, pensado para imprimir o guardar como PDF. */
@@ -175,11 +171,9 @@ export function ReportDays({
 													</span>
 												</p>
 												{meal.unfinished && (
-													<p className="text-amber-700 text-xs dark:text-amber-400">
-														{t.common.notFinished}
-														{meal.unfinished_note
-															? ` — ${meal.unfinished_note}`
-															: ""}
+													<p className="flex flex-wrap gap-x-2 text-xs">
+														<UnfinishedLabel />
+														{meal.unfinished_note}
 													</p>
 												)}
 												{context && (
@@ -188,10 +182,7 @@ export function ReportDays({
 													</p>
 												)}
 												{mealComments.map((comment) => (
-													<p
-														key={comment.id}
-														className="mt-1 border-primary/40 border-l-2 pl-2 text-xs"
-													>
+													<p key={comment.id} className={COMMENT_CLASS}>
 														<span className="font-medium">
 															{comment.author_name || t.common.nutritionist}:
 														</span>{" "}
@@ -205,10 +196,7 @@ export function ReportDays({
 							</ul>
 						)}
 						{dayComments.map((comment) => (
-							<p
-								key={comment.id}
-								className="mt-1 border-primary/40 border-l-2 pl-2 text-xs"
-							>
+							<p key={comment.id} className={COMMENT_CLASS}>
 								<span className="font-medium">
 									{comment.author_name || t.common.nutritionist}:
 								</span>{" "}

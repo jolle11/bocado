@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { segmentClass, segmentedTrack } from "#/components/ui/segmented";
 import { useT } from "#/lib/i18n";
 
 export function DiaryTabs() {
@@ -11,13 +12,13 @@ export function DiaryTabs() {
 	] as const;
 
 	return (
-		<div className="flex rounded-full bg-muted p-1">
+		<div className={segmentedTrack}>
 			{tabs.map((tab) => (
 				<Link
 					key={tab.to}
 					to={tab.to}
-					className="flex-1 whitespace-nowrap rounded-full px-2.5 py-2 text-center text-muted-foreground text-xs sm:text-sm md:px-4 [&.active]:bg-primary [&.active]:font-bold [&.active]:text-primary-foreground"
-					activeProps={{ className: "active" }}
+					activeProps={{ className: segmentClass(true) }}
+					inactiveProps={{ className: segmentClass(false) }}
 				>
 					{tab.label}
 				</Link>

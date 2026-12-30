@@ -1,13 +1,6 @@
-import {
-	Check,
-	Droplets,
-	Pencil,
-	Sparkles,
-	Trash2,
-	UtensilsCrossed,
-	X,
-} from "lucide-react";
+import { Check, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
+import { ENTRY_TYPE_ICONS, formatWater } from "#/components/meal-form/fields";
 import { SettingsRow } from "#/components/settings/settings-group";
 import { Loading } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
@@ -59,20 +52,12 @@ export function TemplatesSection() {
 				</p>
 			)}
 			{Boolean(templates?.length) && (
-				<ul className="flex flex-col gap-2">
+				<ul className="flex flex-col gap-1">
 					{templates?.map((template) => {
 						const type = normalizeEntryType(template.entry_type);
-						const Icon =
-							type === "water"
-								? Droplets
-								: type === "extra"
-									? Sparkles
-									: UtensilsCrossed;
+						const Icon = ENTRY_TYPE_ICONS[type];
 						return (
-							<li
-								key={template.id}
-								className="flex items-center gap-3 rounded-xl border px-3 py-2"
-							>
+							<li key={template.id} className="flex items-center gap-3 py-1.5">
 								<Icon className="size-4 shrink-0 text-muted-foreground" />
 								<div className="min-w-0 flex-1">
 									{editingId === template.id ? (
@@ -120,7 +105,7 @@ export function TemplatesSection() {
 									)}
 									<p className="truncate text-muted-foreground text-xs">
 										{type === "water"
-											? `${template.water_ml} ml`
+											? formatWater(template.water_ml ?? 0)
 											: [
 													template.meal_type
 														? t.mealTypes[template.meal_type]
@@ -128,7 +113,7 @@ export function TemplatesSection() {
 													template.description,
 												]
 													.filter(Boolean)
-													.join(" · ")}
+													.join(": ")}
 									</p>
 								</div>
 								{editingId !== template.id && (
@@ -149,7 +134,7 @@ export function TemplatesSection() {
 									size="icon"
 									aria-label={t.settings.deleteFavorite(template.name)}
 									disabled={deleteTemplate.isPending}
-									onClick={() => deleteTemplate.mutate(template.id)}
+									onClick={() => deleteTemplate.mutate(template)}
 								>
 									<Trash2 className="size-4" />
 								</Button>

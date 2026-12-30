@@ -40,7 +40,7 @@ export function ComposerSheet({
 			<Dialog.Portal>
 				<Dialog.Overlay className="fixed inset-0 z-50 bg-black/25  data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
 				<Dialog.Content
-					className="bg-popover composer-sheet fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border sm:inset-y-3 sm:right-3 sm:rounded-[1.75rem] outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
+					className="bg-popover composer-sheet fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border sm:inset-y-3 sm:right-3 sm:rounded-3xl outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right"
 					aria-describedby={undefined}
 				>
 					<div className="flex items-center justify-between border-b px-6 py-4">

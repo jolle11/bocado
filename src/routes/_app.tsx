@@ -95,20 +95,21 @@ function AppLayout() {
 			<ComposerSheet search={search} onClose={composer.close} />
 			<main
 				ref={mainRef}
-				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible print:p-0 px-4 pt-4 pb-32 md:px-7 md:pt-7 md:pb-10 lg:px-10"
+				className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain print:overflow-visible print:p-0 px-4 pt-4 pb-32 [scrollbar-gutter:stable] md:px-7 md:pt-7 md:pb-10 lg:px-10"
 				onScroll={(event) => {
 					if (isHistoryPage) {
 						setShowScrollToTop(event.currentTarget.scrollTop >= 600);
 					}
 				}}
 			>
-				<div className="mx-auto w-full max-w-lg md:max-w-6xl">
-					<div className="mb-4 flex items-center justify-between print:hidden md:hidden">
-						<Link to="/app" aria-label="Bocado">
-							<Wordmark />
-						</Link>
-						<DisplayControls />
-					</div>
+				<div className="mx-auto w-full max-w-lg md:max-w-5xl">
+					<Link
+						to="/app"
+						aria-label="Bocado"
+						className="mb-4 block w-fit print:hidden md:hidden"
+					>
+						<Wordmark />
+					</Link>
 					<Outlet />
 				</div>
 			</main>
@@ -191,7 +192,7 @@ function NavItem({
 	return (
 		<Link
 			to={to}
-			className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-nav-foreground/75 text-[11px] font-medium transition-colors [&.active]:font-bold [&.active]:text-brand"
+			className="flex flex-col items-center gap-0.5 rounded-full py-1.5 text-nav-foreground/75 text-xs font-medium transition-colors [&.active]:text-brand"
 			activeProps={{ className: "active" }}
 			onClick={onClick}
 		>
@@ -373,7 +374,7 @@ function SidebarItem({
 				collapsed ? "justify-center px-0" : "px-3"
 			} ${
 				isActive
-					? "bg-white/12 font-bold text-brand"
+					? "bg-white/12 text-brand"
 					: "text-nav-foreground/80 hover:bg-white/10 hover:text-nav-foreground"
 			}`}
 		>
@@ -399,7 +400,7 @@ function UnreadBadge() {
 	const t = useT();
 	if (!unread) return null;
 	return (
-		<span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-bold text-[10px] text-brand-foreground">
+		<span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 font-bold text-xs text-brand-foreground">
 			{unread}
 			<span className="sr-only"> {t.nav.unread}</span>
 		</span>

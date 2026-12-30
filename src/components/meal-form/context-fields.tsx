@@ -1,5 +1,7 @@
 import { Hash, X } from "lucide-react";
 import { useState } from "react";
+import { MOOD_ICONS } from "#/components/mood-label";
+import { ChoiceButtons } from "#/components/ui/choice-buttons";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useT } from "#/lib/i18n";
@@ -27,26 +29,17 @@ export function ScalePicker({
 					</span>
 				)}
 			</legend>
-			<div className="grid grid-cols-5 gap-1.5">
-				{[1, 2, 3, 4, 5].map((level) => (
-					<button
-						key={level}
-						type="button"
-						aria-pressed={value === level}
-						aria-label={`${label}: ${t.hungerLevels[level]}`}
-						title={t.hungerLevels[level]}
-						onClick={() => onChange(value === level ? 0 : level)}
-						className={`rounded-lg border py-2 font-medium text-sm ${
-							value === level
-								? "border-primary bg-primary text-primary-foreground"
-								: "text-muted-foreground hover:bg-accent"
-						}`}
-					>
-						{level}
-					</button>
-				))}
-			</div>
-			<div className="flex justify-between text-[11px] text-muted-foreground">
+			<ChoiceButtons
+				className="grid grid-cols-5 gap-1.5"
+				value={value}
+				onChange={(level) => onChange(value === level ? 0 : level)}
+				options={[1, 2, 3, 4, 5].map((level) => ({
+					value: level,
+					label: String(level),
+					name: `${label}: ${t.hungerLevels[level]}`,
+				}))}
+			/>
+			<div className="flex justify-between text-xs text-muted-foreground">
 				<span>{t.form.scaleMin}</span>
 				<span>{t.form.scaleMax}</span>
 			</div>
@@ -67,23 +60,16 @@ export function MoodPicker({
 			<legend className="mb-2 font-medium text-sm">
 				{t.form.howDidYouFeel}
 			</legend>
-			<div className="flex flex-wrap gap-2">
-				{MOODS.map((mood) => (
-					<button
-						key={mood}
-						type="button"
-						aria-pressed={value === mood}
-						onClick={() => onChange(value === mood ? "" : mood)}
-						className={`rounded-full border px-3 py-1.5 text-sm ${
-							value === mood
-								? "border-primary bg-primary text-primary-foreground"
-								: "text-muted-foreground hover:bg-accent"
-						}`}
-					>
-						{t.moods[mood]}
-					</button>
-				))}
-			</div>
+			<ChoiceButtons
+				className="flex flex-wrap gap-2"
+				value={value}
+				onChange={(mood) => onChange(value === mood ? "" : mood)}
+				options={MOODS.map((mood) => ({
+					value: mood,
+					label: t.moods[mood],
+					icon: MOOD_ICONS[mood],
+				}))}
+			/>
 		</fieldset>
 	);
 }

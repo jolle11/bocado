@@ -15,7 +15,7 @@ export const Route = createFileRoute("/privacidad")({
 		const copy = PRIVACY[language];
 		return pageSeo({
 			path: "/privacidad",
-			title: `${copy.title} · ${SITE_NAME}`,
+			title: `${copy.title} | ${SITE_NAME}`,
 			description: copy.intro,
 			language,
 		});

@@ -39,7 +39,7 @@ async function login(page: Page, email: string, pass = password) {
 	await page.getByLabel("Email").fill(email);
 	await page.getByRole("textbox", { name: "Contraseña" }).fill(pass);
 	await page.getByRole("button", { name: "Entrar" }).click();
-	await expect(page.getByText(/^Hola/)).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
 	// The development-only launcher covers part of the mobile navigation.
 	await page.addStyleTag({
 		content: '[aria-label="Open TanStack Devtools"]{display:none!important}',
@@ -189,7 +189,7 @@ test("tendencias del mes", async ({ page }) => {
 	).toBeVisible();
 	await main.getByText("Ver como tabla").click();
 	await expect(main.getByRole("cell", { name: "4" }).last()).toBeVisible();
-	await expect(main.getByText("😄 Genial")).toBeVisible();
+	await expect(main.getByText("Genial")).toBeVisible();
 	await main.getByRole("button", { name: "Mes anterior" }).click();
 	await expect(main.getByText(/No hay suficientes datos/)).toBeVisible();
 });
@@ -269,6 +269,8 @@ test("añadir pacientes pegando el enlace", async ({ page }) => {
 	await expect(page.getByRole("heading", { name: "Luis G." })).toBeVisible();
 	await page.getByRole("button", { name: /^Quitar paciente/ }).click();
 	await expect(page.getByText(/Aún no hay pacientes/)).toBeVisible();
+	await page.getByRole("button", { name: "Deshacer" }).click();
+	await expect(page.getByRole("heading", { name: "Luis G." })).toBeVisible();
 });
 
 test("cambiar la contraseña", async ({ page }) => {
@@ -288,7 +290,7 @@ test("cambiar la contraseña", async ({ page }) => {
 	await pb.collection("users").authWithPassword(email, "otraclave123");
 	// La sesión de este dispositivo sigue abierta.
 	await page.goto("/app");
-	await expect(page.getByText(/^Hola/)).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
 });
 
 test("recuperar la contraseña y privacidad", async ({ page }) => {
@@ -320,4 +322,37 @@ test("recuperar la contraseña y privacidad", async ({ page }) => {
 	await expect(
 		page.getByRole("heading", { name: "Privacy policy" }),
 	).toBeVisible();
+});
+
+test("el periodo elegido se guarda en la URL", async ({ page }) => {
+	const { email, addMeal } = await seedUser();
+	await addMeal("Migas", 7);
+	await login(page, email);
+	await page.goto("/week");
+	const main = page.locator("main");
+	await main.getByRole("button", { name: "Semana anterior" }).click();
+	await expect(page).toHaveURL(/date=\d{4}-\d{2}-\d{2}/);
+	await page.reload();
+	await expect(main.getByText("Migas")).toBeVisible();
+	await main.getByRole("button", { name: "Volver a esta semana" }).click();
+	await expect(page).not.toHaveURL(/date=/);
+	await page.goto("/calendar?date=2026-02-30");
+	await expect(
+		main.getByRole("button", { name: "Mes anterior" }),
+	).toBeVisible();
+});
+
+test("revocar un enlace pide confirmación", async ({ page }) => {
+	const { pb, email, user } = await seedUser();
+	const token = `revocar${Date.now()}${counter++}abcdefgh`;
+	await pb.collection("share_links").create({ user, token, active: true });
+	await login(page, email);
+	await page.goto("/settings");
+	await page.getByRole("button", { name: "Revocar enlace" }).click();
+	await page.getByRole("button", { name: "Cancelar" }).click();
+	expect(await pb.collection("share_links").getFullList()).toHaveLength(1);
+	await page.getByRole("button", { name: "Revocar enlace" }).click();
+	await page.getByRole("button", { name: "Revocar", exact: true }).click();
+	await expect(page.getByText(`/share/${token}`)).toHaveCount(0);
+	expect(await pb.collection("share_links").getFullList()).toHaveLength(0);
 });

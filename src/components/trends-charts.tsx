@@ -1,5 +1,6 @@
 import { format } from "date-fns";
 import { useEffect, useRef, useState } from "react";
+import { MOOD_ICONS } from "#/components/mood-label";
 import { useDateLocale, useLanguage, useT } from "#/lib/i18n";
 import type { DayTrend, MealTimeTrend, Trends } from "#/lib/trends";
 import { formatMinutes } from "#/lib/weekly-stats";
@@ -30,7 +31,7 @@ function useScore() {
 	const language = useLanguage();
 	return (value: number | null) =>
 		value === null
-			? "—"
+			? ""
 			: value.toLocaleString(language, { maximumFractionDigits: 1 });
 }
 
@@ -123,7 +124,7 @@ export function HungerChart({ days }: { days: DayTrend[] }) {
 									x={PAD.left - 10}
 									y={y(value) + 4}
 									textAnchor="end"
-									className="fill-muted-foreground text-[11px] tabular-nums"
+									className="fill-muted-foreground text-xs tabular-nums"
 								>
 									{value}
 								</text>
@@ -136,7 +137,7 @@ export function HungerChart({ days }: { days: DayTrend[] }) {
 									x={x(index)}
 									y={HEIGHT - 6}
 									textAnchor="middle"
-									className="fill-muted-foreground text-[11px] tabular-nums"
+									className="fill-muted-foreground text-xs tabular-nums"
 								>
 									{format(day.date, "d")}
 								</text>
@@ -197,18 +198,22 @@ export function HungerChart({ days }: { days: DayTrend[] }) {
 						<p className="mb-1 font-bold">
 							{format(current.date, t.dates.dayMonth, { locale })}
 						</p>
-						{SERIES.map(({ key, color }) => (
-							<p key={key} className="flex items-center gap-2">
-								<span
-									className="size-2 rounded-full"
-									style={{ background: color }}
-								/>
-								<span className="flex-1 text-muted-foreground">
-									{names[key]}
-								</span>
-								<strong className="tabular-nums">{score(current[key])}</strong>
-							</p>
-						))}
+						{SERIES.filter(({ key }) => current[key] !== null).map(
+							({ key, color }) => (
+								<p key={key} className="flex items-center gap-2">
+									<span
+										className="size-2 rounded-full"
+										style={{ background: color }}
+									/>
+									<span className="flex-1 text-muted-foreground">
+										{names[key]}
+									</span>
+									<strong className="tabular-nums">
+										{score(current[key])}
+									</strong>
+								</p>
+							),
+						)}
 					</output>
 				)}
 			</div>
@@ -248,25 +253,31 @@ export function MoodBars({ moods }: { moods: Trends["moods"] }) {
 	const max = Math.max(1, ...moods.map(({ count }) => count));
 	return (
 		<ul className="grid gap-2.5">
-			{moods.map(({ mood, count }) => (
-				<li
-					key={mood}
-					title={`${t.moods[mood]}: ${t.trends.times(count)}`}
-					className="grid grid-cols-[8.5rem_1fr] items-center gap-3 text-sm"
-				>
-					<span className="truncate">{t.moods[mood]}</span>
-					<span className="flex items-center gap-2">
-						<span
-							className="h-4 rounded-r-[4px]"
-							style={{
-								width: `calc((100% - 2.5rem) * ${count / max})`,
-								background: "var(--chart-fullness)",
-							}}
-						/>
-						<span className="tabular-nums">{count}</span>
-					</span>
-				</li>
-			))}
+			{moods.map(({ mood, count }) => {
+				const Icon = MOOD_ICONS[mood];
+				return (
+					<li
+						key={mood}
+						title={`${t.moods[mood]}: ${t.trends.times(count)}`}
+						className="grid grid-cols-[8.5rem_1fr] items-center gap-3 text-sm"
+					>
+						<span className="flex min-w-0 items-center gap-2">
+							<Icon className="size-4 shrink-0 text-muted-foreground" />
+							<span className="truncate">{t.moods[mood]}</span>
+						</span>
+						<span className="flex items-center gap-2">
+							<span
+								className="h-4 rounded-r-[4px]"
+								style={{
+									width: `calc((100% - 2.5rem) * ${count / max})`,
+									background: "var(--primary)",
+								}}
+							/>
+							<span className="tabular-nums">{count}</span>
+						</span>
+					</li>
+				);
+			})}
 		</ul>
 	);
 }
@@ -288,8 +299,7 @@ export function MealTimeRanges({ times }: { times: MealTimeTrend[] }) {
 					<li key={time.type} className="grid gap-1.5 text-sm">
 						<div className="flex flex-wrap items-baseline justify-between gap-x-3">
 							<span className="font-medium">
-								{t.mealTypes[time.type]}{" "}
-								<strong className="tabular-nums">{time.label}</strong>
+								{t.mealTypes[time.type]} <strong>{time.label}</strong>
 							</span>
 							<span className="text-muted-foreground text-xs">
 								{time.shift === null
@@ -311,21 +321,21 @@ export function MealTimeRanges({ times }: { times: MealTimeTrend[] }) {
 								style={{
 									left: `${position(time.earliest)}%`,
 									width: `${position(time.latest) - position(time.earliest)}%`,
-									background: "var(--chart-fullness)",
+									background: "var(--primary)",
 								}}
 							/>
 							<span
 								className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card"
 								style={{
 									left: `${position(time.median)}%`,
-									background: "var(--chart-fullness)",
+									background: "var(--primary)",
 								}}
 							/>
 						</div>
 					</li>
 				))}
 			</ul>
-			<div className="flex justify-between text-[11px] text-muted-foreground tabular-nums">
+			<div className="flex justify-between text-xs text-muted-foreground tabular-nums">
 				<span>{formatMinutes(from * 60)}</span>
 				<span>{formatMinutes(to * 60)}</span>
 			</div>

@@ -54,7 +54,7 @@ test("changing the language in settings sticks across reloads", async ({
 	await page.getByLabel("Email").fill(email);
 	await page.getByRole("textbox", { name: "Contraseña" }).fill("supersegura123");
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
-	await expect(page.getByText("Hola, E2E")).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
 
 	await page.goto("/settings");
 	await page.getByLabel("Idioma").selectOption("en");

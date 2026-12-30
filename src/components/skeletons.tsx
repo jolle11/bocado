@@ -64,7 +64,7 @@ export function ExtraSummarySkeleton() {
 					<Bar className="h-3 w-20" />
 				</div>
 			</div>
-			<div className="mt-4 grid h-[4.75rem] grid-cols-2 gap-3 border-border border-t pt-4">
+			<div className="mt-4 grid h-10 grid-cols-2 gap-3">
 				<Bar className="h-3 w-3/4" />
 				<Bar className="h-3 w-3/4 justify-self-end" />
 			</div>

@@ -4,7 +4,17 @@ import { formatWater } from "#/components/meal-form/fields";
 import { WeeklyStatsSkeleton } from "#/components/skeletons";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { MEAL_TYPES, type MealType } from "#/lib/types";
-import { MAIN_MEALS, type WeeklyStats } from "#/lib/weekly-stats";
+import {
+	formatMinutes,
+	MAIN_MEALS,
+	type WeeklyStats,
+} from "#/lib/weekly-stats";
+
+/** La misma inicial que en el calendario. */
+function useDayInitial() {
+	const t = useT();
+	return (day: Date) => t.common.weekdayInitials[(day.getDay() + 6) % 7];
+}
 
 export function WeeklyStatsCard({
 	stats,
@@ -17,6 +27,7 @@ export function WeeklyStatsCard({
 }) {
 	const t = useT();
 	const locale = useDateLocale();
+	const dayInitial = useDayInitial();
 	if (isLoading) {
 		return <WeeklyStatsSkeleton />;
 	}
@@ -26,6 +37,7 @@ export function WeeklyStatsCard({
 		...stats.days.map((day) => day.waterMl),
 		1,
 	);
+	const typicalMeals = MAIN_MEALS.filter((type) => stats.typicalTimes[type]);
 	const skipped = MAIN_MEALS.filter((type) => stats.skippedMainMeals[type] > 0);
 
 	return (
@@ -41,22 +53,31 @@ export function WeeklyStatsCard({
 					<p className="font-bold font-display text-xl leading-tight">
 						{t.weeklyStats.daysLogged(stats.daysLogged, stats.elapsedDays)}
 					</p>
-					<p className="text-muted-foreground text-xs">
-						{t.weeklyStats.meals(stats.meals)}
-						{stats.unfinished > 0 &&
-							` · ${t.weeklyStats.unfinished(stats.unfinished)}`}
+					<p className="flex flex-wrap gap-x-3 text-muted-foreground text-xs">
+						<span>{t.weeklyStats.meals(stats.meals)}</span>
+						{stats.unfinished > 0 && (
+							<span>{t.weeklyStats.unfinished(stats.unfinished)}</span>
+						)}
 					</p>
 				</div>
 			</div>
 
 			<div>
-				<div className="mb-2 flex items-baseline justify-between text-sm">
-					<span className="font-medium">{t.weeklyStats.water}</span>
-					<span className="text-muted-foreground text-xs">
-						{t.weeklyStats.averagePerDay(formatWater(stats.averageWaterMl))}
-						{stats.daysMeetingWaterGoal !== null &&
-							` · ${t.weeklyStats.goalDays(stats.daysMeetingWaterGoal, stats.elapsedDays)}`}
+				<div className="mb-2 flex flex-wrap items-baseline gap-x-4 text-muted-foreground text-xs">
+					<span className="mr-auto font-medium text-foreground text-sm">
+						{t.weeklyStats.water}
 					</span>
+					<span>
+						{t.weeklyStats.averagePerDay(formatWater(stats.averageWaterMl))}
+					</span>
+					{stats.daysMeetingWaterGoal !== null && (
+						<span className="first-letter:uppercase">
+							{t.weeklyStats.goalDays(
+								stats.daysMeetingWaterGoal,
+								stats.elapsedDays,
+							)}
+						</span>
+					)}
 				</div>
 				<ul className="relative flex h-24 items-end gap-1.5">
 					{waterGoalMl && (
@@ -91,9 +112,9 @@ export function WeeklyStatsCard({
 					{stats.days.map((day) => (
 						<span
 							key={day.date.toISOString()}
-							className="flex-1 text-center text-[10px] text-muted-foreground uppercase"
+							className="flex-1 text-center text-muted-foreground text-xs"
 						>
-							{format(day.date, "EEEEE", { locale })}
+							{dayInitial(day.date)}
 						</span>
 					))}
 				</div>
@@ -101,16 +122,20 @@ export function WeeklyStatsCard({
 
 			<MealTimesChart stats={stats} />
 
-			<div className="grid grid-cols-3 gap-2 border-border border-t pt-3 text-center">
-				{MAIN_MEALS.map((type) => (
-					<div key={type}>
-						<p className="text-muted-foreground text-xs">{t.mealTypes[type]}</p>
-						<p className="font-bold font-display text-lg">
-							{stats.typicalTimes[type] ?? "—"}
-						</p>
-					</div>
-				))}
-			</div>
+			{typicalMeals.length > 0 && (
+				<dl className="grid grid-cols-3 gap-2">
+					{typicalMeals.map((type) => (
+						<div key={type}>
+							<dt className="text-muted-foreground text-xs">
+								{t.mealTypes[type]}
+							</dt>
+							<dd className="font-bold font-display text-lg">
+								{stats.typicalTimes[type]}
+							</dd>
+						</div>
+					))}
+				</dl>
+			)}
 			<p className="text-muted-foreground text-xs">
 				{skipped.length === 0
 					? t.weeklyStats.noneSkipped
@@ -147,27 +172,27 @@ function position(minutes: number) {
 /** A qué hora comes cada día: un punto por comida en una línea de 6:00 a 24:00. */
 function MealTimesChart({ stats }: { stats: WeeklyStats }) {
 	const t = useT();
-	const locale = useDateLocale();
+	const dayInitial = useDayInitial();
 	const usedTypes = MEAL_TYPES.filter((type) =>
 		stats.days.some((day) => day.mealTimes.some((m) => m.type === type)),
 	);
 	if (usedTypes.length === 0) return null;
 
 	return (
-		<div className="border-border border-t pt-3">
+		<div>
 			<p className="mb-2 font-medium text-sm">{t.weeklyStats.mealTimes}</p>
 			<div className="grid grid-cols-[1.25rem_1fr] items-center gap-x-2 gap-y-1.5">
 				{stats.days.map((day) => (
 					<div key={day.date.toISOString()} className="contents">
-						<span className="text-[10px] text-muted-foreground uppercase">
-							{format(day.date, "EEEEE", { locale })}
+						<span className="text-muted-foreground text-xs">
+							{dayInitial(day.date)}
 						</span>
 						<div className="relative h-3">
 							<div className="absolute inset-x-0 top-1/2 h-px bg-border" />
 							{day.mealTimes.map((meal) => (
 								<span
 									key={`${meal.type}-${meal.minutes}`}
-									title={`${t.mealTypes[meal.type]} · ${String(Math.floor(meal.minutes / 60)).padStart(2, "0")}:${String(meal.minutes % 60).padStart(2, "0")}`}
+									title={`${t.mealTypes[meal.type]}, ${formatMinutes(meal.minutes)}`}
 									className={`absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-card ${MEAL_COLORS[meal.type]}`}
 									style={{ left: `${position(meal.minutes)}%` }}
 								/>
@@ -176,14 +201,13 @@ function MealTimesChart({ stats }: { stats: WeeklyStats }) {
 					</div>
 				))}
 				<span />
-				<div className="flex justify-between text-[10px] text-muted-foreground">
-					<span>6h</span>
-					<span>12h</span>
-					<span>18h</span>
-					<span>24h</span>
+				<div className="flex justify-between text-muted-foreground text-xs tabular-nums">
+					{[6, 12, 18, 24].map((hour) => (
+						<span key={hour}>{formatMinutes(hour * 60)}</span>
+					))}
 				</div>
 			</div>
-			<ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
+			<ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground text-xs">
 				{usedTypes.map((type) => (
 					<li key={type} className="flex items-center gap-1">
 						<span className={`size-2 rounded-full ${MEAL_COLORS[type]}`} />

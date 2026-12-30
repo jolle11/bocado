@@ -93,7 +93,7 @@ export function RemindersSection() {
 					</p>
 				)}
 				{reminders.enabled && (
-					<div className="flex flex-col gap-3 rounded-xl border p-3">
+					<div className="flex flex-col gap-3">
 						{(["desayuno", "comida", "cena"] as const).map((meal) => {
 							const preference = reminders.meals[meal];
 							return (

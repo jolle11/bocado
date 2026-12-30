@@ -12,8 +12,11 @@ import {
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
+import { ChoiceButtons } from "#/components/ui/choice-buttons";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { SegmentedControl } from "#/components/ui/segmented";
+import { Switch } from "#/components/ui/switch";
 import { Textarea } from "#/components/ui/textarea";
 import { useDateLocale, useLanguage, useT } from "#/lib/i18n";
 import { isOffline } from "#/lib/offline-queue";
@@ -26,7 +29,6 @@ import {
 import { toast } from "#/lib/toast";
 import {
 	ENTRY_TYPES,
-	type EntryType,
 	MEAL_TYPES,
 	type MealForm as MealFormValues,
 	type MealPhoto,
@@ -48,7 +50,7 @@ import {
 import {
 	ENTRY_TYPE_ICONS,
 	FieldError,
-	Switch,
+	formatWater,
 	WaterAmountField,
 } from "./fields";
 import { PhotoStrip, usePhotoDrafts } from "./photo-picker";
@@ -250,7 +252,7 @@ function MealFormBody({
 		tools.push({
 			id: "where",
 			icon: MapPin,
-			label: `${t.form.where} · ${t.form.withWhom}`,
+			label: `${t.form.where} ${t.form.withWhom}`,
 			active: Boolean(values.place || values.company),
 		});
 		tools.push({
@@ -303,8 +305,14 @@ function MealFormBody({
 
 			<form.Field name="entry_type">
 				{(field) => (
-					<EntryTypeTabs
+					<SegmentedControl
+						legend={t.form.whatToAdd}
 						value={field.state.value}
+						options={ENTRY_TYPES.map((type) => ({
+							value: type,
+							label: t.entryTypes[type],
+							icon: ENTRY_TYPE_ICONS[type],
+						}))}
 						onChange={(type) => {
 							field.handleChange(type);
 							setEntryType(type);
@@ -374,23 +382,15 @@ function MealFormBody({
 								onChange={field.handleChange}
 								error={field.state.meta.errors[0]?.message}
 							/>
-							<div className="flex justify-center gap-2">
-								{[250, 500, 750].map((ml) => (
-									<button
-										key={ml}
-										type="button"
-										aria-pressed={field.state.value === ml}
-										onClick={() => field.handleChange(ml)}
-										className={`rounded-full border px-4 py-1.5 text-sm ${
-											field.state.value === ml
-												? "border-primary bg-primary text-primary-foreground"
-												: "text-muted-foreground hover:bg-accent"
-										}`}
-									>
-										{ml} ml
-									</button>
-								))}
-							</div>
+							<ChoiceButtons
+								className="grid grid-cols-3 gap-2"
+								value={field.state.value}
+								onChange={field.handleChange}
+								options={[250, 500, 750].map((ml) => ({
+									value: ml,
+									label: formatWater(ml),
+								}))}
+							/>
 						</div>
 					)}
 				</form.Field>
@@ -429,7 +429,7 @@ function MealFormBody({
 
 			<div className="flex-1" />
 
-			<div className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto grid max-w-2xl gap-2 md:sticky md:inset-x-auto md:bottom-4 md:-mx-1 md:w-auto md:max-w-none in-[.composer-sheet]:sticky in-[.composer-sheet]:inset-x-auto in-[.composer-sheet]:bottom-0 in-[.composer-sheet]:-mx-1 in-[.composer-sheet]:max-w-none in-[.composer-sheet]:pb-4">
+			<div className="fixed inset-x-4 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-20 mx-auto grid max-w-2xl gap-2 md:sticky md:inset-x-auto md:bottom-4 md:w-full md:max-w-none in-[.composer-sheet]:sticky in-[.composer-sheet]:inset-x-auto in-[.composer-sheet]:bottom-0 in-[.composer-sheet]:max-w-none in-[.composer-sheet]:pb-4">
 				{panel && (
 					<div className="bg-popover grid max-h-[50vh] gap-5 overflow-y-auto rounded-3xl border p-4">
 						{panel === "feel" && (
@@ -514,9 +514,7 @@ function MealFormBody({
 											<Switch
 												id="finished"
 												checked={field.state.value}
-												onLabel={t.form.finishedOn}
-												offLabel={t.common.notFinished}
-												onChange={(next) => {
+												onCheckedChange={(next) => {
 													field.handleChange(next);
 													setFinished(next);
 												}}
@@ -562,9 +560,7 @@ function MealFormBody({
 									<Switch
 										id="save-template"
 										checked={saveAsTemplate}
-										onLabel={t.form.willSaveFavorite}
-										offLabel={t.form.wontSaveFavorite}
-										onChange={setSaveAsTemplate}
+										onCheckedChange={setSaveAsTemplate}
 									/>
 								</ToggleRow>
 								{saveAsTemplate && (
@@ -651,40 +647,6 @@ function MealFormBody({
 }
 
 type Panel = "feel" | "where" | "tags" | "finished" | "favorite";
-
-function EntryTypeTabs({
-	value,
-	onChange,
-}: {
-	value: EntryType;
-	onChange: (type: EntryType) => void;
-}) {
-	const t = useT();
-	return (
-		<fieldset className="bg-card grid grid-cols-3 rounded-full border p-1">
-			<legend className="sr-only">{t.form.whatToAdd}</legend>
-			{ENTRY_TYPES.map((type) => {
-				const Icon = ENTRY_TYPE_ICONS[type];
-				return (
-					<button
-						key={type}
-						type="button"
-						aria-pressed={value === type}
-						onClick={() => onChange(type)}
-						className={`flex items-center justify-center gap-1.5 rounded-full px-2 py-2 text-sm transition-colors ${
-							value === type
-								? "bg-primary font-bold text-primary-foreground"
-								: "text-muted-foreground"
-						}`}
-					>
-						<Icon className="size-4" />
-						{t.entryTypes[type]}
-					</button>
-				);
-			})}
-		</fieldset>
-	);
-}
 
 function WhenChip({
 	value,

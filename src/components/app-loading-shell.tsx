@@ -17,8 +17,8 @@ export function AppLoadingShell() {
 					<div className="h-9 rounded-lg bg-muted" />
 				</div>
 			</div>
-			<main className="min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 md:px-10 md:pt-8">
-				<div className="mx-auto animate-pulse md:max-w-6xl">
+			<main className="min-h-0 flex-1 overflow-hidden px-4 pt-4 pb-4 md:px-7 md:pt-7 lg:px-10">
+				<div className="mx-auto animate-pulse md:max-w-5xl">
 					<div className="mb-6 flex justify-end md:hidden">
 						<div className="h-9 w-24 rounded-md bg-muted" />
 					</div>

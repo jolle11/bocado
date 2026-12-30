@@ -46,8 +46,12 @@ function RegisterPage() {
 				String(data.get("name")),
 			);
 			navigate({ to: redirect ?? "/app" });
-		} catch {
-			setError(t.auth.registerError);
+		} catch (registerError) {
+			const fields = (registerError as { data?: { data?: object } })?.data
+				?.data;
+			setError(
+				fields && "email" in fields ? t.auth.emailTaken : t.auth.registerError,
+			);
 		} finally {
 			setLoading(false);
 		}
@@ -86,7 +90,11 @@ function RegisterPage() {
 					</Link>
 					.
 				</p>
-				{error && <p className="text-destructive text-sm">{error}</p>}
+				{error && (
+					<p role="alert" className="text-destructive text-sm">
+						{error}
+					</p>
+				)}
 				<Button type="submit" size="lg" disabled={loading || !hydrated}>
 					{loading ? t.auth.creatingAccount : t.auth.createAccount}
 				</Button>

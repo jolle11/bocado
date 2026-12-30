@@ -37,8 +37,12 @@ function LoginPage() {
 		try {
 			await login(String(data.get("email")), String(data.get("password")));
 			navigate({ to: redirect ?? "/app" });
-		} catch {
-			setError(t.auth.loginError);
+		} catch (loginError) {
+			setError(
+				(loginError as { status?: number })?.status === 400
+					? t.auth.loginError
+					: t.common.actionError,
+			);
 		} finally {
 			setLoading(false);
 		}
@@ -66,7 +70,11 @@ function LoginPage() {
 						autoComplete="current-password"
 					/>
 				</div>
-				{error && <p className="text-destructive text-sm">{error}</p>}
+				{error && (
+					<p role="alert" className="text-destructive text-sm">
+						{error}
+					</p>
+				)}
 				<Button type="submit" size="lg" disabled={loading || !hydrated}>
 					{loading ? t.auth.loggingIn : t.auth.login}
 				</Button>

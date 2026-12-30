@@ -7,29 +7,28 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Bocado: flat saffron, ink green and cream.
+/* Bocado: flat saffron and ink green on a near-neutral white.
    --brand/--hero/--nav/--plate are the branded surfaces; palettes derive theirs below. */
 :root {
-  --background: #fdf6e4;
+  --background: #f8f9f8;
   --foreground: #1d3428;
-  --card: #fffdf7;
+  --card: #ffffff;
   --card-foreground: #1d3428;
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --primary: #234031;
-  --primary-foreground: #fff8e3;
-  --secondary: #f8e6b8;
-  --secondary-foreground: #3b3413;
-  --muted: #f5ebd1;
-  --muted-foreground: #5d6a58;
-  --accent: #faedc8;
+  --primary-foreground: #ffffff;
+  --secondary: #e8edea;
+  --secondary-foreground: #1d3428;
+  --muted: #eef1ef;
+  --muted-foreground: #566159;
+  --accent: #e2e9e5;
   --accent-foreground: #1d3428;
   --destructive: #b3341f;
   --destructive-foreground: #b3341f;
-  --border: #eadfc2;
-  --input: #d9cca9;
+  --border: #e0e5e1;
+  --input: #c8d0ca;
   --ring: #c98a12;
-  --radius: 1rem;
 
   --brand: #f4b93f;
   --brand-foreground: #234031;
@@ -38,28 +37,28 @@
   --chart-fullness: #0f8f6b;
   --hero: #f4b93f;
   --hero-foreground: #234031;
-  --plate: #fff8e3;
+  --plate: #ffffff;
   --plate-done: #234031;
-  --plate-done-foreground: #fff8e3;
+  --plate-done-foreground: #ffffff;
   --nav: #234031;
-  --nav-foreground: #fff8e3;
+  --nav-foreground: #ffffff;
 }
 
 .dark {
   --background: #12201a;
-  --foreground: #f6efdc;
+  --foreground: #edf2ee;
   --card: #1a2c23;
-  --card-foreground: #f6efdc;
+  --card-foreground: #edf2ee;
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --primary: #f4b93f;
   --primary-foreground: #1d2f25;
   --secondary: #2c4335;
-  --secondary-foreground: #f6efdc;
+  --secondary-foreground: #edf2ee;
   --muted: #22372c;
   --muted-foreground: #a9b8a8;
   --accent: #2a4234;
-  --accent-foreground: #f6efdc;
+  --accent-foreground: #edf2ee;
   --destructive: #ff8f78;
   --destructive-foreground: #ff8f78;
   --border: #2c4336;
@@ -71,12 +70,12 @@
   --chart-hunger: #d9730d;
   --chart-fullness: #1fa37d;
   --hero: #234031;
-  --hero-foreground: #fff8e3;
+  --hero-foreground: #ffffff;
   --plate: #3a5a48;
   --plate-done: #f4b93f;
   --plate-done-foreground: #1d2f25;
   --nav: #1a2c23;
-  --nav-foreground: #f6efdc;
+  --nav-foreground: #edf2ee;
 }
 
 .theme-forest {
@@ -406,15 +405,20 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  /* Cada paso es mayor que el anterior, para que las esquinas anidadas encajen. */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.5rem;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--input) transparent;
   }
   html,
   body,

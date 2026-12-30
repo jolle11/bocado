@@ -1,16 +1,11 @@
 import { addDays, endOfDay, format } from "date-fns";
-import {
-	CalendarClock,
-	Check,
-	Copy,
-	Link as LinkIcon,
-	Trash2,
-} from "lucide-react";
+import { Check, Copy, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { ConfirmDelete } from "#/components/confirm-delete";
 import { SettingsRow } from "#/components/settings/settings-group";
 import { Loading } from "#/components/skeletons";
 import { Button } from "#/components/ui/button";
-import { Card, CardContent } from "#/components/ui/card";
+import { ChoiceButtons } from "#/components/ui/choice-buttons";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useDateLocale, useT } from "#/lib/i18n";
@@ -19,50 +14,20 @@ import {
 	useDeleteShareLink,
 	useShareLinks,
 } from "#/lib/queries";
+import type { ShareLink } from "#/lib/types";
+
+type Duration = "day" | "week" | "forever" | "custom";
+
+export interface ShareLinkOptions {
+	expiresAt: Date | null;
+	visibleFrom: Date | null;
+	visibleUntil: Date | null;
+}
 
 export function ShareSection() {
 	const { data: links, isLoading } = useShareLinks();
 	const createLink = useCreateShareLink();
-	const deleteLink = useDeleteShareLink();
-	const [copied, setCopied] = useState<string | null>(null);
-	const [duration, setDuration] = useState<
-		"day" | "week" | "forever" | "custom"
-	>("week");
-	const [customDate, setCustomDate] = useState("");
-	const [visibility, setVisibility] = useState<"forever" | "custom">("forever");
-	const [visibleFrom, setVisibleFrom] = useState("");
-	const [visibleUntil, setVisibleUntil] = useState("");
 	const t = useT();
-	const locale = useDateLocale();
-
-	async function copy(token: string) {
-		await navigator.clipboard.writeText(
-			`${window.location.origin}/share/${token}`,
-		);
-		setCopied(token);
-		setTimeout(() => setCopied(null), 2000);
-	}
-
-	function createShareLink() {
-		let expiresAt: Date | null = null;
-		if (duration === "day") expiresAt = addDays(new Date(), 1);
-		if (duration === "week") expiresAt = addDays(new Date(), 7);
-		if (duration === "custom")
-			expiresAt = endOfDay(new Date(`${customDate}T00:00:00`));
-		createLink.mutate({
-			expiresAt,
-			visibleFrom:
-				visibility === "custom" && visibleFrom
-					? new Date(`${visibleFrom}T00:00:00`)
-					: null,
-			visibleUntil:
-				visibility === "custom" && visibleUntil
-					? new Date(`${visibleUntil}T00:00:00`)
-					: null,
-		});
-	}
-
-	const minimumCustomDate = format(addDays(new Date(), 1), "yyyy-MM-dd");
 
 	return (
 		<SettingsRow
@@ -72,107 +37,154 @@ export function ShareSection() {
 		>
 			{isLoading && (
 				<Loading>
-					<div className="h-[5.75rem] rounded-3xl border bg-muted/40" />
+					<div className="h-[4.75rem] rounded-xl bg-muted" />
 				</Loading>
 			)}
-			{links?.map((link) => (
-				<Card key={link.id} className="py-0">
-					<CardContent className="flex items-center gap-2 p-3">
-						<LinkIcon className="size-4 shrink-0 text-muted-foreground" />
-						<div className="min-w-0 flex-1">
-							<code className="block truncate text-xs">
-								/share/{link.token}
-							</code>
-							<p className="mt-1 text-muted-foreground text-xs">
-								{link.expires_at
-									? new Date(link.expires_at) <= new Date()
-										? t.settings.expired
-										: t.settings.expires(
-												format(
-													new Date(link.expires_at),
-													t.dates.dateTimeShort,
-													{ locale },
-												),
-											)
-									: t.settings.neverExpires}
-							</p>
-							<p className="text-muted-foreground text-xs">
-								{link.visible_from || link.visible_until
-									? t.settings.visibleRange(
-											link.visible_from
-												? format(
-														new Date(link.visible_from),
-														t.dates.dateShort,
-														{
-															locale,
-														},
-													)
-												: t.common.start,
-											link.visible_until
-												? format(
-														new Date(link.visible_until),
-														t.dates.dateShort,
-														{
-															locale,
-														},
-													)
-												: t.common.today,
-										)
-									: t.settings.allVisible}
-							</p>
-						</div>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={() => copy(link.token)}
-							aria-label={t.settings.copyLink}
-						>
-							{copied === link.token ? (
-								<Check className="size-4 text-primary" />
-							) : (
-								<Copy className="size-4" />
-							)}
-						</Button>
-						<Button
-							variant="ghost"
-							size="icon"
-							onClick={() => deleteLink.mutate(link.id)}
-							aria-label={t.settings.revokeLink}
-						>
-							<Trash2 className="size-4" />
-						</Button>
-					</CardContent>
-				</Card>
-			))}
+			{Boolean(links?.length) && (
+				<ul className="flex flex-col gap-2">
+					{links?.map((link) => (
+						<ShareLinkItem key={link.id} link={link} />
+					))}
+				</ul>
+			)}
+			<ShareLinkForm
+				pending={createLink.isPending}
+				onCreate={(options) => createLink.mutate(options)}
+			/>
+		</SettingsRow>
+	);
+}
 
-			<div className="flex flex-col gap-2">
-				<Label>{t.settings.linkDuration}</Label>
-				<div className="grid grid-cols-2 gap-2">
-					{[
+function ShareLinkItem({ link }: { link: ShareLink }) {
+	const deleteLink = useDeleteShareLink();
+	const [copied, setCopied] = useState(false);
+	const [confirming, setConfirming] = useState(false);
+	const t = useT();
+	const locale = useDateLocale();
+	const day = (value: string) =>
+		format(new Date(value), t.dates.dateShort, { locale });
+
+	async function copy() {
+		await navigator.clipboard.writeText(
+			`${window.location.origin}/share/${link.token}`,
+		);
+		setCopied(true);
+		setTimeout(() => setCopied(false), 2000);
+	}
+
+	return (
+		<li className="flex flex-col gap-2 rounded-xl bg-muted/60 p-3">
+			<div className="flex items-center gap-2">
+				<div className="min-w-0 flex-1">
+					<p className="font-medium text-sm">
+						{link.visible_from || link.visible_until
+							? t.settings.visibleRange(
+									link.visible_from ? day(link.visible_from) : t.common.start,
+									link.visible_until ? day(link.visible_until) : t.common.today,
+								)
+							: t.settings.allVisible}
+					</p>
+					<p className="text-muted-foreground text-xs">
+						{!link.expires_at
+							? t.settings.neverExpires
+							: new Date(link.expires_at) <= new Date()
+								? t.settings.expired
+								: t.settings.expires(
+										format(new Date(link.expires_at), t.dates.dateTimeShort, {
+											locale,
+										}),
+									)}
+					</p>
+					<p className="truncate text-muted-foreground text-xs">
+						/share/{link.token}
+					</p>
+				</div>
+				<Button
+					variant="ghost"
+					size="icon"
+					onClick={copy}
+					aria-label={t.settings.copyLink}
+					title={t.settings.copyLink}
+				>
+					{copied ? (
+						<Check className="size-4 text-primary" />
+					) : (
+						<Copy className="size-4" />
+					)}
+				</Button>
+				<Button
+					variant="ghost"
+					size="icon"
+					onClick={() => setConfirming(true)}
+					aria-label={t.settings.revokeLink}
+					title={t.settings.revokeLink}
+				>
+					<Trash2 className="size-4" />
+				</Button>
+			</div>
+			{confirming && (
+				<ConfirmDelete
+					question={t.settings.revokeConfirm}
+					confirmLabel={t.settings.revoke}
+					onCancel={() => setConfirming(false)}
+					onConfirm={() => {
+						setConfirming(false);
+						deleteLink.mutate(link.id);
+					}}
+				/>
+			)}
+		</li>
+	);
+}
+
+/** Opciones de un enlace nuevo; también se enseña en la portada. */
+export function ShareLinkForm({
+	pending = false,
+	onCreate,
+}: {
+	pending?: boolean;
+	onCreate: (options: ShareLinkOptions) => void;
+}) {
+	const [duration, setDuration] = useState<Duration>("week");
+	const [customDate, setCustomDate] = useState("");
+	const [visibility, setVisibility] = useState<"all" | "custom">("all");
+	const [visibleFrom, setVisibleFrom] = useState("");
+	const [visibleUntil, setVisibleUntil] = useState("");
+	const t = useT();
+
+	function create() {
+		let expiresAt: Date | null = null;
+		if (duration === "day") expiresAt = addDays(new Date(), 1);
+		if (duration === "week") expiresAt = addDays(new Date(), 7);
+		if (duration === "custom")
+			expiresAt = endOfDay(new Date(`${customDate}T00:00:00`));
+		const custom = visibility === "custom";
+		onCreate({
+			expiresAt,
+			visibleFrom:
+				custom && visibleFrom ? new Date(`${visibleFrom}T00:00:00`) : null,
+			visibleUntil:
+				custom && visibleUntil ? new Date(`${visibleUntil}T00:00:00`) : null,
+		});
+	}
+
+	return (
+		<>
+			<fieldset className="flex flex-col gap-2">
+				<legend className="mb-2 font-medium text-sm">
+					{t.settings.linkDuration}
+				</legend>
+				<ChoiceButtons
+					value={duration}
+					onChange={setDuration}
+					options={[
 						{ value: "day", label: t.settings.oneDay },
 						{ value: "week", label: t.settings.oneWeek },
 						{ value: "forever", label: t.settings.indefinite },
 						{ value: "custom", label: t.settings.specificDate },
-					].map((option) => (
-						<button
-							key={option.value}
-							type="button"
-							onClick={() =>
-								setDuration(
-									option.value as "day" | "week" | "forever" | "custom",
-								)
-							}
-							className={`rounded-xl border px-3 py-2 text-sm ${
-								duration === option.value
-									? "border-primary bg-primary/10 font-medium text-primary"
-									: "border-border text-muted-foreground"
-							}`}
-						>
-							{option.label}
-						</button>
-					))}
-				</div>
-			</div>
+					]}
+				/>
+			</fieldset>
 
 			{duration === "custom" && (
 				<div className="flex flex-col gap-2">
@@ -180,7 +192,7 @@ export function ShareSection() {
 					<Input
 						id="share-expiry"
 						type="date"
-						min={minimumCustomDate}
+						min={format(addDays(new Date(), 1), "yyyy-MM-dd")}
 						value={customDate}
 						onChange={(event) => setCustomDate(event.target.value)}
 					/>
@@ -190,30 +202,19 @@ export function ShareSection() {
 				</div>
 			)}
 
-			<div className="flex flex-col gap-2">
-				<Label>{t.settings.visiblePeriod}</Label>
-				<div className="grid grid-cols-2 gap-2">
-					{[
-						{ value: "forever", label: t.settings.indefinite },
+			<fieldset className="flex flex-col gap-2">
+				<legend className="mb-2 font-medium text-sm">
+					{t.settings.visiblePeriod}
+				</legend>
+				<ChoiceButtons
+					value={visibility}
+					onChange={setVisibility}
+					options={[
+						{ value: "all", label: t.share.wholeDiary },
 						{ value: "custom", label: t.settings.choosePeriod },
-					].map((option) => (
-						<button
-							key={option.value}
-							type="button"
-							onClick={() =>
-								setVisibility(option.value as "forever" | "custom")
-							}
-							className={`rounded-xl border px-3 py-2 text-sm ${
-								visibility === option.value
-									? "border-primary bg-primary/10 font-medium text-primary"
-									: "border-border text-muted-foreground"
-							}`}
-						>
-							{option.label}
-						</button>
-					))}
-				</div>
-			</div>
+					]}
+				/>
+			</fieldset>
 
 			{visibility === "custom" && (
 				<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -243,16 +244,16 @@ export function ShareSection() {
 			)}
 
 			<Button
-				variant="outline"
-				onClick={createShareLink}
+				type="button"
+				onClick={create}
 				disabled={
-					createLink.isPending ||
+					pending ||
 					(duration === "custom" && !customDate) ||
 					(visibility === "custom" && (!visibleFrom || !visibleUntil))
 				}
 			>
-				<CalendarClock className="size-4" /> {t.settings.createLink}
+				{t.settings.createLink}
 			</Button>
-		</SettingsRow>
+		</>
 	);
 }

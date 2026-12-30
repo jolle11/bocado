@@ -50,7 +50,9 @@ it("las acciones del detalle funcionan y la miniatura tiene respaldo", () => {
 	const open = () =>
 		fireEvent.click(screen.getByRole("button", { name: "Ver Lentejas" }));
 	open();
-	expect(screen.getByRole("dialog", { name: /^Comida · / })).toBeTruthy();
+	expect(
+		screen.getByRole("dialog", { name: /^Comida\s*\d\d:\d\d/ }),
+	).toBeTruthy();
 	fireEvent.click(screen.getByRole("button", { name: "Repetir" }));
 	expect(openNew).toHaveBeenCalledWith({ repeat: "m1" });
 	expect(screen.queryByRole("dialog")).toBeNull();

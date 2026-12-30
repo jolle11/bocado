@@ -13,7 +13,7 @@ export function SettingsGroup({
 	const id = useId();
 	return (
 		<section aria-labelledby={id} className="flex flex-col gap-2">
-			<h2 id={id} className="px-1 font-bold text-xl">
+			<h2 id={id} className="font-bold text-xl">
 				{title}
 			</h2>
 			<div className="divide-y overflow-hidden rounded-3xl border bg-card">

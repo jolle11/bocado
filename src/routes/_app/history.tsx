@@ -38,6 +38,7 @@ function useDebounced<T>(value: T, ms = 300) {
 	return debounced;
 }
 
+/** Días del más reciente al más antiguo y, dentro de cada uno, por hora. */
 export function groupByDay(meals: Meal[]) {
 	const groups = new Map<string, Meal[]>();
 	for (const meal of meals) {
@@ -45,6 +46,9 @@ export function groupByDay(meals: Meal[]) {
 		const list = groups.get(day) ?? [];
 		list.push(meal);
 		groups.set(day, list);
+	}
+	for (const list of groups.values()) {
+		list.sort((a, b) => Date.parse(a.eaten_at) - Date.parse(b.eaten_at));
 	}
 	return [...groups.entries()];
 }
@@ -86,7 +90,7 @@ function HistoryPage() {
 	const meals = data?.pages.flatMap((page) => page.items) ?? [];
 
 	return (
-		<div className="flex flex-col gap-6 md:mx-auto md:w-full md:max-w-5xl">
+		<div className="flex flex-col gap-6">
 			<DiaryHeader />
 
 			<div className="flex flex-col gap-3">
@@ -141,12 +145,12 @@ function HistoryPage() {
 			{groupByDay(meals).map(([day, dayMeals]) => (
 				<section
 					key={day}
-					className="flex flex-col gap-3 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 md:border-border md:border-t md:pt-5"
+					className="flex flex-col gap-3 md:grid md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6"
 				>
 					<h2 className="font-bold text-lg leading-tight first-letter:uppercase md:sticky md:top-0 md:pt-1">
 						{format(new Date(`${day}T00:00`), t.dates.dayLong, { locale })}
 					</h2>
-					<div className="-mb-3 gap-3 xl:columns-2 [&>*]:mb-3 [&>*]:break-inside-avoid">
+					<div className="grid items-start gap-3 xl:grid-cols-2">
 						{dayMeals.map((meal) => (
 							<MealCard
 								key={meal.id}

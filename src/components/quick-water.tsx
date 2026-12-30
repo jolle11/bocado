@@ -3,6 +3,7 @@ import { Plus, SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 import { formatWater } from "#/components/meal-form/fields";
 import { Button } from "#/components/ui/button";
+import { ChoiceButtons } from "#/components/ui/choice-buttons";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { useT } from "#/lib/i18n";
@@ -103,27 +104,20 @@ export function QuickWaterAmount({ id = "quick-water-ml" }: { id?: string }) {
 	const [ml, setMl] = useQuickWater();
 	const t = useT();
 	return (
-		<fieldset className="flex flex-col gap-2 rounded-xl border p-3">
-			<legend className="px-1 font-medium text-sm">
+		<fieldset className="flex flex-col gap-2">
+			<legend className="mb-2 font-medium text-sm">
 				{t.water.quickAmount}
 			</legend>
-			<div className="grid grid-cols-4 gap-2">
-				{PRESETS.map((preset) => (
-					<button
-						key={preset}
-						type="button"
-						aria-pressed={ml === preset}
-						onClick={() => setMl(preset)}
-						className={`rounded-lg border px-1 py-1.5 text-sm ${
-							ml === preset
-								? "border-primary bg-primary/10 font-medium text-primary"
-								: "text-muted-foreground"
-						}`}
-					>
-						{preset}
-					</button>
-				))}
-			</div>
+			<ChoiceButtons
+				className="grid grid-cols-4 gap-2"
+				value={ml}
+				onChange={setMl}
+				options={PRESETS.map((preset) => ({
+					value: preset,
+					label: String(preset),
+					name: formatWater(preset),
+				}))}
+			/>
 			<div className="flex items-center gap-2">
 				<Label htmlFor={id} className="shrink-0">
 					{t.settings.waterOther}

@@ -124,7 +124,7 @@ const PREFERENCE_EVENT = "bocado-preferences";
 let localMutationGeneration = 0;
 
 const THEME_COLORS: Record<ThemePalette, Record<ResolvedThemeMode, string>> = {
-	default: { light: "#fdf6e4", dark: "#12201a" },
+	default: { light: "#f8f9f8", dark: "#12201a" },
 	forest: { light: "#dcebdc", dark: "#0d1710" },
 	sunset: { light: "#f5ded0", dark: "#1c100d" },
 	lavender: { light: "#e6e0f2", dark: "#13101d" },

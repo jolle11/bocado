@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { format } from "date-fns";
 import { MessageCircle, Reply, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { ConfirmDelete } from "#/components/confirm-delete";
 import { MealCard } from "#/components/meal-card";
 import { QueryError } from "#/components/query-error";
 import {
@@ -52,7 +53,7 @@ function CommentsPage() {
 	}, [unreadIds.join(",")]);
 
 	return (
-		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-3xl">
+		<div className="flex flex-col gap-6">
 			<header className="pt-2">
 				<h1 className="font-bold text-3xl lg:text-4xl">{t.comments.title}</h1>
 				<p className="text-muted-foreground text-sm">{t.comments.subtitle}</p>
@@ -101,13 +102,22 @@ function CommentItem({
 	const [y, m, d] = comment.day.split("-").map(Number);
 	const t = useT();
 	const locale = useDateLocale();
+	// Borrar un comentario no se puede deshacer: antes se pregunta.
+	const [confirming, setConfirming] = useState<string | null>(null);
+	const confirmDelete = (ids: string[]) => (
+		<ConfirmDelete
+			question={t.comments.deleteConfirm}
+			confirmLabel={t.common.delete}
+			onCancel={() => setConfirming(null)}
+			onConfirm={() => {
+				setConfirming(null);
+				onDelete(ids);
+			}}
+		/>
+	);
 
 	return (
-		<li
-			className={`flex flex-col gap-3 rounded-3xl border bg-card p-5 ${
-				comment.read ? "" : "border-2 border-brand"
-			}`}
-		>
+		<li className="flex flex-col gap-3 rounded-3xl border bg-card p-5">
 			<div className="flex items-start gap-3">
 				<div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground">
 					<MessageCircle className="size-4" />
@@ -123,7 +133,7 @@ function CommentItem({
 							})}
 						</span>
 						{!comment.read && (
-							<span className="rounded-full bg-primary px-1.5 py-0.5 font-semibold text-[10px] text-primary-foreground">
+							<span className="rounded-full bg-primary px-1.5 py-0.5 font-semibold text-xs text-primary-foreground">
 								{t.common.new}
 							</span>
 						)}
@@ -142,13 +152,13 @@ function CommentItem({
 					variant="ghost"
 					size="icon"
 					aria-label={t.comments.delete}
-					onClick={() =>
-						onDelete([...replies.map((reply) => reply.id), comment.id])
-					}
+					onClick={() => setConfirming(comment.id)}
 				>
 					<Trash2 className="size-4" />
 				</Button>
 			</div>
+			{confirming === comment.id &&
+				confirmDelete([...replies.map((reply) => reply.id), comment.id])}
 			{comment.meal && meal && (
 				<div className="ml-12">
 					<MealCard meal={meal} comments={[]} />
@@ -167,27 +177,32 @@ function CommentItem({
 			{replies.map((reply) => (
 				<div
 					key={reply.id}
-					className="ml-12 flex items-start gap-2 rounded-2xl bg-muted/60 px-4 py-3 text-sm"
+					className="ml-12 flex flex-col gap-2 rounded-2xl bg-muted/60 px-4 py-3 text-sm"
 				>
-					<div className="min-w-0 flex-1">
-						<p className="text-xs">
-							<span className="font-medium">{reply.author_name}</span>{" "}
-							<span className="text-muted-foreground">
-								{format(new Date(reply.created), t.dates.dateTimeShort, {
-									locale,
-								})}
-							</span>
-						</p>
-						<p className="mt-1 whitespace-pre-wrap break-words">{reply.body}</p>
+					<div className="flex items-start gap-2">
+						<div className="min-w-0 flex-1">
+							<p className="text-xs">
+								<span className="font-medium">{reply.author_name}</span>{" "}
+								<span className="text-muted-foreground">
+									{format(new Date(reply.created), t.dates.dateTimeShort, {
+										locale,
+									})}
+								</span>
+							</p>
+							<p className="mt-1 whitespace-pre-wrap break-words">
+								{reply.body}
+							</p>
+						</div>
+						<button
+							type="button"
+							aria-label={t.comments.delete}
+							className="rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-destructive"
+							onClick={() => setConfirming(reply.id)}
+						>
+							<Trash2 className="size-3.5" />
+						</button>
 					</div>
-					<button
-						type="button"
-						aria-label={t.comments.delete}
-						className="rounded-full p-1.5 text-muted-foreground hover:bg-accent hover:text-destructive"
-						onClick={() => onDelete([reply.id])}
-					>
-						<Trash2 className="size-3.5" />
-					</button>
+					{confirming === reply.id && confirmDelete([reply.id])}
 				</div>
 			))}
 			{/* Sin enlace el nutricionista ya no podría leer la respuesta. */}

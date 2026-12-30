@@ -43,7 +43,7 @@ function PatientsPage() {
 	const t = useT();
 
 	return (
-		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-4xl">
+		<div className="flex flex-col gap-6">
 			<header className="pt-2">
 				<h1 className="font-bold text-3xl lg:text-4xl">{t.patients.title}</h1>
 			</header>
@@ -112,7 +112,7 @@ function AddPatientForm({ patients }: { patients: Patient[] }) {
 					id="patient-link"
 					required
 					autoComplete="off"
-					placeholder="https://…/share/…"
+					placeholder="https://"
 					value={link}
 					aria-invalid={error}
 					onChange={(event) => {
@@ -219,7 +219,7 @@ function PatientCard({
 							className="relative z-20"
 							aria-label={`${t.patients.remove}: ${name}`}
 							title={t.patients.remove}
-							onClick={() => deletePatient.mutate(patient.id)}
+							onClick={() => deletePatient.mutate(patient)}
 						>
 							<Trash2 className="size-4" />
 						</Button>

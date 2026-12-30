@@ -12,7 +12,6 @@ import {
 	isAfter,
 	isBefore,
 	isSameDay,
-	isSameMonth,
 	startOfDay,
 	startOfMonth,
 	startOfWeek,
@@ -20,35 +19,48 @@ import {
 	subMonths,
 	subWeeks,
 } from "date-fns";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
-import { Plate, Wordmark } from "#/components/brand";
+import { Wordmark } from "#/components/brand";
 import { DisplayControls } from "#/components/display-controls";
 import { MealCard } from "#/components/meal-card";
 import { CommentBubbles } from "#/components/meal-context";
+import { MonthGrid } from "#/components/month-grid";
+import { PeriodNavigator } from "#/components/period-navigator";
 import { QueryError } from "#/components/query-error";
 import { ReportControls, ReportDays } from "#/components/report-view";
 import { SaveToPanel } from "#/components/save-to-panel";
 import { ShareCommentForm } from "#/components/share-comment-form";
 import { MealListSkeleton } from "#/components/skeletons";
-import { Button } from "#/components/ui/button";
+import { SegmentedControl } from "#/components/ui/segmented";
 import { WeeklyStatsCard } from "#/components/weekly-stats-card";
+import { parseDayParam, toDayParam, validDayParam } from "#/lib/day-param";
 import { useDateLocale, useT } from "#/lib/i18n";
 import {
 	getSharedDiary,
 	getSharedMeals,
 	type PublicComment,
 } from "#/lib/share-fn";
-import type { Meal, ShareComment } from "#/lib/types";
+import { type Meal, normalizeEntryType, type ShareComment } from "#/lib/types";
 import { getWeeklyStats } from "#/lib/weekly-stats";
+
+const VIEWS = ["day", "week", "month", "report"] as const;
+type View = (typeof VIEWS)[number];
 
 export const Route = createFileRoute("/share/$token")({
 	head: () => ({ meta: [{ name: "robots", content: "noindex, nofollow" }] }),
+	validateSearch: (
+		search: Record<string, unknown>,
+	): { view?: View; date?: string; from?: string; to?: string } => ({
+		view: VIEWS.find((view) => view === search.view),
+		date: validDayParam(search.date),
+		from: validDayParam(search.from),
+		to: validDayParam(search.to),
+	}),
 	loader: ({ params }) => getSharedDiary({ data: { token: params.token } }),
+	// Cambiar de vista o de día no vuelve a pedir el enlace.
+	shouldReload: ({ cause }) => cause !== "stay",
 	component: SharePage,
 });
-
-type View = "day" | "week" | "month" | "report";
 
 interface ShareContext {
 	token: string;
@@ -68,7 +80,9 @@ function asShareComments(comments: PublicComment[]): ShareComment[] {
 }
 
 function mealsOfDay(meals: Meal[], day: Date) {
-	return meals.filter((meal) => isSameDay(new Date(meal.eaten_at), day));
+	return meals
+		.filter((meal) => isSameDay(new Date(meal.eaten_at), day))
+		.sort((a, b) => Date.parse(a.eaten_at) - Date.parse(b.eaten_at));
 }
 
 function SharePage() {
@@ -148,12 +162,26 @@ function SharedDiary({
 			: until && isAfter(today, until)
 				? until
 				: today;
-	const [view, setView] = useState<View>("day");
-	const [anchor, setAnchor] = useState(initialDay);
-	const [reportRange, setReportRange] = useState(() => ({
-		from: startOfWeek(initialDay, { weekStartsOn: 1 }),
-		to: endOfWeek(initialDay, { weekStartsOn: 1 }),
-	}));
+	const search = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const updateSearch = (patch: typeof search) =>
+		navigate({
+			search: (prev) => ({ ...prev, ...patch }),
+			replace: true,
+			resetScroll: false,
+		});
+	const view = search.view ?? "day";
+	const anchor = clampToVisible(
+		search.date ? parseDayParam(search.date) : initialDay,
+	);
+	const reportRange = {
+		from: search.from
+			? parseDayParam(search.from)
+			: startOfWeek(initialDay, { weekStartsOn: 1 }),
+		to: search.to
+			? parseDayParam(search.to)
+			: endOfWeek(initialDay, { weekStartsOn: 1 }),
+	};
 
 	// El calendario del mes incluye también la semana y el día elegidos.
 	const diary = useSharedMeals(
@@ -189,17 +217,14 @@ function SharedDiary({
 		);
 	}
 
-	function move(next: Date) {
-		if (from && isBefore(next, from)) {
-			setAnchor(from);
-			return;
-		}
-		if (until && isAfter(next, until)) {
-			setAnchor(until);
-			return;
-		}
-		setAnchor(next);
+	function clampToVisible(day: Date) {
+		if (from && isBefore(day, from)) return from;
+		if (until && isAfter(day, until)) return until;
+		return day;
 	}
+
+	const move = (next: Date) =>
+		updateSearch({ date: toDayParam(clampToVisible(next)) });
 
 	const visiblePeriod =
 		from || until
@@ -214,8 +239,8 @@ function SharedDiary({
 				<Wordmark />
 				<DisplayControls />
 			</div>
-			<header className="rounded-[2rem] bg-hero p-6 text-hero-foreground md:p-8 print:p-0">
-				<h1 className="font-bold text-3xl md:text-5xl">
+			<header className="rounded-3xl bg-hero p-6 text-hero-foreground md:p-8 print:p-0">
+				<h1 className="font-bold text-3xl lg:text-4xl">
 					{t.share.diaryOf(data.ownerName ?? "")}
 				</h1>
 				<p className="mt-1 text-sm">{visiblePeriod}</p>
@@ -224,27 +249,20 @@ function SharedDiary({
 				<SaveToPanel token={token} ownerName={data.ownerName ?? ""} />
 			</div>
 
-			<div className="grid grid-cols-4 rounded-full bg-muted p-1 print:hidden">
-				{[
+			<SegmentedControl
+				className="print:hidden"
+				legend={t.share.views}
+				value={view}
+				onChange={(next) =>
+					updateSearch({ view: next === "day" ? undefined : next })
+				}
+				options={[
 					{ value: "day", label: t.share.viewDay },
 					{ value: "week", label: t.share.viewWeek },
 					{ value: "month", label: t.share.viewMonth },
 					{ value: "report", label: t.share.viewReport },
-				].map((option) => (
-					<button
-						key={option.value}
-						type="button"
-						onClick={() => setView(option.value as View)}
-						className={`rounded-full px-2 py-2 text-center text-sm ${
-							view === option.value
-								? "bg-primary font-bold text-primary-foreground"
-								: "text-muted-foreground"
-						}`}
-					>
-						{option.label}
-					</button>
-				))}
-			</div>
+				]}
+			/>
 
 			{active.isError && !active.data && (
 				<QueryError onRetry={() => active.refetch()} />
@@ -301,7 +319,12 @@ function SharedDiary({
 						to={reportRange.to}
 						min={from}
 						max={until}
-						onChange={setReportRange}
+						onChange={(range) =>
+							updateSearch({
+								from: toDayParam(range.from),
+								to: toDayParam(range.to),
+							})
+						}
 					/>
 					{report.isLoading && <MealListSkeleton />}
 					{report.data && (
@@ -318,44 +341,22 @@ function SharedDiary({
 	);
 }
 
-function Navigator({
-	title,
-	onPrevious,
-	onNext,
-	canPrevious,
-	canNext,
-}: {
-	title: string;
+interface Navigation {
 	onPrevious: () => void;
 	onNext: () => void;
 	canPrevious: boolean;
 	canNext: boolean;
-}) {
+}
+
+function Navigator({ title, ...navigation }: Navigation & { title: string }) {
 	const t = useT();
 	return (
-		<div className="flex items-center justify-between">
-			<Button
-				variant="ghost"
-				size="icon"
-				onClick={onPrevious}
-				disabled={!canPrevious}
-				aria-label={t.share.previousPeriod}
-			>
-				<ChevronLeft className="size-5" />
-			</Button>
-			<p className="font-bold font-display text-lg first-letter:uppercase">
-				{title}
-			</p>
-			<Button
-				variant="ghost"
-				size="icon"
-				onClick={onNext}
-				disabled={!canNext}
-				aria-label={t.share.nextPeriod}
-			>
-				<ChevronRight className="size-5" />
-			</Button>
-		</div>
+		<PeriodNavigator
+			title={title}
+			previousLabel={t.share.previousPeriod}
+			nextLabel={t.share.nextPeriod}
+			{...navigation}
+		/>
 	);
 }
 
@@ -392,7 +393,11 @@ function MealList({
 							token={share.token}
 							meal={meal.id}
 							day={format(new Date(meal.eaten_at), "yyyy-MM-dd")}
-							label={t.share.commentMeal}
+							label={
+								normalizeEntryType(meal.entry_type) === "meal"
+									? t.share.commentMeal
+									: t.share.commentEntry
+							}
 							onAdded={share.addComment}
 						/>
 					</div>
@@ -429,14 +434,10 @@ function DayView({
 	day,
 	share,
 	...navigation
-}: {
+}: Navigation & {
 	share: ShareContext;
 	meals: Meal[];
 	day: Date;
-	onPrevious: () => void;
-	onNext: () => void;
-	canPrevious: boolean;
-	canNext: boolean;
 }) {
 	const t = useT();
 	const locale = useDateLocale();
@@ -462,28 +463,29 @@ function WeekView({
 	inVisiblePeriod,
 	share,
 	...navigation
-}: {
+}: Navigation & {
 	share: ShareContext;
 	meals: Meal[];
 	anchor: Date;
 	inVisiblePeriod: (day: Date) => boolean;
-	onPrevious: () => void;
-	onNext: () => void;
-	canPrevious: boolean;
-	canNext: boolean;
 }) {
 	const t = useT();
 	const locale = useDateLocale();
 	const start = startOfWeek(anchor, { weekStartsOn: 1 });
 	const end = endOfWeek(anchor, { weekStartsOn: 1 });
-	const days = eachDayOfInterval({ start, end }).filter(inVisiblePeriod);
+	const today = startOfDay(new Date());
+	const days = eachDayOfInterval({ start, end }).filter(
+		(day) =>
+			inVisiblePeriod(day) &&
+			(day <= today || mealsOfDay(meals, day).length > 0),
+	);
 	const stats = getWeeklyStats({
 		meals: meals.filter((meal) => {
 			const date = new Date(meal.eaten_at);
 			return !isBefore(date, start) && !isAfter(date, end);
 		}),
 		weekStart: start,
-		today: startOfDay(new Date()),
+		today,
 		isVisible: inVisiblePeriod,
 	});
 
@@ -502,18 +504,13 @@ function WeekView({
 				const dayMeals = mealsOfDay(meals, day);
 				return (
 					<section key={day.toISOString()} className="flex flex-col gap-3">
-						<div className="flex items-center justify-between border-border border-b pb-2">
-							<h2 className="font-bold text-lg first-letter:uppercase">
-								{format(day, t.dates.weekdayDay, { locale })}
-							</h2>
-							<span className="text-muted-foreground text-xs">
-								{dayMeals.length || "—"}
-							</span>
-						</div>
+						<h2 className="font-bold text-lg first-letter:uppercase">
+							{format(day, t.dates.weekdayDay, { locale })}
+						</h2>
 						{dayMeals.length > 0 || share.isLoading ? (
 							<MealList share={share} meals={dayMeals} empty="" />
 						) : (
-							<p className="py-1 text-muted-foreground text-xs">
+							<p className="text-muted-foreground text-sm">
 								{share.isLoaded && t.common.noMeals}
 							</p>
 						)}
@@ -532,23 +529,16 @@ function MonthView({
 	inVisiblePeriod,
 	share,
 	...navigation
-}: {
+}: Navigation & {
 	share: ShareContext;
 	meals: Meal[];
 	selectedDay: Date;
 	onSelect: (day: Date) => void;
 	inVisiblePeriod: (day: Date) => boolean;
-	onPrevious: () => void;
-	onNext: () => void;
-	canPrevious: boolean;
-	canNext: boolean;
 }) {
 	const t = useT();
 	const locale = useDateLocale();
 	const month = startOfMonth(selectedDay);
-	const calendarStart = startOfWeek(month, { weekStartsOn: 1 });
-	const calendarEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
-	const days = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
 	return (
 		<>
@@ -557,53 +547,14 @@ function MonthView({
 					title={format(month, t.dates.monthYear, { locale })}
 					{...navigation}
 				/>
-				<div className="mt-2 grid grid-cols-7">
-					{t.common.weekdayInitials.map((day, index) => (
-						<div
-							// biome-ignore lint/suspicious/noArrayIndexKey: initials can repeat (e.g. M, M).
-							key={index}
-							className="pb-2 text-center font-medium text-muted-foreground text-xs"
-						>
-							{day}
-						</div>
-					))}
-					{days.map((day) => {
-						const count = mealsOfDay(meals, day).length;
-						const selected = isSameDay(day, selectedDay);
-						const available = inVisiblePeriod(day);
-						return (
-							<button
-								key={day.toISOString()}
-								type="button"
-								onClick={() => onSelect(day)}
-								disabled={!available}
-								className={`relative flex aspect-square flex-col items-center justify-center rounded-full text-sm ${
-									selected
-										? `text-primary-foreground ${count > 0 ? "" : "bg-primary"}`
-										: !available
-											? "text-muted-foreground/20"
-											: isSameMonth(day, month)
-												? "hover:bg-accent"
-												: "text-muted-foreground/40"
-								}`}
-								aria-label={format(day, t.dates.dayMonth, { locale })}
-							>
-								{count > 0 && (
-									<Plate
-										bitten
-										className={`absolute inset-0 m-auto size-[min(100%,2.75rem)] ${
-											selected ? "text-primary" : "text-brand"
-										} ${isSameMonth(day, month) ? "" : "opacity-40"}`}
-									/>
-								)}
-								<span
-									className={`relative ${count > 0 && !selected ? "font-bold text-brand-foreground" : ""}`}
-								>
-									{format(day, "d")}
-								</span>
-							</button>
-						);
-					})}
+				<div className="mt-3">
+					<MonthGrid
+						month={month}
+						meals={meals}
+						selectedDay={selectedDay}
+						onSelect={onSelect}
+						isAvailable={inVisiblePeriod}
+					/>
 				</div>
 			</div>
 			<section className="flex flex-col gap-3">

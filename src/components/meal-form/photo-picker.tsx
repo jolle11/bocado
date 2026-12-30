@@ -103,7 +103,10 @@ export function PhotoStrip({
 	];
 
 	return (
-		<div className="-mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-1">
+		<div
+			className="-mx-1 flex gap-2 overflow-x-auto px-1 pt-1 pb-1"
+			aria-busy={isOptimizing}
+		>
 			{thumbs.map((thumb) => (
 				<div key={thumb.key} className="relative size-20 shrink-0">
 					<img
@@ -129,7 +132,7 @@ export function PhotoStrip({
 					type="button"
 					disabled={disabled}
 					onClick={() => fileInput.current?.click()}
-					className="flex size-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-border border-dashed text-muted-foreground hover:bg-accent/50 disabled:opacity-50"
+					className="flex size-20 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl border border-border border-dashed text-muted-foreground hover:bg-accent/50 disabled:opacity-50 in-aria-busy:animate-pulse"
 					aria-label={count === 0 ? t.form.takePhotos : t.form.addMorePhotos}
 				>
 					{count === 0 ? (
@@ -137,9 +140,7 @@ export function PhotoStrip({
 					) : (
 						<ImagePlus className="size-6" />
 					)}
-					<span className="text-[11px]">
-						{isOptimizing ? "…" : `${count}/${MAX_PHOTOS}`}
-					</span>
+					<span className="text-xs">{`${count}/${MAX_PHOTOS}`}</span>
 				</button>
 			)}
 			<input

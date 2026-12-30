@@ -75,7 +75,7 @@ export const Route = createRootRouteWithContext<{
 				},
 				{
 					name: "theme-color",
-					content: "#fdf6e4",
+					content: "#f8f9f8",
 				},
 				{
 					name: "apple-mobile-web-app-capable",

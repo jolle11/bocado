@@ -20,8 +20,7 @@ export function ExportSection() {
 			action={
 				<Button
 					variant="outline"
-					size="icon"
-					aria-label={exporting ? t.settings.exporting : t.settings.exportJson}
+					size="sm"
 					disabled={exporting}
 					onClick={async () => {
 						setExporting(true);
@@ -35,6 +34,7 @@ export function ExportSection() {
 					}}
 				>
 					<Download className="size-4" />
+					{exporting ? t.settings.exporting : t.settings.download}
 				</Button>
 			}
 		/>
@@ -63,14 +63,14 @@ export function DeleteAccountSection() {
 						className="text-destructive hover:text-destructive"
 						onClick={() => setOpen(true)}
 					>
-						{t.common.delete}…
+						{t.settings.deleteTitle}
 					</Button>
 				)
 			}
 		>
 			{open && (
 				<form
-					className="grid gap-3 rounded-xl border border-destructive/30 p-3"
+					className="grid gap-3"
 					onSubmit={async (event) => {
 						event.preventDefault();
 						setDeleting(true);
@@ -78,8 +78,12 @@ export function DeleteAccountSection() {
 						try {
 							await deleteAccount(password);
 							navigate({ to: "/" });
-						} catch {
-							setError(t.settings.deleteError);
+						} catch (deleteError) {
+							setError(
+								(deleteError as { status?: number })?.status === 400
+									? t.settings.deleteWrongPassword
+									: t.settings.deleteError,
+							);
 						} finally {
 							setDeleting(false);
 						}
@@ -107,7 +111,11 @@ export function DeleteAccountSection() {
 							onChange={(event) => setConfirm(event.target.value)}
 						/>
 					</div>
-					{error && <p className="text-destructive text-sm">{error}</p>}
+					{error && (
+						<p role="alert" className="text-destructive text-sm">
+							{error}
+						</p>
+					)}
 					<div className="flex justify-end gap-2">
 						<Button
 							type="button"

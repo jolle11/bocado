@@ -1,11 +1,10 @@
 import { format } from "date-fns";
 import {
 	ChevronRight,
-	CircleAlert,
+	Cookie,
 	Droplets,
 	Images,
 	MessageCircle,
-	Sparkles,
 } from "lucide-react";
 import { useState } from "react";
 import { Plate } from "#/components/brand";
@@ -14,6 +13,7 @@ import { formatWater } from "#/components/meal-form/fields";
 import { MealPhotoThumb } from "#/components/meal-photo";
 import { MealPreviewDialog } from "#/components/meal-preview-dialog";
 import { Card, CardContent } from "#/components/ui/card";
+import { UnfinishedLabel } from "#/components/unfinished-label";
 import { useT } from "#/lib/i18n";
 import { useImagePreference } from "#/lib/preferences";
 import { useShareComments } from "#/lib/queries";
@@ -57,13 +57,13 @@ export function MealCard({
 							className={`flex size-11 shrink-0 items-center justify-center rounded-full ${
 								entryType === "water"
 									? "bg-sky-500/12 text-sky-700 dark:text-sky-300"
-									: "bg-orange-500/12 text-orange-700 dark:text-orange-300"
+									: "bg-muted text-muted-foreground"
 							}`}
 						>
 							{entryType === "water" ? (
 								<Droplets className="size-5" />
 							) : (
-								<Sparkles className="size-5" />
+								<Cookie className="size-5" />
 							)}
 						</div>
 						<div className="min-w-0 flex-1">
@@ -72,9 +72,11 @@ export function MealCard({
 									? t.water.ofWater(formatWater(meal.water_ml ?? 0))
 									: meal.description}
 							</p>
-							<p className="text-muted-foreground text-xs">
-								{t.entryTypes[entryType]} ·{" "}
-								{format(new Date(meal.eaten_at), "HH:mm")}
+							<p className="flex flex-wrap items-center gap-x-2 text-muted-foreground text-sm">
+								{entryType === "extra" && (
+									<span>{t.entryTypes[entryType]}</span>
+								)}
+								<span>{format(new Date(meal.eaten_at), "HH:mm")}</span>
 								<CommentCount total={comments.length} unread={unread} />
 							</p>
 							{entryType === "extra" && <MealContextLine meal={meal} />}
@@ -104,7 +106,7 @@ export function MealCard({
 			<Card className="relative cursor-pointer gap-0 overflow-hidden py-0 transition-colors hover:bg-accent/40">
 				{showImages && photos.length > 0 && (
 					<div
-						className={`relative m-2 mb-0 overflow-hidden rounded-[1.1rem] ${
+						className={`relative m-2 mb-0 overflow-hidden rounded-xl ${
 							photos.length === 1 ? "" : "grid grid-cols-2 gap-1"
 						}`}
 					>
@@ -125,10 +127,7 @@ export function MealCard({
 							</div>
 						))}
 						{meal.unfinished && (
-							<span className="absolute top-3 left-3 flex items-center gap-1.5 rounded-full bg-card px-2.5 py-1 font-bold text-card-foreground text-xs">
-								<CircleAlert className="size-3.5" />
-								{t.common.notFinished}
-							</span>
+							<UnfinishedLabel className="absolute top-3 left-3 rounded-full bg-card px-2.5 py-1" />
 						)}
 					</div>
 				)}
@@ -139,7 +138,7 @@ export function MealCard({
 							<span className="font-bold text-sm">
 								{t.mealTypes[meal.meal_type] ?? meal.meal_type}
 							</span>
-							<span className="text-muted-foreground text-sm tabular-nums">
+							<span className="text-muted-foreground text-sm">
 								{format(new Date(meal.eaten_at), "HH:mm")}
 							</span>
 							{!showImages && photos.length > 0 && (
@@ -152,10 +151,7 @@ export function MealCard({
 								</span>
 							)}
 							{meal.unfinished && (!showImages || photos.length === 0) && (
-								<span className="flex items-center gap-1 font-medium text-orange-700 text-xs dark:text-orange-300">
-									<CircleAlert className="size-3.5" />
-									{t.common.notFinished}
-								</span>
+								<UnfinishedLabel />
 							)}
 							<CommentCount total={comments.length} unread={unread} />
 						</div>
@@ -204,7 +200,7 @@ function CommentCount({ total, unread }: { total: number; unread: number }) {
 	if (total === 0) return null;
 	return (
 		<span
-			className={`ml-2 inline-flex items-center gap-1 text-xs ${
+			className={`inline-flex items-center gap-1 text-xs ${
 				unread ? "font-semibold text-primary" : "text-muted-foreground"
 			}`}
 			title={t.meal.commentCount(total)}

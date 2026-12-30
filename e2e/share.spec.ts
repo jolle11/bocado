@@ -58,7 +58,7 @@ async function login(page: Page, email: string) {
 	await page.getByLabel("Email").fill(email);
 	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: /Entrar|Iniciar sesión/ }).click();
-	await expect(page.getByText("Hola, Paciente")).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
 }
 
 test("el nutricionista ve solo el rango compartido y puede comentar", async ({

@@ -7,9 +7,10 @@ import {
 	startOfMonth,
 	subMonths,
 } from "date-fns";
-import { ChevronLeft, ChevronRight, Hash } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Hash } from "lucide-react";
+import type { ReactNode } from "react";
 import { DiaryHeader } from "#/components/diary-tabs";
+import { PeriodNavigator } from "#/components/period-navigator";
 import { QueryError } from "#/components/query-error";
 import { TrendsSkeleton } from "#/components/skeletons";
 import {
@@ -17,20 +18,43 @@ import {
 	MealTimeRanges,
 	MoodBars,
 } from "#/components/trends-charts";
-import { Button } from "#/components/ui/button";
 import { useHotkey } from "#/lib/composer";
+import { parseDayParam, validDayParam } from "#/lib/day-param";
 import { useDateLocale, useLanguage, useT } from "#/lib/i18n";
 import { useTrendMeals } from "#/lib/queries";
 import { getTrends, type Trends } from "#/lib/trends";
 import { useToday } from "#/lib/use-today";
 
 export const Route = createFileRoute("/_app/trends")({
+	validateSearch: (search: Record<string, unknown>): { month?: string } => ({
+		month: validDayParam(`${search.month}-01`)?.slice(0, 7),
+	}),
 	component: TrendsPage,
 });
 
 function TrendsPage() {
 	const today = useToday();
-	const [month, setMonth] = useState(() => startOfMonth(today));
+	const { month: monthParam } = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const month = monthParam
+		? parseDayParam(`${monthParam}-01`)
+		: startOfMonth(today);
+	const moveMonths = (months: number) =>
+		navigate({
+			search: (prev) => {
+				const next = addMonths(
+					prev.month ? parseDayParam(`${prev.month}-01`) : startOfMonth(today),
+					months,
+				);
+				return {
+					...prev,
+					month:
+						next >= startOfMonth(today) ? undefined : format(next, "yyyy-MM"),
+				};
+			},
+			replace: true,
+			resetScroll: false,
+		});
 	const previousStart = subMonths(month, 1);
 	const monthEnd = endOfMonth(month);
 	const { data, isLoading, isError, refetch } = useTrendMeals(
@@ -40,39 +64,21 @@ function TrendsPage() {
 	const t = useT();
 	const locale = useDateLocale();
 	const isCurrent = isSameMonth(month, today);
-	const next = () =>
-		setMonth((date) => (isSameMonth(date, today) ? date : addMonths(date, 1)));
-	const previous = () => setMonth((date) => subMonths(date, 1));
-	useHotkey("ArrowLeft", previous);
-	useHotkey("ArrowRight", next);
+	useHotkey("ArrowLeft", () => moveMonths(-1));
+	useHotkey("ArrowRight", () => moveMonths(1));
 
 	return (
-		<div className="flex flex-col gap-5 lg:mx-auto lg:w-full lg:max-w-5xl lg:gap-6">
+		<div className="flex flex-col gap-5 lg:gap-6">
 			<DiaryHeader />
-			<div className="flex items-center justify-between rounded-3xl border bg-card p-3">
-				<Button
-					variant="ghost"
-					size="icon"
-					onClick={previous}
-					aria-label={t.diary.previousMonth}
-					title={t.diary.previousMonthTitle}
-				>
-					<ChevronLeft className="size-5" />
-				</Button>
-				<p className="font-bold font-display text-xl first-letter:uppercase">
-					{format(month, t.dates.monthYear, { locale })}
-				</p>
-				<Button
-					variant="ghost"
-					size="icon"
-					disabled={isCurrent}
-					onClick={next}
-					aria-label={t.diary.nextMonth}
-					title={t.diary.nextMonthTitle}
-				>
-					<ChevronRight className="size-5" />
-				</Button>
-			</div>
+			<PeriodNavigator
+				className="rounded-3xl border bg-card p-3"
+				title={format(month, t.dates.monthYear, { locale })}
+				previousLabel={t.diary.previousMonth}
+				nextLabel={t.diary.nextMonth}
+				onPrevious={() => moveMonths(-1)}
+				onNext={() => moveMonths(1)}
+				canNext={!isCurrent}
+			/>
 
 			{isLoading && <TrendsSkeleton />}
 			{isError && !data && <QueryError onRetry={() => refetch()} />}
@@ -95,30 +101,32 @@ function TrendsPage() {
 function TrendsView({ trends }: { trends: Trends }) {
 	const t = useT();
 	const language = useLanguage();
-	const score = (value: number | null) =>
-		value === null
-			? "—"
-			: value.toLocaleString(language, { maximumFractionDigits: 1 });
+	const score = (value: number) =>
+		value.toLocaleString(language, { maximumFractionDigits: 1 });
 	const hasScores = trends.hunger !== null || trends.fullness !== null;
 
 	return (
 		<>
-			<dl className="grid grid-cols-3 gap-3">
+			<dl className="grid grid-flow-col auto-cols-fr gap-3">
 				<Tile
 					label={t.streaks.logging}
-					value={`${trends.daysLogged}`}
-					detail={`/ ${trends.elapsedDays}`}
+					value={String(trends.daysLogged)}
+					detail={t.trends.outOf(trends.elapsedDays)}
 				/>
-				<Tile
-					label={t.trends.averageHunger}
-					value={score(trends.hunger)}
-					detail={trends.hunger === null ? "" : t.trends.outOfFive}
-				/>
-				<Tile
-					label={t.trends.averageFullness}
-					value={score(trends.fullness)}
-					detail={trends.fullness === null ? "" : t.trends.outOfFive}
-				/>
+				{trends.hunger !== null && (
+					<Tile
+						label={t.trends.averageHunger}
+						value={score(trends.hunger)}
+						detail={t.trends.outOf(5)}
+					/>
+				)}
+				{trends.fullness !== null && (
+					<Tile
+						label={t.trends.averageFullness}
+						value={score(trends.fullness)}
+						detail={t.trends.outOf(5)}
+					/>
+				)}
 			</dl>
 
 			{!hasScores && trends.moods.length === 0 && (

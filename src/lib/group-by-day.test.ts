@@ -18,10 +18,10 @@ function meal(id: string, eaten_at: string): Meal {
 }
 
 describe("groupByDay", () => {
-	it("agrupa las comidas por día", () => {
+	it("agrupa por día y ordena cada día por hora", () => {
 		const groups = groupByDay([
-			meal("a", "2026-07-25T09:00:00"),
 			meal("b", "2026-07-25T14:00:00"),
+			meal("a", "2026-07-25T09:00:00"),
 			meal("c", "2026-07-24T21:00:00"),
 		]);
 		expect(groups).toHaveLength(2);

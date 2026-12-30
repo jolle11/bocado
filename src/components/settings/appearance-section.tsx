@@ -1,5 +1,6 @@
 import { Check, ChevronDown, Monitor, Moon, Sun } from "lucide-react";
 import { SettingsRow } from "#/components/settings/settings-group";
+import { SegmentedControl } from "#/components/ui/segmented";
 import { LANGUAGES, type Language, useLanguage, useT } from "#/lib/i18n";
 import { setLanguage, THEME_PALETTES, useTheme } from "#/lib/preferences";
 
@@ -24,7 +25,7 @@ export function AppearanceSection() {
 								aria-label={t.palettes[option.id]}
 								title={t.palettes[option.id]}
 								onClick={() => setPalette(option.id)}
-								className={`grid size-8 shrink-0 place-items-center rounded-full border border-black/10 shadow-sm transition-transform active:scale-90 ${
+								className={`grid size-8 shrink-0 place-items-center rounded-full border border-black/10 transition-transform active:scale-90 ${
 									selected
 										? "ring-2 ring-primary ring-offset-2 ring-offset-background"
 										: ""
@@ -45,41 +46,16 @@ export function AppearanceSection() {
 					{t.palettes[palette]}
 				</p>
 			</div>
-			<div className="grid grid-cols-[1.35fr_1fr_1fr] rounded-full bg-muted p-1">
-				<button
-					type="button"
-					onClick={() => setMode("system")}
-					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
-						mode === "system"
-							? "bg-primary font-bold text-primary-foreground"
-							: "text-muted-foreground"
-					}`}
-				>
-					<Monitor className="size-4 shrink-0" /> {t.settings.modeSystem}
-				</button>
-				<button
-					type="button"
-					onClick={() => setMode("light")}
-					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
-						mode === "light"
-							? "bg-primary font-bold text-primary-foreground"
-							: "text-muted-foreground"
-					}`}
-				>
-					<Sun className="size-4" /> {t.settings.modeLight}
-				</button>
-				<button
-					type="button"
-					onClick={() => setMode("dark")}
-					className={`flex items-center justify-center gap-1.5 rounded-full px-1.5 py-2 text-sm ${
-						mode === "dark"
-							? "bg-primary font-bold text-primary-foreground"
-							: "text-muted-foreground"
-					}`}
-				>
-					<Moon className="size-4" /> {t.settings.modeDark}
-				</button>
-			</div>
+			<SegmentedControl
+				legend={t.settings.mode}
+				value={mode}
+				onChange={setMode}
+				options={[
+					{ value: "system", label: t.settings.modeSystem, icon: Monitor },
+					{ value: "light", label: t.settings.modeLight, icon: Sun },
+					{ value: "dark", label: t.settings.modeDark, icon: Moon },
+				]}
+			/>
 		</div>
 	);
 }

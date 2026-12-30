@@ -297,6 +297,33 @@ export function useUpdateMeal() {
 
 const UNDO_MS = 7000;
 
+/** Avisa de lo borrado y permite volver a crearlo tal y como estaba. */
+function offerUndo({
+	message,
+	collection,
+	record,
+	refresh,
+}: {
+	message: string;
+	collection: string;
+	record: { created?: string; updated?: string };
+	refresh: () => Promise<unknown>;
+}) {
+	const { created: _c, updated: _u, ...data } = record;
+	toast(message, "info", UNDO_MS, {
+		label: getMessages().common.undo,
+		run: async () => {
+			try {
+				await pb.collection(collection).create(data);
+				await refresh();
+			} catch (error) {
+				console.error("Could not restore record", error);
+				toast.error(getMessages().common.actionError);
+			}
+		},
+	});
+}
+
 /** Borra la entrada y ofrece deshacerlo; las fotos se borran al pasar el plazo. */
 export function useDeleteMeal() {
 	const queryClient = useQueryClient();
@@ -446,9 +473,21 @@ export function useTrackTemplateUse() {
 export function useDeleteMealTemplate() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (id: string) => pb.collection("meal_templates").delete(id),
-		onSuccess: () =>
-			queryClient.invalidateQueries({ queryKey: ["meal_templates"] }),
+		mutationFn: async (template: MealTemplate) => {
+			await pb.collection("meal_templates").delete(template.id);
+			return template;
+		},
+		onSuccess: (template) => {
+			const refresh = () =>
+				queryClient.invalidateQueries({ queryKey: ["meal_templates"] });
+			offerUndo({
+				message: getMessages().settings.favoriteDeleted,
+				collection: "meal_templates",
+				record: template,
+				refresh,
+			});
+			return refresh();
+		},
 	});
 }
 
@@ -552,7 +591,20 @@ export function useUpdatePatient() {
 export function useDeletePatient() {
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (id: string) => pb.collection("patients").delete(id),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: ["patients"] }),
+		mutationFn: async (patient: Patient) => {
+			await pb.collection("patients").delete(patient.id);
+			return patient;
+		},
+		onSuccess: (patient) => {
+			const refresh = () =>
+				queryClient.invalidateQueries({ queryKey: ["patients"] });
+			offerUndo({
+				message: getMessages().patients.removed,
+				collection: "patients",
+				record: patient,
+				refresh,
+			});
+			return refresh();
+		},
 	});
 }

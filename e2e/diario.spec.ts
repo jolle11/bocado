@@ -2,9 +2,20 @@ import { expect, type Page, test } from "@playwright/test";
 
 const password = "supersegura123";
 
+/** Desde Ajustes, que es donde está en el móvil y en el escritorio. */
 async function chooseAppearance(page: Page, mode: "Claro" | "Oscuro") {
-	await page.getByRole("button", { name: /^Apariencia: / }).click();
-	await page.getByRole("menuitemradio", { name: mode }).click();
+	await page
+		.getByRole("group", { name: "Tema claro u oscuro" })
+		.getByRole("button", { name: mode })
+		.click();
+}
+
+/** El botón del menú en el escritorio y el + de la barra en el móvil. */
+function addMealControl(page: Page) {
+	return page
+		.getByRole("button", { name: "Añadir comida" })
+		.or(page.getByRole("link", { name: "Añadir comida" }))
+		.first();
 }
 
 test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
@@ -16,23 +27,21 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 
-	await expect(page.getByText("Hola, E2E")).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
 	await page.reload();
 	await expect(page).toHaveURL("/app");
-	await expect(page.getByText("Hola, E2E")).toBeVisible();
-	await expect(
-		page.getByRole("button", { name: "Ocultar imágenes" }),
-	).toBeVisible();
+	await expect(page.getByRole("list", { name: "Comidas de hoy" })).toBeVisible();
+	await page.getByRole("link", { name: "Ajustes" }).click();
 	await chooseAppearance(page, "Oscuro");
 	await expect(page.locator("html")).toHaveClass(/dark/);
 	await chooseAppearance(page, "Claro");
 	await expect(page.locator("html")).not.toHaveClass(/dark/);
-	const addMealLink = page
-		.getByRole("button", { name: "Añadir comida" })
-		.first();
+	await page.goto("/app");
+	const addMealLink = addMealControl(page);
 	await expect
 		.poll(async () => {
-			const colors = await addMealLink.evaluate((element) => {
+			const colors = await addMealLink.evaluate((control) => {
+				const element = control.querySelector(".bg-brand") ?? control;
 				const expected = document.createElement("span");
 				expected.style.color = "var(--brand-foreground)";
 				element.append(expected);
@@ -103,11 +112,11 @@ test("registro, añadir comida y compartir", async ({ page }, testInfo) => {
 			),
 		)
 		.toBe(true);
-	await page.getByRole("button", { name: "Indefinido" }).last().click();
+	await page.getByRole("button", { name: "Todo el diario" }).click();
 	await page
 		.getByRole("button", { name: "Crear enlace para compartir" })
 		.click();
-	const shareCode = page.locator("code", { hasText: "/share/" });
+	const shareCode = page.getByText(/^\/share\//);
 	await expect(shareCode).toBeVisible();
 	const token = (await shareCode.innerText())
 		.replace("/share/", "")
@@ -137,7 +146,7 @@ test("la navegación inferior queda por encima de los registros", async ({
 	await page.getByRole("textbox", { name: "Contraseña" }).fill(password);
 	await page.getByRole("button", { name: "Crear cuenta" }).click();
 
-	await page.getByRole("button", { name: "Añadir comida" }).first().click();
+	await addMealControl(page).click();
 	await page.getByLabel("¿Qué has comido?").fill("Comida bajo la navegación");
 	await page.getByRole("button", { name: "Guardar comida" }).click();
 	await expect(

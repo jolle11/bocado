@@ -1,5 +1,5 @@
 import { subDays } from "date-fns";
-import { Droplets, Flame, Sparkles } from "lucide-react";
+import { Cookie, Droplets, Flame } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { QuickWater } from "#/components/quick-water";
 import { WaterGoalProgress } from "#/components/water-goal-progress";
@@ -40,8 +40,11 @@ export function DaySummary({
 		streaks.logging > 0 && (
 			<Fact key="logging" icon={<Flame className="size-4" />}>
 				{t.streaks.loggingDays(streaks.logging)}
-				{streaks.bestLogging > streaks.logging &&
-					` · ${t.streaks.best(streaks.bestLogging)}`}
+				{streaks.bestLogging > streaks.logging && (
+					<span className="ml-2 text-muted-foreground">
+						{t.streaks.best(streaks.bestLogging)}
+					</span>
+				)}
 			</Fact>
 		),
 		streaks.water !== null && streaks.water > 0 && (
@@ -50,8 +53,11 @@ export function DaySummary({
 			</Fact>
 		),
 		weekExtras > 0 && (
-			<Fact key="extras" icon={<Sparkles className="size-4" />}>
-				{t.extras.count(weekExtras)} · {t.extras.thisPeriod("week")}
+			<Fact key="extras" icon={<Cookie className="size-4" />}>
+				{t.extras.count(weekExtras)}
+				<span className="ml-2 text-muted-foreground">
+					{t.extras.thisPeriod("week")}
+				</span>
 			</Fact>
 		),
 	].filter(Boolean);
@@ -70,7 +76,7 @@ export function DaySummary({
 				</div>
 			) : (
 				facts.length > 0 && (
-					<ul className="flex flex-wrap gap-x-4 gap-y-1 border-t pt-3 text-sm">
+					<ul className="flex flex-col gap-1.5 border-t pt-3 text-sm">
 						{facts}
 					</ul>
 				)

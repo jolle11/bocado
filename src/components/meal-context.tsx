@@ -1,5 +1,7 @@
 import { format } from "date-fns";
 import { MapPin, MessageCircle, Users } from "lucide-react";
+import type { ReactNode } from "react";
+import { MoodLabel } from "#/components/mood-label";
 import { useDateLocale, useT } from "#/lib/i18n";
 import { type Meal, normalizeTags, type ShareComment } from "#/lib/types";
 
@@ -19,17 +21,15 @@ export function MealContextLine({ meal }: { meal: Meal }) {
 	const t = useT();
 	if (!hasMealContext(meal)) return null;
 	const tags = normalizeTags(meal.tags);
-	const hunger = [
-		meal.hunger_before ? t.context.hunger(meal.hunger_before) : "",
-		meal.fullness_after ? t.context.fullness(meal.fullness_after) : "",
-	]
-		.filter(Boolean)
-		.join(" → ");
-
 	return (
 		<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground text-xs">
-			{hunger && <span>{hunger}</span>}
-			{meal.mood && <span>{t.moods[meal.mood]}</span>}
+			{Boolean(meal.hunger_before) && (
+				<span>{t.context.hunger(meal.hunger_before ?? 0)}</span>
+			)}
+			{Boolean(meal.fullness_after) && (
+				<span>{t.context.fullness(meal.fullness_after ?? 0)}</span>
+			)}
+			{meal.mood && <MoodLabel mood={meal.mood} />}
 			{meal.place && (
 				<span className="flex items-center gap-1">
 					<MapPin className="size-3" />
@@ -51,18 +51,19 @@ export function MealContextLine({ meal }: { meal: Meal }) {
 export function MealContextDetails({ meal }: { meal: Meal }) {
 	const t = useT();
 	if (!hasMealContext(meal)) return null;
-	const rows: [string, string][] = [];
+	const rows: [string, ReactNode][] = [];
 	if (meal.hunger_before)
 		rows.push([
 			t.context.hungerBefore,
-			`${meal.hunger_before}/5 · ${t.hungerLevels[meal.hunger_before]}`,
+			`${t.hungerLevels[meal.hunger_before]} (${meal.hunger_before}/5)`,
 		]);
 	if (meal.fullness_after)
 		rows.push([
 			t.context.fullnessAfter,
-			`${meal.fullness_after}/5 · ${t.hungerLevels[meal.fullness_after]}`,
+			`${t.hungerLevels[meal.fullness_after]} (${meal.fullness_after}/5)`,
 		]);
-	if (meal.mood) rows.push([t.context.mood, t.moods[meal.mood]]);
+	if (meal.mood)
+		rows.push([t.context.mood, <MoodLabel key="mood" mood={meal.mood} />]);
 	if (meal.place) rows.push([t.context.place, meal.place]);
 	if (meal.company) rows.push([t.context.company, meal.company]);
 	const tags = normalizeTags(meal.tags);
@@ -106,23 +107,20 @@ export function CommentBubbles({
 			{comments.map((comment) => (
 				<li
 					key={comment.id}
-					className={`rounded-xl border p-3 text-sm ${
-						comment.from_owner
-							? "ml-6 bg-muted/50"
-							: "border-primary/20 bg-primary/5"
+					className={`rounded-xl p-3 text-sm ${
+						comment.from_owner ? "ml-6 bg-muted/60" : "bg-primary/8"
 					}`}
 				>
 					<p className="mb-1 flex items-center gap-1.5 font-medium text-primary text-xs">
 						<MessageCircle className="size-3.5" />
 						{comment.author_name || t.common.nutritionist}
 						<span className="font-normal text-muted-foreground">
-							·{" "}
 							{format(new Date(comment.created), t.dates.dayMonthTime, {
 								locale,
 							})}
 						</span>
 						{!comment.read && (
-							<span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 font-semibold text-[10px] text-primary-foreground">
+							<span className="ml-auto rounded-full bg-primary px-1.5 py-0.5 font-semibold text-xs text-primary-foreground">
 								{t.common.new}
 							</span>
 						)}

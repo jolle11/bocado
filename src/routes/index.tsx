@@ -1,24 +1,13 @@
-import "../landing.css";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDays, Camera, ChevronDown, Share2 } from "lucide-react";
+import { ShareDemo, TodayDemo } from "#/components/landing-demo";
 import {
-	ArrowRight,
-	Camera,
-	Check,
-	ChevronDown,
-	Clock,
-	Droplets,
-	Hash,
-	Heart,
-	ImagePlus,
-	LockKeyhole,
-	MapPin,
-	Share2,
-	Smile,
-	Sparkles,
-	Star,
-	UtensilsCrossed,
-} from "lucide-react";
-import { BrandMark, Plate } from "#/components/brand";
+	SITE_WIDTH,
+	SiteCta,
+	SiteFeature,
+	SiteLayout,
+} from "#/components/site-layout";
+import { Button } from "#/components/ui/button";
 import { messagesFor, useT } from "#/lib/i18n";
 import { getInitialLanguage } from "#/lib/i18n/request";
 import { pb } from "#/lib/pocketbase";
@@ -80,273 +69,121 @@ function LandingPage() {
 	const t = useT();
 	const l = t.landing;
 	return (
-		<div className="landing">
-			<header className="landing-nav">
-				<Link to="/" className="landing-brand" aria-label={l.homeLabel}>
-					<span className="landing-brand-logo">
-						<BrandMark />
-					</span>
-					<span className="landing-brand-name">bocado</span>
-				</Link>
-				<nav aria-label={t.nav.mainNavigation} className="landing-nav-links">
+		<SiteLayout
+			isLoggedIn={isLoggedIn}
+			links={
+				<>
 					<a href="#como-funciona">{l.navHow}</a>
-					<a href="#para-ti">{l.navForYou}</a>
 					<a href="#preguntas">{l.navFaq}</a>
 					<Link to="/para-nutricionistas">{l.navNutritionists}</Link>
-				</nav>
-				<Link to={isLoggedIn ? "/app" : "/login"} className="landing-login">
-					{isLoggedIn ? l.openDiary : l.login} <ArrowRight size={16} />
-				</Link>
-			</header>
-
-			<main>
-				<section className="landing-hero" aria-labelledby="hero-title">
-					<div className="landing-hero-copy">
-						<h1 id="hero-title">
-							<span className="landing-eyebrow">{l.heroEyebrow}</span>
-							{l.heroLine1}
-							<br />
-							<em>{l.heroLine2}</em>
-							<br />
-							{l.heroLine3}
+				</>
+			}
+		>
+			<div className="overflow-hidden bg-hero text-hero-foreground">
+				<section
+					aria-labelledby="hero-title"
+					className={`${SITE_WIDTH} grid gap-10 pt-12 md:grid-cols-[minmax(0,1fr)_21rem] md:gap-12 md:pt-16 lg:grid-cols-[minmax(0,1fr)_23rem]`}
+				>
+					<div className="md:pt-8 md:pb-16">
+						<h1
+							id="hero-title"
+							className="font-bold text-4xl leading-[1.08] md:text-5xl lg:text-6xl"
+						>
+							{t.auth.tagline}
 						</h1>
-						<p>{l.heroText}</p>
-						<div className="landing-actions">
-							<Link to={primaryTo} className="landing-button">
-								{isLoggedIn ? l.goToDiary : l.startFree}
-								<ArrowRight size={19} />
-							</Link>
-							<a href="#como-funciona" className="landing-text-link">
-								{l.discoverHow} <span aria-hidden="true">↗</span>
+						<p className="mt-5 max-w-md text-lg leading-relaxed">
+							{l.heroText}
+						</p>
+						<div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+							<Button asChild size="lg">
+								<Link to={primaryTo}>
+									{isLoggedIn ? l.goToDiary : l.startFree}
+								</Link>
+							</Button>
+							<a
+								href="#como-funciona"
+								className="font-bold underline underline-offset-4"
+							>
+								{l.navHow}
 							</a>
 						</div>
-						<div className="landing-reassurance">
-							<span>
-								<Check size={14} /> {l.easy}
-							</span>
-							<span>
-								<Check size={14} /> {l.yourPace}
-							</span>
-							<span>
-								<Check size={14} /> {l.yourData}
-							</span>
-						</div>
 					</div>
-					<div className="landing-hero-art" role="img" aria-label={l.heroArt}>
-						<Plate bitten className="landing-hero-plate" />
-
-						<div className="landing-phone">
-							<div className="landing-phone-top">
-								<span>9:41</span>
-								<span>●●●</span>
-							</div>
-							<div className="landing-phone-content">
-								<span className="landing-phone-date">{l.phoneDate}</span>
-								<h2>{t.meal.newMeal}</h2>
-								<div className="landing-composer-tabs">
-									<span className="is-active">
-										<UtensilsCrossed size={11} /> {t.entryTypes.meal}
-									</span>
-									<span>
-										<Droplets size={11} /> {t.entryTypes.water}
-									</span>
-									<span>
-										<Sparkles size={11} /> {t.entryTypes.extra}
-									</span>
-								</div>
-								<div className="landing-composer-chips">
-									<span>
-										{t.mealTypes.desayuno} <ChevronDown size={10} />
-									</span>
-									<span>
-										<Clock size={10} /> {t.nav.today}, 08:30{" "}
-										<ChevronDown size={10} />
-									</span>
-								</div>
-								<div className="landing-composer-text">
-									{l.phoneBreakfastTitle}
-									<span className="landing-caret" />
-								</div>
-								<div className="landing-composer-photos">
-									<span>🥑</span>
-									<span>☕</span>
-									<span className="is-add">
-										<ImagePlus size={15} />
-									</span>
-								</div>
-								<div className="landing-composer-bar">
-									<span className="is-on">
-										<Smile size={14} />
-									</span>
-									<span>
-										<MapPin size={14} />
-									</span>
-									<span>
-										<Hash size={14} />
-									</span>
-									<span>
-										<Star size={14} />
-									</span>
-									<strong>{t.form.saveEntry.meal}</strong>
-								</div>
-							</div>
-						</div>
-						<div className="landing-floating-meal">
-							<span className="landing-meal-emoji">🥗</span>
-							<div>
-								<small>{l.phoneLunch}</small>
-								<strong>{l.phoneLunchTitle}</strong>
-								<span>{l.phoneLunchNote}</span>
-							</div>
-						</div>
-						<div className="landing-floating-note">
-							<span className="landing-floating-icon">
-								<Heart size={18} fill="currentColor" />
-							</span>
-							<span>
-								{l.smallRecords}
-								<br />
-								<strong>{l.bigProgress}</strong>
-							</span>
-						</div>
+					<div className="mx-auto h-[30rem] w-full max-w-sm overflow-hidden rounded-t-[2.25rem] border-8 border-nav border-b-0 bg-background p-3 pt-4 text-foreground md:h-[36rem]">
+						<TodayDemo />
 					</div>
 				</section>
+			</div>
 
-				<section
-					id="como-funciona"
-					className="landing-section landing-how"
-					aria-labelledby="how-title"
-				>
-					<div className="landing-section-intro">
-						<span className="landing-eyebrow">{l.howEyebrow}</span>
-						<h2 id="how-title">
-							{l.howTitle} <em>{l.howTitleEm}</em>
-						</h2>
-						<p>{l.howText}</p>
-					</div>
-					<div className="landing-steps">
-						<article>
-							<span className="landing-step-icon">
-								<Camera size={25} />
-							</span>
-							<span className="landing-step-number">01</span>
-							<h3>{l.step1Title}</h3>
-							<p>{l.step1Text}</p>
-						</article>
-						<article>
-							<span className="landing-step-icon">
-								<Sparkles size={25} />
-							</span>
-							<span className="landing-step-number">02</span>
-							<h3>{l.step2Title}</h3>
-							<p>{l.step2Text}</p>
-						</article>
-						<article>
-							<span className="landing-step-icon">
-								<Share2 size={25} />
-							</span>
-							<span className="landing-step-number">03</span>
-							<h3>{l.step3Title}</h3>
-							<p>{l.step3Text}</p>
-						</article>
-					</div>
-				</section>
+			<section
+				id="como-funciona"
+				aria-labelledby="how-title"
+				className={`${SITE_WIDTH} py-14 md:py-20`}
+			>
+				<h2 id="how-title" className="font-bold text-3xl">
+					{l.navHow}
+				</h2>
+				<ul className="mt-8 grid gap-8 md:grid-cols-3">
+					<SiteFeature
+						icon={<Camera className="size-5" />}
+						title={l.step1Title}
+						text={l.step1Text}
+					/>
+					<SiteFeature
+						icon={<CalendarDays className="size-5" />}
+						title={l.step2Title}
+						text={l.step2Text}
+					/>
+					<SiteFeature
+						icon={<Share2 className="size-5" />}
+						title={l.step3Title}
+						text={l.step3Text}
+					/>
+				</ul>
+			</section>
 
-				<section
-					id="para-ti"
-					className="landing-benefit"
-					aria-labelledby="benefit-title"
-				>
-					<div className="landing-benefit-art">
-						<div className="landing-plate">
-							<span>🍅</span>
-							<span>🥬</span>
-							<span>🥑</span>
-							<span>🍋</span>
-						</div>
-						<div className="landing-benefit-sticker">
-							{l.madeFor}
-							<br />
-							<em>{l.dayToDay}</em>
-						</div>
-					</div>
-					<div className="landing-benefit-copy">
-						<span className="landing-eyebrow">{l.benefitEyebrow}</span>
-						<h2 id="benefit-title">
-							{l.benefitTitle} <em>{l.benefitTitleEm}</em>
-						</h2>
-						<p>{l.benefitText}</p>
-						<div className="landing-benefit-points">
-							<span>
-								<LockKeyhole size={19} /> {l.youDecide}
-							</span>
-							<span>
-								<Heart size={19} /> {l.noJudgement}
-							</span>
-							<span>
-								<UtensilsCrossed size={19} /> {l.allInOne}
-							</span>
-						</div>
-						<Link to={primaryTo} className="landing-inline-link">
-							{isLoggedIn ? l.openMyDiary : l.createMyDiary}{" "}
-							<ArrowRight size={19} />
-						</Link>
-					</div>
-				</section>
-
-				<section
-					id="preguntas"
-					className="landing-section landing-faq"
-					aria-labelledby="faq-title"
-				>
-					<div className="landing-section-intro">
-						<span className="landing-eyebrow">{l.faqEyebrow}</span>
-						<h2 id="faq-title">
-							{l.faqTitle} <em>{l.faqTitleEm}</em>
-						</h2>
-					</div>
-					<div className="landing-faq-list">
-						{l.faqs.map(({ q, a }) => (
-							<details key={q}>
-								<summary>{q}</summary>
-								<p>{a}</p>
-							</details>
-						))}
-					</div>
-				</section>
-
-				<section className="landing-cta" aria-labelledby="cta-title">
-					<BrandMark className="landing-cta-mark" />
-					<span className="landing-eyebrow">{l.ctaEyebrow}</span>
-					<h2 id="cta-title">
-						{l.ctaTitle}
-						<br />
-						<em>{l.ctaTitleEm}</em>
+			<section
+				aria-labelledby="benefit-title"
+				className={`${SITE_WIDTH} grid items-center gap-8 py-8 md:grid-cols-2 md:gap-12`}
+			>
+				<div>
+					<h2 id="benefit-title" className="font-bold text-3xl">
+						{l.youDecide}
 					</h2>
-					<p>{l.ctaText}</p>
-					<Link to={primaryTo} className="landing-button landing-button-light">
+					<p className="mt-4 text-lg text-muted-foreground leading-relaxed">
+						{l.benefitText}
+					</p>
+				</div>
+				<ShareDemo />
+			</section>
+
+			<section
+				id="preguntas"
+				aria-labelledby="faq-title"
+				className={`${SITE_WIDTH} grid gap-6 py-14 md:grid-cols-[1fr_2fr] md:gap-12 md:py-20`}
+			>
+				<h2 id="faq-title" className="font-bold text-3xl">
+					{l.faqLink}
+				</h2>
+				<div className="divide-y">
+					{l.faqs.map(({ q, a }) => (
+						<details key={q} className="group">
+							<summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 font-bold hover:underline hover:underline-offset-4 [&::-webkit-details-marker]:hidden">
+								{q}
+								<ChevronDown className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+							</summary>
+							<p className="pb-5 text-muted-foreground leading-relaxed">{a}</p>
+						</details>
+					))}
+				</div>
+			</section>
+
+			<SiteCta title={l.ctaTitle} text={l.ctaText}>
+				<Button asChild variant="brand" size="lg">
+					<Link to={primaryTo}>
 						{isLoggedIn ? l.goToDiary : l.createFreeAccount}
-						<ArrowRight size={19} />
 					</Link>
-				</section>
-			</main>
-			<footer className="landing-footer">
-				<Link to="/" className="landing-brand">
-					<span className="landing-brand-logo">
-						<BrandMark />
-					</span>
-					<span className="landing-brand-name">bocado</span>
-				</Link>
-				<span>{l.footerTagline}</span>
-				<nav aria-label={l.footerLinks} className="landing-footer-links">
-					<Link to="/para-nutricionistas">{l.forNutritionists}</Link>
-					<a href="/#preguntas">{l.faqLink}</a>
-					<Link to="/privacidad" className="first-letter:uppercase">
-						{t.auth.privacyPolicy}
-					</Link>
-				</nav>
-				<span>© {new Date().getFullYear()} Bocado</span>
-			</footer>
-		</div>
+				</Button>
+			</SiteCta>
+		</SiteLayout>
 	);
 }

@@ -36,7 +36,7 @@ function SettingsPage() {
 	};
 
 	return (
-		<div className="flex flex-col gap-6 lg:mx-auto lg:w-full lg:max-w-5xl">
+		<div className="flex flex-col gap-6">
 			<header className="pt-2">
 				<h1 className="font-bold text-3xl lg:text-4xl">{t.settings.title}</h1>
 				<p className="text-muted-foreground text-sm">{user?.email}</p>
@@ -84,7 +84,10 @@ function SettingsPage() {
 				</div>
 			</div>
 			<p className="text-center text-muted-foreground text-sm">
-				<Link to="/privacidad" className="underline first-letter:uppercase">
+				<Link
+					to="/privacidad"
+					className="inline-block underline first-letter:uppercase"
+				>
 					{t.auth.privacyPolicy}
 				</Link>
 			</p>
